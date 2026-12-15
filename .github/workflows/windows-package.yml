@@ -1,0 +1,105 @@
+# Windows package on a GitHub-hosted Windows computer (MSYS2 UCRT64 + PyInstaller), the same
+# steps as `bash install/update-windows.sh --build-current` on the maintainer's computer.
+#
+# Test stage (2026-12-15): a push to a claude/* branch builds the source of BUILD_REF and
+# attaches the ZIP and its .sha256 to a DRAFT release (drafts are not seen by the update
+# check). Build logs are committed to the ci-logs branch (folder run-<id>), because the
+# maintainer's assistant can read Git but not the Actions pages.
+name: Windows package
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/windows-package.yml', 'install/windows/**', 'install/*windows*.sh']
+
+permissions:
+  contents: write   # draft release and the ci-logs branch
+
+env:
+  BUILD_REF: v1.10.0   # the tag or commit to build in the test stage
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    steps:
+      - name: Keep LF line endings (bash scripts)
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
+      - name: Source to build
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BUILD_REF }}
+          path: src
+          fetch-depth: 0
+
+      - name: MSYS2 UCRT64 with GTK3, SWIG and PyInstaller
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          cache: true
+          install: >-
+            git make
+            mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-swig
+            mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-python-gobject
+            mingw-w64-ucrt-x86_64-gtk3 mingw-w64-ucrt-x86_64-python-cairo
+            mingw-w64-ucrt-x86_64-python-numpy mingw-w64-ucrt-x86_64-python-pyopengl
+            mingw-w64-ucrt-x86_64-fltk mingw-w64-ucrt-x86_64-pyinstaller
+
+      - name: Model worker cache (official CPython and wheels)
+        uses: actions/cache@v4
+        with:
+          path: ~\AppData\Local\p4vasp-build
+          key: model-env-${{ hashFiles('src/install/windows/prepare_model_env.py') }}
+
+      - name: Build, package and check (update_build.py --build-current)
+        id: build
+        shell: msys2 {0}
+        working-directory: src
+        run: |
+          git config --global --add safe.directory '*'
+          # update_build.py builds only a clean p4vasp-py3 checkout of the official remote
+          git checkout -q -B p4vasp-py3
+          git remote set-url origin https://github.com/p4vasp/p4vasp.git
+          git status --porcelain
+          /ucrt64/bin/python --version
+          bash install/update-windows.sh --build-current 2>&1 | tee ../build-output.txt
+          exit ${PIPESTATUS[0]}
+
+      - name: Draft release with the ZIP and .sha256
+        if: success()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = Get-ChildItem src/dist/windows-releases/*.zip | Select-Object -First 1
+          $sha = "$($zip.FullName).sha256"
+          $version = (Select-String -Path src/lib/p4vasp/version.py -Pattern "^VERSION = '(.+)'").Matches[0].Groups[1].Value
+          $notes = "Test build from GitHub Actions run ${{ github.run_id }} (source ${{ env.BUILD_REF }}). Draft: not offered by the update check."
+          gh release create "ci-test-v$version-${{ github.run_id }}" $zip.FullName $sha --repo ${{ github.repository }} --draft --title "p4vasp $version (CI test build)" --notes $notes --target ${{ github.sha }}
+
+      - name: Logs to the ci-logs branch
+        if: always()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $run = "run-${{ github.run_id }}"
+          git clone --quiet --no-checkout "https://x-access-token:$env:GH_TOKEN@github.com/${{ github.repository }}.git" logs
+          Set-Location logs
+          git ls-remote --exit-code --heads origin ci-logs | Out-Null
+          if ($LASTEXITCODE -eq 0) { git checkout -q ci-logs } else { git checkout -q --orphan ci-logs; git rm -rq --cached . 2>$null }
+          New-Item -ItemType Directory -Force $run | Out-Null
+          if (Test-Path ../build-output.txt) { Copy-Item ../build-output.txt $run/ }
+          Get-ChildItem ../src/build/windows-update -Recurse -Include *.log,report.json -ErrorAction SilentlyContinue | ForEach-Object {
+            $relative = $_.FullName.Substring((Resolve-Path ../src/build/windows-update).Path.Length + 1) -replace '[\\/]', '__'
+            Copy-Item $_.FullName (Join-Path $run $relative) }
+          Get-ChildItem ../src/dist/windows-releases -Recurse -Include *.log,report.json,BUILD-STATUS.txt,MODEL-VERSIONS.json -ErrorAction SilentlyContinue | ForEach-Object {
+            $relative = $_.FullName.Substring((Resolve-Path ../src/dist/windows-releases).Path.Length + 1) -replace '[\\/]', '__'
+            Copy-Item $_.FullName (Join-Path $run $relative) }
+          "status=${{ job.status }} ref=${{ env.BUILD_REF }} sha=${{ github.sha }} run=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" | Out-File "$run/STATUS.txt"
+          git add $run
+          git -c user.name="p4vasp CI" -c user.email="ci@users.noreply.github.com" commit -qm "Windows package logs $run (${{ job.status }})"
+          git push -q origin ci-logs
