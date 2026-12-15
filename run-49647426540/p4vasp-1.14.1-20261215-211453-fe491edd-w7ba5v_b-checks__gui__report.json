@@ -1,0 +1,10 @@
+{
+  "frozen": true,
+  "checks": [
+    "embedded startup structure",
+    "toolbar Show displays Cairo model in the main window"
+  ],
+  "ok": true,
+  "width": 880,
+  "height": 623
+}
