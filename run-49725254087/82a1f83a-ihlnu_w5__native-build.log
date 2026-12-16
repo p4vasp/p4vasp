@@ -1,0 +1,59 @@
+Using Python executable: /ucrt64/bin/python
+Using Python include: D:/a/_temp/msys64/ucrt64/include/python3.14
+Using extension suffix: .cp314-mingw_x86_64_ucrt_gnu.pyd
+Using FLTK config: /ucrt64/bin/fltk-config
+Generating odpdom/cODP_wrap.cpp
+Compiling odpdom/string.cpp
+Compiling odpdom/markText.cpp
+Compiling odpdom/Exceptions.cpp
+Compiling odpdom/Node.cpp
+Compiling odpdom/NodeSequences.cpp
+Compiling odpdom/Document.cpp
+Compiling odpdom/CharacterNodes.cpp
+Compiling odpdom/Element.cpp
+Compiling odpdom/parse.cpp
+Generating src/cp4vasp_wrap.cpp
+include\p4vasp\AtomInfo.h(176) : Warning 321: 'len' conflicts with a built-in name in python
+include\p4vasp\FArray.h(61) : Warning 321: 'set' conflicts with a built-in name in python
+include\p4vasp\FArray.h(147) : Warning 321: 'set' conflicts with a built-in name in python
+include\p4vasp\Structure.h(272) : Warning 321: 'len' conflicts with a built-in name in python
+include\p4vasp\Structure.h(279) : Warning 321: 'set' conflicts with a built-in name in python
+include\p4vasp\Process.h(17) : Warning 321: 'next' conflicts with a built-in name in python
+include\p4vasp\Chgcar.h(47) : Warning 321: 'next' conflicts with a built-in name in python
+include\p4vasp\Chgcar.h(80) : Warning 321: 'next' conflicts with a built-in name in python
+include\p4vasp\Chgcar.h(201) : Warning 321: 'set' conflicts with a built-in name in python
+include\p4vasp\ChgcarSmear.h(82) : Warning 321: 'next' conflicts with a built-in name in python
+include\p4vasp\ChgcarSmear.h(135) : Warning 321: 'next' conflicts with a built-in name in python
+include\p4vasp\ChgcarSmear.h(191) : Warning 321: 'next' conflicts with a built-in name in python
+include\p4vasp\VisStructureArrowsDrawer.h(59) : Warning 321: 'len' conflicts with a built-in name in python
+..\odpdom\include\ODP\Node.h(87) : Warning 321: 'next' conflicts with a built-in name in python
+Compiling src/Exceptions.cpp
+Compiling src/AtomtypesRecord.cpp
+Compiling src/AtomInfo.cpp
+Compiling src/vecutils3d.cpp
+Compiling src/vecutils.cpp
+Compiling src/utils.cpp
+Compiling src/domutils.cpp
+Compiling src/FArray.cpp
+Compiling src/Structure.cpp
+Compiling src/Chgcar.cpp
+Compiling src/ChgcarSmear.cpp
+Compiling src/Process.cpp
+Compiling src/VisFLWindow.cpp
+Compiling src/VisMain.cpp
+Compiling src/VisWindow.cpp
+Compiling src/VisEvent.cpp
+Compiling src/VisDrawer.cpp
+Compiling src/VisNavDrawer.cpp
+Compiling src/VisStructureDrawer.cpp
+Compiling src/VisStructureArrowsDrawer.cpp
+Compiling src/VisIsosurfaceDrawer.cpp
+Compiling src/ClassInterface.cpp
+Compiling src/VisSlideDrawer.cpp
+Compiling src/VisPrimitiveDrawer.cpp
+Compiling src/VisBackEvent.cpp
+Compiling src/cp4vasp_wrap.cpp
+Linking /d/a/p4vasp/p4vasp/src/build/windows-update/82a1f83a-ihlnu_w5/source/lib/_cp4vasp.cp314-mingw_x86_64_ucrt_gnu.pyd
+Checking Python imports
+p4vasp native build OK
+Built /d/a/p4vasp/p4vasp/src/build/windows-update/82a1f83a-ihlnu_w5/source/lib/_cp4vasp.cp314-mingw_x86_64_ucrt_gnu.pyd
