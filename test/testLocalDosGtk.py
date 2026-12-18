@@ -49,6 +49,7 @@ def main():
         widget = control.xml.get_widget
         show_menu = plot.menubar.get_children()[-1].get_submenu()
         total = show_menu.get_children()[0]
+        assert total.get_label() == 'TDOS'
         for path in (folder / 'DOSCAR', xml):
             system = getSystem(path)
             plot.setSystem(system)
@@ -57,6 +58,7 @@ def main():
             graph = plot.world[0]
             assert plot.area.get_mapped() and widget('add_line').get_mapped()
             assert len(graph) == 1 and total.get_active()
+            assert graph[0].legend == 'TDOS'
             # Simulate a total DOS scale much smaller than the local peak.
             graph.world_xmin, graph.world_xmax = -3., 2.
             graph.world_ymax = 1.
@@ -64,6 +66,12 @@ def main():
             widget('deselect_all_button').clicked()
             widget('select_d_button').clicked()
             widget('add_line').clicked()
+            # The GTK canvas can redraw on any idle cycle during projection.
+            while len(scheduler()):
+                next(scheduler())
+                assert total.get_active() and plot.show_DOS
+                assert len(graph) and graph[0].data == plot.total_dos[0]
+                assert graph[0].legend == 'TDOS'
             drain()
             assert len(graph) == 2 and graph[1].legend == 'Fe (d)'
             assert graph[1].data[180] == (-1., 15.)
@@ -74,6 +82,14 @@ def main():
             assert not total.get_active() and not plot.show_DOS
             assert len(graph) == 1 and graph.world_ymax == 15.
             assert graph[0].data == plot.lines[0].dos
+            widget('atom_selection').set_text('Ni')
+            widget('add_line').clicked()
+            drain()
+            assert not total.get_active() and not plot.show_DOS
+            assert [curve.data for curve in graph] == [line.dos for line in plot.lines]
+            widget('remove_line').clicked()
+            drain()
+            assert len(graph) == 1 and not total.get_active()
             total.activate()
             drain()
             assert total.get_active() and plot.show_DOS
@@ -81,6 +97,11 @@ def main():
             widget('remove_line').clicked()
             drain()
             assert len(graph) == 1 and not plot.lines
+        spin = getSystem(projected_calculation(folder / 'spin') / 'DOSCAR')
+        plot.setSystem(spin)
+        drain()
+        assert [curve.legend for curve in plot.world[0]] == ['TDOS ↑', 'TDOS ↓']
+        assert [curve.data for curve in plot.world[0]] == plot.total_dos
         print('PASS: Local DOS add, density range, energy zoom, toggle and remove', flush=True)
 
 

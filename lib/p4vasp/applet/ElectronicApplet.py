@@ -382,7 +382,7 @@ class ElectronicApplet(GraphWindowApplet):
         menu=gtk.Menu()
         mitem.set_submenu(menu)
 
-        item=gtk.CheckMenuItem("show DOS")
+        item=gtk.CheckMenuItem("TDOS")
         menu.append(item)
         item.show()
         item.set_active(self.show_DOS)
@@ -671,39 +671,25 @@ class ElectronicApplet(GraphWindowApplet):
             name=self.system.NAME
             if name is not None:
                 w[0].subtitle=str(name)
-        for i in range(len(w)):
-            w[i].data=[]
+        # Keep the last complete plot visible while projection yields to GTK.
+        # Rebuild in one idle cycle and publish only via setWorldAndData below.
         scheduleFirst(self.updateDataGen())
         yield 1
-        self.setWorld(w)
-        dos=[]
-        bands=[]
+        for graph in w:
+            graph.data=[]
         dosgi  =self.DOSGIL[t]
         bandsgi=self.BANDSGIL[t]
         iprgi  =self.IPRGIL[t]
 
-        if self.show_DOS:
-            if self.total_dos is not None:
-                if len(self.total_dos)==2:
-                    dos.append(self.total_dos[0])
-                    dos.append(self.total_dos[1])
-                    if dosgi is not None:
-                        s=Set()
-                        s.data=self.total_dos[0]
-                        w[dosgi].append(s)
-                        s=Set()
-                        s.data=self.total_dos[1]
-                        w[dosgi].append(s)
-                else:
-                    dos.append(self.total_dos[0])
-                    if dosgi is not None:
-                        s=Set()
-                        s.data=self.total_dos[0]
-                        w[dosgi].append(s)
-
+        if self.show_DOS and dosgi is not None and self.total_dos:
+            for index,channel in enumerate(self.total_dos):
+                s=Set()
+                s.legend=("TDOS ↑","TDOS ↓")[index] if len(self.total_dos)==2 else "TDOS"
+                s.line_width=2
+                s.data=channel
+                w[dosgi].append(s)
 
         if self.eigenval is not None:
-            bands.extend(self.eigenval)
             if bandsgi is not None:
                 for i in range(len(self.eigenval)):
                     s=Set()
@@ -713,7 +699,6 @@ class ElectronicApplet(GraphWindowApplet):
         for i in range(len(self.lines)):
             l=self.lines[i]
             if l.dos is not None:
-                dos.append(l.dos)
                 if dosgi is not None:
                     s=Set()
                     s.data=l.dos
@@ -727,7 +712,6 @@ class ElectronicApplet(GraphWindowApplet):
                         s.legend=l.getName()
                     w[dosgi].append(s)
             if l.eigenval is not None:
-                bands.extend(l.eigenval)
                 if bandsgi is not None:
                     for j in range(len(l.eigenval)):
                         s=Set()
