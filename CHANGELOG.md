@@ -30,6 +30,18 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.18.4] - 2026-12-18
+
+### Fixed / 修复
+- **TDOS** stays visible while adding local DOS curves. Use **Show → TDOS** to hide or restore the total curve. Thanks to **king** for reporting the issue.
+  添加局域 DOS 曲线时保留总态密度，用 **Show → TDOS** 独立控制总曲线。感谢 **king** 反馈此问题。
+- Local DOS now includes the `x2-y2` orbital from vasprun.xml when selecting d orbitals. The density axis fits the curves while preserving the energy window and original values.
+  局域 DOS 的 d 轨道求和现在包含 vasprun.xml 中的 `x2-y2`。密度轴自动适配曲线，保留能量窗口和原始数值。
+
+### Changed / 变更
+- Open **Local DOS+bands control** directly beside **Show** on the plot or from **Analysis**.
+  可从图上方 **Show** 右侧或 **Analysis** 菜单打开 **Local DOS+bands control**。
+
 ## [1.18.3] - 2026-12-17
 
 ### Changed / 变更

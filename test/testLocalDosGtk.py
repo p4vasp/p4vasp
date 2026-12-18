@@ -69,7 +69,11 @@ def main():
         widget = control.xml.get_widget
         show_menu = show.get_submenu()
         total = show_menu.get_children()[0]
-        assert total.get_label() == 'TDOS'
+        from p4vasp import suggestions
+        assert total.get_child().get_text() == ('TDOS ⓘ' if suggestions.marked('tdos') else 'TDOS')
+        if suggestions.marked('tdos'):
+            assert 'king' in total.get_tooltip_text()
+            assert suggestions.for_feature('tdos')[0]['qq'] not in total.get_tooltip_text()
         for path in (folder / 'DOSCAR', xml):
             system = getSystem(path)
             plot.setSystem(system)

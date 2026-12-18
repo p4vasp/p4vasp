@@ -152,5 +152,15 @@
     "donate": "50元",
     "suggestion": "",
     "date": "2026-05-24"
+  },
+  {
+    "who": "king",
+    "qq": "1939189044",
+    "donate": "",
+    "suggestion": "反馈添加局域 DOS 曲线后总态密度（TDOS）消失的问题",
+    "date": "2026-12-18",
+    "features": [
+      "tdos"
+    ]
   }
 ]

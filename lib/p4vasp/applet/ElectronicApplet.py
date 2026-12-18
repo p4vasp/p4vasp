@@ -382,7 +382,13 @@ class ElectronicApplet(GraphWindowApplet):
         menu=gtk.Menu()
         mitem.set_submenu(menu)
 
+        from p4vasp import suggestions
+        from p4vasp.gtk3.suggestion_marks import MARKUP
+        from p4vasp.i18n import tr
         item=gtk.CheckMenuItem("TDOS")
+        if suggestions.marked("tdos"):
+            item.get_child().set_markup("TDOS "+MARKUP)
+            item.set_tooltip_text(suggestions.tooltip("tdos",tr))
         menu.append(item)
         item.show()
         item.set_active(self.show_DOS)
