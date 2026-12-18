@@ -269,6 +269,9 @@ class Line:
         if contains_some_elements_from_set(orb,orbitals_f):
             orb.append("f")
 
+        # VASP XML and DOSCAR use different names for the same d orbital.
+        if "dx2" in orb and "dx2" not in data.field:
+            orb.append("x2-y2")
         indexes=[x for x in map(data.fieldIndex,orb) if x is not None]
 
         msg().status("Prepare..")
@@ -293,17 +296,22 @@ class Line:
 
         ptotal=len(sel)*len(spinrange)*len(indexes)*l
         pstep=0
+        # Each scheduler yield costs a GUI idle cycle. Batch work by row
+        # while keeping large selections responsive.
+        next_progress=4096
         for i in range(l):
             val=0.0
             for ion in sel:
                 for spin in spinrange:
+                    row=data[ion][spin][i]
                     for j in indexes:
-                        val+=abs(data[ion][spin][i][j])
-                        pstep+=1
-                        if (pstep%100)==0:
-                            msg().status("Processing DOS step %d/%d"%(pstep,ptotal))
-                            msg().step(pstep,ptotal)
-                            yield 1
+                        val+=abs(row[j])
+                    pstep+=len(indexes)
+                    if pstep>=next_progress:
+                        msg().status("Processing DOS step %d/%d"%(pstep,ptotal))
+                        msg().step(pstep,ptotal)
+                        next_progress=pstep+4096
+                        yield 1
             d.append((data[0][0][i][0]-e,self.scale*val))
         self.dos=d
         msg().step(0,1)
@@ -653,7 +661,7 @@ class ElectronicApplet(GraphWindowApplet):
                 l.append(GraphLine(x,y1,x,y2,7))
         g.graph_lines=l
 
-    def updateShowGen(self):
+    def updateShowGen(self,fit_dos=False):
         msg().status("Update")
         yield 1
         t=self.showtype
@@ -758,6 +766,12 @@ class ElectronicApplet(GraphWindowApplet):
                 s.data=self.ipr
                 w[iprgi].append(s)
 
+        if fit_dos and dosgi is not None and not self.view_all:
+            # Keep the user's energy window and never rescale the band plot.
+            if t in (self.SHOW_DOS_X,self.SHOW_DOS_BANDS):
+                w[dosgi].viewAllX()
+            else:
+                w[dosgi].viewAllY()
         self.setWorldAndData(w,None)
 
         if self.view_all:
@@ -771,8 +785,8 @@ class ElectronicApplet(GraphWindowApplet):
         msg().step(0,1)
         msg().status("OK")
 
-    def updateShow(self):
-        schedule(self.updateShowGen())
+    def updateShow(self,fit_dos=False):
+        schedule(self.updateShowGen(fit_dos))
 
     def update(self):
         if self.canvas is not None:
@@ -898,8 +912,8 @@ class ElectronicApplet(GraphWindowApplet):
                 self.canvas.updateGraph()
 
     def show_DOS_handler_(self,w):
-        self.show_DOS=w.active
-        self.updateShow()
+        self.show_DOS=w.get_active()
+        self.updateShow(fit_dos=True)
 
 ElectronicApplet.store_profile=AppletProfile(ElectronicApplet,tagname="Electronic",
 attr_setup="""int type showtype

@@ -268,7 +268,7 @@ class ElectronicControlApplet(Applet,p4vasp.Selection.SelectionListener):
         self.line_selection.show()
         self.line_selection.set_history(len(self.lines())-1)
         item.activate()
-        self.getEApplet().updateShow()
+        self.getEApplet().updateShow(fit_dos=True)
 
     def showLine(self,line=None):
         if line is None:
@@ -358,7 +358,7 @@ class ElectronicControlApplet(Applet,p4vasp.Selection.SelectionListener):
             self.showLine(None)
             if flag:
                 self.active_line=None
-        self.getEApplet().updateShow()
+        self.getEApplet().updateShow(fit_dos=True)
 
 
     def changeLine(self,old,new):

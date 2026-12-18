@@ -13,6 +13,12 @@ p4v vasprun.xml
 
 ASE、RDKit、pymatgen共用科学环境；GUI仍用原解释器。也支持File/Open；缺少pymatgen时，原绘图继续可用，分析区域提供可复制安装命令。Linux/WSL源码及2026-11-23 Windows冻结包已通过公开人工投影数据检查，macOS和另一台干净Windows未验收；[Windows包及验证范围](windows-update-workflow-zh.md)。
 
+## 绘制局域 DOS
+
+在 **Analysis → Local DOS+bands control** 的 **Atom selection** 输入元素名（如 `Cu`）或从 0 开始的原子编号（如 `0-7`）。点击 **Deselect all → Select d → Add new line**，绘制所选原子的 d 轨道总和。按元素选择时，DOSCAR 旁需要有匹配的 POSCAR 或 CONTCAR。
+
+图内 **Show → show DOS** 只控制总 DOS。取消勾选可单独查看已添加的局域曲线，重新勾选恢复总 DOS。增删曲线或切换总 DOS 时，密度轴自动适配当前能量范围，原始数据不变。
+
 ## 操作
 
 1. 点击 **DOS+bands**，左侧显示原DOS绘图与工具栏，右侧直接显示 **d-band analysis (pymatgen-实际版本)**，例如`d-band analysis (pymatgen-2026-10-24)`，无需展开。拖动中间分隔线可调整两侧宽度；小窗口可在右侧区域滚动。最大化、恢复窗口及切换右侧参数后，左图按当前实际尺寸重绘并保留缩放范围。
