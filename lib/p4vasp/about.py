@@ -1,7 +1,7 @@
 """About-dialog credits for the original project and the p4vasp-py3 fork."""
 from html import escape
 
-from p4vasp.version import VERSION, RELEASE_DATE
+from p4vasp.version import DISPLAY_VERSION, RELEASE_DATE
 
 # p4vasp GitHub organization (user decision 2026-12-12): website and the
 # independent source repository (moved from bigbrosci/p4vasp).
@@ -21,7 +21,7 @@ def about_markup(metadata):
         title = '<big><b>%s <i>v%sr%s</i></b></big>\nBuild: %s' % (name, number, release, build)
     else:
         released = 'Released: '+RELEASE_DATE if RELEASE_DATE else 'Pre-release (not yet released)'
-        title = '<big><b>p4vasp %s</b></big>\n%s' % (escape(VERSION), escape(released))
+        title = '<big><b>p4vasp %s</b></big>\n%s' % (escape(DISPLAY_VERSION), escape(released))
     return title+'''\nA graphical user interface for VASP
 Homepage: <a href="%s">%s</a>
 Source code: <a href="%s">%s</a>

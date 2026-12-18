@@ -30,6 +30,12 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.18.5] - 2026-12-18
+
+### Changed / 变更
+- **p4vasp 1.18.5_king** appears in About and `p4v --version` to thank **king** for reporting the TDOS issue fixed in 1.18.4. The update version remains `1.18.5`.
+  **关于** 和 `p4v --version` 显示 **p4vasp 1.18.5_king**，感谢 **king** 反馈 1.18.4 修复的 TDOS 问题。更新程序使用版本号 `1.18.5`。
+
 ## [1.18.4] - 2026-12-18
 
 ### Fixed / 修复

@@ -10,7 +10,7 @@ if __name__ == "__main__":
     cli_args = sys.argv[1:]
     if cli_args in (['--version'], ['-V']):
         from p4vasp.version import version_text
-        print(version_text())
+        print(version_text(display=True))
         raise SystemExit(0)
     if cli_args and cli_args[0] in ('potcar', 'pp'):
         from p4vasp.potcar_cli import main as potcar_main

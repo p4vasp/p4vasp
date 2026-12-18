@@ -22,6 +22,14 @@ class Credits(unittest.TestCase):
         self.assertNotIn('bigbrosci/p4vasp',markup)
         self.assertIn('Original project website: http://www.p4vasp.at',text)
 
+    def test_display_credit_keeps_windows_version_token(self):
+        from p4vasp.version import VERSION, DISPLAY_VERSION, version_text
+        if VERSION == '1.18.5':
+            self.assertEqual(DISPLAY_VERSION, '1.18.5_king')
+        self.assertIn('p4vasp '+DISPLAY_VERSION+'<', about_markup(SimpleNamespace(p4vasp_home='test')))
+        self.assertEqual(version_text(display=True).split()[1], DISPLAY_VERSION)
+        self.assertEqual(version_text().split()[1], VERSION)
+
     def test_version_and_path_markup_escape(self):
         markup=about_markup(SimpleNamespace(name='Fork <A&B>',version='3',release='1',build_date='2026-11-01',p4vasp_home='/tmp/A&B/<fork>'))
         text=''.join(ET.fromstring('<root>'+markup+'</root>').itertext())

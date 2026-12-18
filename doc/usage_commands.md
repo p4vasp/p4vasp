@@ -7,6 +7,8 @@ bash install/install.sh
 source ~/.zshrc    # macOS 默认 zsh；Bash 使用 source ~/.bashrc
 ```
 
+1.18.5 在关于窗口和命令行显示为 `1.18.5_king`，感谢 king 反馈 TDOS 问题。/ About and the CLI display `1.18.5_king` for release `1.18.5` to credit king for the TDOS report.
+
 查看版本号 / Show the version: `p4v --version`（规则见 [CHANGELOG](../CHANGELOG.md)）。
 
 在计算文件所在目录运行，文件名可替换成实际路径。
