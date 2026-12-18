@@ -12,6 +12,7 @@ def main():
     from p4vasp import scheduler, setMessageDriver
     from p4vasp.message import MessageDriver
     from p4vasp.SystemPM import getSystem
+    from p4vasp.applet import applets, appletfactory
     from p4vasp.applet.ElectronicApplet import ElectronicApplet
     from p4vasp.applet.ElectronicControlApplet import ElectronicControlApplet
     from p4vasp.gtk3 import Gtk
@@ -33,11 +34,13 @@ def main():
         folder = projected_calculation(Path(tmp), spin=False, xml=True)
         xml = folder / 'vasprun.xml'
         xml.write_text(xml.read_text().replace('<field>dx2</field>', '<field>x2-y2</field>'))
-        plot = ElectronicApplet()
-        control = ElectronicControlApplet()
-        control.getEApplet = lambda: plot
+        appletfactory().registerApplets()
         windows = []
-        for applet in (plot, control):
+
+        def host(repo, applet):
+            if applet.applet_ready:
+                return
+            applet.applet_ready = True
             window = Gtk.OffscreenWindow()
             windows.append(window)
             window.set_default_size(1100, 700)
@@ -46,8 +49,25 @@ def main():
             applet.show()
             window.show_all()
 
+        applets().notify_on_append.append(host)
+        plot = applets().getActive(ElectronicApplet)
+        drain()
+        graph_menu, show, shortcut = plot.menubar.get_children()
+        assert graph_menu.get_submenu() and show.get_label() == 'Show'
+        assert shortcut.get_label() == 'Local DOS+bands control'
+        assert shortcut.get_mapped() and shortcut.get_sensitive()
+        bounds = shortcut.get_allocation()
+        assert bounds.x >= show.get_allocation().x + show.get_allocated_width()
+        assert bounds.x + bounds.width <= plot.menubar.get_allocated_width()
+        shortcut.activate()
+        drain()
+        control = applets().findActive(ElectronicControlApplet)
+        assert control.getEApplet() is plot
+        shortcut.activate()
+        drain()
+        assert len(windows) == 2 and applets().findActive(ElectronicControlApplet) is control
         widget = control.xml.get_widget
-        show_menu = plot.menubar.get_children()[-1].get_submenu()
+        show_menu = show.get_submenu()
         total = show_menu.get_children()[0]
         assert total.get_label() == 'TDOS'
         for path in (folder / 'DOSCAR', xml):

@@ -421,6 +421,13 @@ class ElectronicApplet(GraphWindowApplet):
 
         self.menubar.append(mitem)
         mitem.show()
+
+        from p4vasp.applet.ElectronicControlApplet import ElectronicControlApplet
+        local_dos=gtk.MenuItem(ElectronicControlApplet.menupath[-1])
+        local_dos.connect("activate",self.open_local_dos,ElectronicControlApplet)
+        self.menubar.append(local_dos)
+        local_dos.show()
+
         if self.worlds is None:
             self.worlds=[]
             for x in self.world_names:
@@ -429,6 +436,12 @@ class ElectronicApplet(GraphWindowApplet):
                 else:
                     w=createGraph(x)
                 self.worlds.append(w)
+
+    def open_local_dos(self,item,control_class):
+        from p4vasp.applet import applets
+        control=applets().getActive(control_class)
+        if control.window is not None:
+            control.window.present()
 
     def queue_plot_redraw(self,*_):
         from p4vasp.gtk3 import GLib

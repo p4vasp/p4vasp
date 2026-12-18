@@ -15,7 +15,7 @@ ASE、RDKit、pymatgen共用科学环境；GUI仍用原解释器。也支持File
 
 ## 绘制局域 DOS
 
-在 **Analysis → Local DOS+bands control** 的 **Atom selection** 输入元素名（如 `Cu`）或从 0 开始的原子编号（如 `0-7`）。点击 **Deselect all → Select d → Add new line**，绘制所选原子的 d 轨道总和。按元素选择时，DOSCAR 旁需要有匹配的 POSCAR 或 CONTCAR。
+在 DOS + bands 图上方点击 **Show** 右侧的 **Local DOS+bands control**，也可从 **Analysis → Local DOS+bands control** 打开同一面板。在 **Atom selection** 输入元素名（如 `Cu`）或从 0 开始的原子编号（如 `0-7`）。点击 **Deselect all → Select d → Add new line**，绘制所选原子的 d 轨道总和。按元素选择时，DOSCAR 旁需要有匹配的 POSCAR 或 CONTCAR。
 
 图内 **Show → TDOS** 控制总态密度（图例 TDOS，自旋极化时为 TDOS ↑ 和 TDOS ↓）。添加局域曲线不会切换此选项。取消勾选可单独查看已添加的局域曲线，重新勾选恢复总 DOS。增删曲线或切换总 DOS 时，密度轴自动适配当前能量范围，两类曲线共用同一密度轴，数值不做缩放。若两者相差很大，较小的曲线会贴近零线。
 
