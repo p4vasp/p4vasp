@@ -22,6 +22,12 @@ class Credits(unittest.TestCase):
         self.assertNotIn('bigbrosci/p4vasp',markup)
         self.assertIn('Original project website: http://www.p4vasp.at',text)
 
+    def test_baidu_download(self):
+        root=ET.fromstring('<root>'+about_markup(SimpleNamespace(p4vasp_home='test'))+'</root>')
+        url='https://pan.baidu.com/s/1pgtQw10znTamrgE56Pk3pg?pwd=p4v3'
+        self.assertIn((url,url), [(a.get('href'),a.text) for a in root.findall('a')])
+        self.assertIn('p4vasp百度网盘\n链接: '+url+'\n提取码: p4v3',''.join(root.itertext()))
+
     def test_display_credit_keeps_windows_version_token(self):
         from p4vasp.version import VERSION, DISPLAY_VERSION, version_text
         if VERSION == '1.18.5':

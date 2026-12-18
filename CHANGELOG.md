@@ -30,6 +30,12 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.18.6] - 2026-12-18
+
+### Changed / 变更
+- The welcome screen now shows the Baidu Netdisk download QR code on the right. **About → About p4vasp** includes the link and extraction code `p4v3` for manual downloads when GitHub is hard to reach.
+  启动界面最右侧显示百度网盘下载二维码。若无法使用 GitHub 更新，可在 **About → About p4vasp** 中打开网盘链接，提取码为 `p4v3`。
+
 ## [1.18.5] - 2026-12-18
 
 ### Changed / 变更

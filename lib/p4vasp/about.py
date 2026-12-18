@@ -8,6 +8,9 @@ from p4vasp.version import DISPLAY_VERSION, RELEASE_DATE
 HOMEPAGE = 'https://p4vasp.github.io'
 SOURCE = 'https://github.com/p4vasp/p4vasp'
 
+BAIDU_CODE = 'p4v3'
+BAIDU_URL = 'https://pan.baidu.com/s/1pgtQw10znTamrgE56Pk3pg?pwd=' + BAIDU_CODE
+
 ORIGINAL_NOTICE = 'Copyright (C) 2003, 2004 Orest Dubay <dubay@danubiananotech.com>'
 PORT_CREDITS = 'Primary contributors: Bigbrosci and Whitehare2023 (GitHub usernames)'
 MAINTENANCE_CREDITS = 'Maintained and further developed by Bigbrosci (GitHub username).'
@@ -26,6 +29,10 @@ def about_markup(metadata):
 Homepage: <a href="%s">%s</a>
 Source code: <a href="%s">%s</a>
 
+<b>p4vasp百度网盘</b>
+链接: <a href="%s">%s</a>
+提取码: %s
+
 <b>Original project</b>
 %s
 Original project website: http://www.p4vasp.at
@@ -42,5 +49,7 @@ GNU General Public License (GPL); original notices retained.
 See About › License agreement for details.
 
 <small>P4vasp home directory: %s</small>''' % (
-        escape(HOMEPAGE, quote=True), escape(HOMEPAGE), escape(SOURCE, quote=True), escape(SOURCE), escape(ORIGINAL_NOTICE), escape(PORT_CREDITS), escape(MAINTENANCE_CREDITS),
+        escape(HOMEPAGE, quote=True), escape(HOMEPAGE), escape(SOURCE, quote=True), escape(SOURCE),
+        escape(BAIDU_URL, quote=True), escape(BAIDU_URL), escape(BAIDU_CODE),
+        escape(ORIGINAL_NOTICE), escape(PORT_CREDITS), escape(MAINTENANCE_CREDITS),
         escape(NEW_NOTICE), escape(str(metadata.p4vasp_home)))

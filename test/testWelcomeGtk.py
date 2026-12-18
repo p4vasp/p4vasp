@@ -52,7 +52,7 @@ def ink(widget):
     return sum(1 for i in range(0, len(data), 4*7) if data[i:i+3] != b'\xff\xff\xff')/(len(data)/(4*7))
 
 
-window = Gtk.Window()
+window = Gtk.OffscreenWindow()
 box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
 footer = Gtk.Label()
 daily = DailyStatus(footer)
@@ -62,7 +62,7 @@ assert footer.get_text().startswith(daily.quote_body)
 applet = StructurePreviewApplet()
 panel = applet.createPanel(include_view_tools=False)
 box.pack_start(panel, True, True, 0); box.pack_start(footer, False, False, 0)
-window.add(box); window.resize(800, 600); window.show_all(); pump()
+window.add(box); window.set_size_request(800, 600); window.show_all(); pump()
 applet.updateSystem()  # no system: welcome
 pump()
 assert applet.welcome_showing()
@@ -70,15 +70,17 @@ assert footer.get_text() == '' and not daily.in_footer, footer.get_text()
 assert applet.summary.get_text() == ''
 assert ink(applet.view) > .02, 'welcome screen not drawn'
 
-# Community QR codes under the quote (2026-12-13): QQ群, 公众号, 大师兄科研群, in that order.
+# Baidu download follows the three community codes on the right.
 boxes = applet.view.welcome_qr_boxes
-assert [qr['title'] for qr in applet._qr_codes] == ['QQ群', '微信公众号', 'QQ群 VI'], applet._qr_codes
+assert [qr['title'] for qr in applet._qr_codes] == ['QQ群', '微信公众号', 'QQ群 VI', '百度网盘'], applet._qr_codes
 assert applet._qr_codes[1]['label'] == '公众号\n大师兄科研网', applet._qr_codes[1]
-assert len(boxes) == 3, boxes
+assert applet._qr_codes[-1]['label'] == '百度网盘下载\n提取码: p4v3'
+assert len(boxes) == 4, boxes
 vw, vh = applet.view.get_allocated_width(), applet.view.get_allocated_height()
 for x, y, w, h, index in boxes:
     assert 0 <= x and x+w <= vw and 0 <= y and y+h <= vh and w >= 60, (boxes, vw, vh)
-assert boxes[0][1] == boxes[1][1] == boxes[2][1] and boxes[0][0] < boxes[1][0] < boxes[2][0]
+for left, right in zip(boxes, boxes[1:]):
+    assert left[1] == right[1] and left[0]+left[2] < right[0]
 # Below the quote: the QR row starts under the vertical centre of the text block.
 assert boxes[0][1] > vh*.45, boxes
 # Clicking a code opens its enlarged viewer; clicking elsewhere does nothing.
@@ -90,6 +92,8 @@ def click(x, y):
 x, y, w, h, _ = boxes[2]
 assert click(x+w/2, y+h/2) and opened == ['QQ群 VI'], opened
 assert not click(2, 2) and opened == ['QQ群 VI']
+x, y, w, h, _ = boxes[-1]
+assert click(x+w/2, y+h/2) and opened == ['QQ群 VI', '百度网盘']
 community.open_contact = real_open
 
 # Task text still uses the footer while the welcome is shown; OK brings back the empty footer.

@@ -8,6 +8,7 @@ Community 菜单从本目录读取二维码。原始 JPG 按字节保留，显�
 - `QQgroup_I.jpg`：大师兄科研群-I，217821116；用户于2026-12-15提供（菜单 Community › QQ群 中排在最后）。
 - `WeChat.jpg`：微信昵称 BigBroSci。
 - `public-account.jpg`：微信公众号。
+- `baidu-download.jpg`：用户于 2026-12-18 提供的百度网盘下载二维码。启动页最右侧和 Community → All QR codes 使用同一张图片。链接、提取码见 `lib/p4vasp/about.py`。
 - `公众号.jpg`：从仓库根目录移入的历史原图；QQ/WeChat同内容副本合并，文件名大小写与Git一致。
 
 点击图片可放大或查看完整原图。替换图后需核对 `lib/p4vasp/gtk3/community.py` 的裁剪坐标，保留完整二维码与边缘。不要重新绘制二维码。手机扫码及有效性需实际确认。

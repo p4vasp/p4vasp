@@ -265,7 +265,7 @@ assert inside[0:2] == ['QQ群', '微信群'] and inside[-1] == 'All QR codes' an
 before = set(Gtk.Window.list_toplevels())
 frame.getMenuItem(['Community', 'All QR codes']).activate(); pump(1)
 dialog = [w for w in Gtk.Window.list_toplevels() if w not in before and isinstance(w, Gtk.Dialog) and w.get_visible()][0]
-assert dialog.get_title() == 'Community' and len(dialog.page.buttons) == 5
+assert dialog.get_title() == 'Community' and len(dialog.page.buttons) == 6
 dialog.response(Gtk.ResponseType.CLOSE); pump(.5)
 print('PASS Database menu (Databases, Useful tools, Useful links) and the Community menu')
 

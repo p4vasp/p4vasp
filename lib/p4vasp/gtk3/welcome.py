@@ -1,5 +1,5 @@
 """Welcome screen for the empty startup structure view: p4vasp-py3 logo, the daily quote
-and, under it, the community QR codes (QQ群, 公众号, 大师兄科研群; user request 2026-12-13).
+and, under it, the community QR codes (QQ群, 公众号, 大师兄科研群, 百度网盘下载).
 
 Logo and text are drawn with Cairo and Pango, so they stay sharp at any HiDPI scale; the QR
 codes are the user's images from figures/, scaled for the device pixels.
@@ -99,7 +99,9 @@ def draw_welcome(widget, cr, quote_body='', quote_source='',
     quote = _layout(widget, quote_body, 16*scale, italic=True, width=text_width) if quote_body else None
     source = _layout(widget, quote_source, 13*scale, width=text_width) if quote_source else None
     tip = _layout(widget, tr(hint), 12*scale, width=text_width)
-    qr_size = round(min(110*scale, (text_width-2*24*scale)/3)) if qr_codes else 0
+    qr_gap = 24*scale
+    count = len(qr_codes)
+    qr_size = max(1, round(min(110*scale, (text_width-(count-1)*qr_gap)/count))) if count else 0
     qr_labels = [_layout(widget, qr['label'], 12*scale, width=qr_size+24*scale) for qr in qr_codes]
     qr_label_height = max([_size(label)[1] for label in qr_labels] or [0])
 
@@ -164,8 +166,7 @@ def draw_welcome(widget, cr, quote_body='', quote_source='',
     widget.welcome_qr_boxes = []
     if qr_codes:
         y += 24*scale
-        gap = 24*scale
-        x = (width-(len(qr_codes)*qr_size+(len(qr_codes)-1)*gap))/2
+        x = (width-(len(qr_codes)*qr_size+(count-1)*qr_gap))/2
         factor = max(1, widget.get_scale_factor())
         from p4vasp.gtk3 import Gdk
         for index, (qr, label) in enumerate(zip(qr_codes, qr_labels)):
@@ -180,7 +181,7 @@ def draw_welcome(widget, cr, quote_body='', quote_source='',
             cr.move_to(x-12*scale, y+qr_size+6*scale)
             PangoCairo.show_layout(cr, label)
             widget.welcome_qr_boxes.append((x, y, qr_size, qr_size, index))
-            x += qr_size+gap
+            x += qr_size+qr_gap
         y += qr_size+6*scale+qr_label_height
     y += 30*scale
     cr.set_source_rgb(*MUTED)

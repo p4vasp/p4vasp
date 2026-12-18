@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import p4vasp
+from p4vasp.about import BAIDU_CODE
 from p4vasp.gtk3 import Gtk, Gdk, GdkPixbuf
 from p4vasp.gtk3.file_dialogs import fit_dialog, workarea
 
@@ -73,6 +74,7 @@ CONTACTS = (
     ('QQ群 I', '大师兄科研群-I · 群号 217821116', 'QQgroup_I.jpg', (215, 850, 855, 855)),
     ('微信', 'BigBroSci · 扫码添加微信', 'WeChat.jpg', (120, 360, 870, 870)),
     ('微信公众号', '扫码关注公众号', 'public-account.jpg', None),
+    ('百度网盘', '下载 p4vasp · 提取码: '+BAIDU_CODE, 'baidu-download.jpg', (120, 120, 900, 900)),
 )
 
 
@@ -216,7 +218,7 @@ COMMUNITY_MENU = ('QQ群', '微信群')
 # Startup screen, under the daily quote (user request 2026-12-13): CONTACTS title -> caption.
 # 公众号 caption names the account 大师兄科研网 (user request 2026-12-16).
 WELCOME_CONTACTS = (('QQ群', 'QQ群\n1131610080'), ('微信公众号', '公众号\n大师兄科研网'),
-                    ('QQ群 VI', '大师兄科研群\n1140206432'))
+                    ('QQ群 VI', '大师兄科研群\n1140206432'), ('百度网盘', '百度网盘下载\n提取码: '+BAIDU_CODE))
 
 
 def welcome_qr_codes():
