@@ -30,6 +30,14 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.19.0] - 2026-12-18
+
+### Added / 新增
+- **Run** on the left toolbar opens a local calculation folder. Check INCAR and KPOINTS, rotate the POSCAR structure alongside its coordinates and inspect POTCAR headers. **Start** runs your own VASP executable in that folder and saves the console output in a new log.
+  左侧 **运行** 可选择本机计算目录，检查 INCAR、KPOINTS、POSCAR 三维结构和坐标以及 POTCAR 基本信息。点击 **开始** 在该目录调用用户提供的 VASP 程序，终端输出写入新日志。
+- Configure the executable, MPI launcher and default core count (4) in **Settings → General → Run**. The Run page offers MPI installation guidance when the launcher is unavailable. VASP and MPI are separate installations.
+  在 **设置 → 常规 → 运行** 配置 VASP、MPI 启动器和默认核数（4）。缺少 MPI 启动器时运行页显示安装提示。VASP 与 MPI 需另行安装。
+
 ## [1.18.6] - 2026-12-18
 
 ### Changed / 变更

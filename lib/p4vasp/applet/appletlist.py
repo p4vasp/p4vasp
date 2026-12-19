@@ -35,6 +35,7 @@ def appletlist():
     'p4vasp.applet.ElectronicApplet.ElectronicApplet',
     'p4vasp.applet.VibrationsApplet.VibrationsApplet',
     'p4vasp.applet.ChatContextApplet.ChatContextApplet',
+    'p4vasp.applet.RunApplet.RunApplet',
     'p4vasp.applet.AnalysisApplet.AnalysisApplet',
     'p4vasp.applet.HelpApplet.HelpApplet',
     'p4vasp.applet.ForcesConvergenceApplet.ForcesConvergenceApplet',

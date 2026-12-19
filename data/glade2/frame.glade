@@ -245,6 +245,14 @@
               </child>
 
               <child>
+                <widget class="GtkToolButton" id="astart p4vasp.applet.RunApplet.RunApplet">
+                  <property name="visible">True</property>
+                  <property name="label">Run</property>
+                  <property name="tooltip">Review input files and start a local VASP calculation</property>
+                  <property name="icon">anim_i.png</property>
+                </widget>
+              </child>
+              <child>
                 <widget class="GtkToolButton" id="astart p4vasp.applet.AnalysisApplet.AnalysisApplet">
                   <property name="visible">True</property>
                   <property name="label">Analysis</property>

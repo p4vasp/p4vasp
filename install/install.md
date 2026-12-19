@@ -428,3 +428,16 @@ This installs the official `anthropic` SDK for the cloud AI assistant (**AI chat
 - AI pre-relax (**Models → AI pre-relax**, `p4v relax`): EMT works with the science environment (`bash install/install-science.sh`); MACE or UMA force fields: `bash install/install-mlip.sh mace` (or `fairchem`; add `--cpu` without a GPU). / AI 预优化：EMT 用科学环境，MACE/UMA 力场用 `install-mlip.sh`。
 - DeepSeek, Qwen and other OpenAI-compatible services (**Cloud: DeepSeek / Qwen (OpenAI-compatible)**, 1.11.0 and later): nothing to install. In **Settings…** pick the service (or **Other** and type the address and model name), paste the API key from the service's website and press **Apply**. The key is saved in `~/.p4vasp/api_keys.json`, readable only by you; `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY` or `OPENAI_API_KEY` work too. Claude always uses the cheapest model (Haiku) with prompt caching. / DeepSeek、通义千问等 OpenAI 兼容服务（1.11.0 起）无需安装：在 **设置…** 里选服务（或选 **其他** 填地址和模型名），粘贴从服务网站获取的 API 密钥并点 **应用**。密钥保存在 `~/.p4vasp/api_keys.json`，只有你能读取；也可用上述环境变量。Claude 始终使用最便宜的 Haiku，并开启提示缓存。
 - Windows package (1.7.1 and later): the cloud assistant works; its requests go through the bundled model worker (`model-worker\p4vasp-model-worker.exe --anthropic`), which carries the SDK. Local: Ollama works too. / Windows 安装包（1.7.1 起）可用云端助手：请求经自带的模型 worker 发出（worker 内含 SDK）；本地 Ollama 同样可用。
+
+## Local VASP
+
+The optional **Run** page needs a separately licensed VASP executable. Neither VASP nor MPI is bundled. In **Settings → General → Run**, browse to your executable and, for multiple processes, its matching MPI launcher. Save the default core count (initially 4). Use 1 for a direct launch if supported. An MPI-linked executable may still require its runtime even with one process.
+
+**运行** 需要用户自行安装并获得授权的 VASP。多核时请先确认编译 VASP 使用的 MPI 实现，选择匹配的启动器。安装后重启 p4vasp 或在 **设置 → 常规 → 运行** 指定 `mpiexec` 的完整路径。以下仅为相应构建的示例。
+
+- Windows, MS-MPI builds only — download and run [Microsoft MPI runtime (msmpisetup.exe)](https://www.microsoft.com/en-us/download/details.aspx?id=105289).
+- macOS, Open MPI builds — [Homebrew](https://formulae.brew.sh/formula/open-mpi) with `brew install open-mpi`.
+- Debian/Ubuntu, Open MPI builds — `sudo apt install openmpi-bin`. See [Open MPI launch instructions](https://docs.open-mpi.org/en/main/launching-apps/quickstart.html).
+- For Intel MPI, MPICH or another implementation, follow the VASP build provider’s runtime instructions.
+
+[运行页面操作指南](../doc/interface-guide-zh.md#run)

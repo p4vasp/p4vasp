@@ -91,7 +91,22 @@ class GeneralSettings(Gtk.Box):
         grid.attach(self.mp_show, 3, 8, 1, 1)
         self.mp_info = Gtk.Label(xalign=0); self.mp_info.set_line_wrap(True); self.mp_info.set_selectable(True)
         grid.attach(self.mp_info, 2, 9, 2, 1)
-        for row in (3, 7, 10):   # a line between sections, like a table
+        from p4vasp.vasp_run import MAX_CORES
+        grid.attach(self.heading('Run'), 0, 17, 1, 3)
+        self.vasp_cores = Gtk.SpinButton.new_with_range(1, MAX_CORES, 1)
+        grid.attach(Gtk.Label(label='Default cores', xalign=0), 1, 17, 1, 1)
+        grid.attach(self.vasp_cores, 2, 17, 1, 1)
+        self.executables = {}
+        for row, (key, name) in enumerate((('vasp_executable', 'VASP.exe'), ('mpi_executable', 'mpiexec')), 18):
+            field = entry('')
+            field.set_placeholder_text('Find '+name+' on PATH')
+            self.executables[key] = field
+            choose = Gtk.Button(label='Browse…')
+            choose.connect('clicked', self.choose_program, field, name)
+            grid.attach(Gtk.Label(label=name, xalign=0), 1, row, 1, 1)
+            grid.attach(field, 2, row, 1, 1)
+            grid.attach(choose, 3, row, 1, 1)
+        for row in (3, 7, 10, 16):   # a line between sections, like a table
             grid.attach(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL), 0, row, 4, 1)
         self.pack_start(grid, False, False, 0)
 
@@ -141,6 +156,11 @@ class GeneralSettings(Gtk.Box):
         try:
             self.potcar_text, self.potcar_original = self.store.read('potcar')
             self.library.set_text(json.loads(self.potcar_text)['library'])
+            from p4vasp.vasp_run import DEFAULT_CORES
+            settings = load(self.store)
+            self.vasp_cores.set_value(settings.get('vasp_cores', DEFAULT_CORES))
+            for name, field in self.executables.items():
+                field.set_text(settings.get(name, ''))
             self.sphere.set_value(float(load(self.store)['sphere_size']))
             from p4vasp.general_settings import cell_line_width
             self.cell_width.set_value(cell_line_width(load(self.store)))
@@ -192,6 +212,14 @@ class GeneralSettings(Gtk.Box):
         else:
             self.mp_info.set_text('No key. Get one from your account at materialsproject.org (Dashboard / API), '
                                   'paste it here and click Save.')
+
+    def choose_program(self, button, field, name):
+        from p4vasp.gtk3.file_dialogs import CompactFileDialog
+        folder = Path(field.get_text()).expanduser().parent
+        path = CompactFileDialog(self.parent_window(), folder if folder.is_absolute() and folder.is_dir()
+                                 else Path.home(), 'Choose '+name).run()
+        if path:
+            field.set_text(path)
 
     def browse(self, *_):
         from p4vasp.gtk3.file_dialogs import FolderDialog
@@ -248,6 +276,19 @@ class GeneralSettings(Gtk.Box):
                 general_settings.save(self.store, dict(suggestion_marks=marks))
                 saved.append('suggestion marks')
                 self.apply_appearance()   # redraws the startup screen; other windows follow when they open again
+            from p4vasp.vasp_run import DEFAULT_CORES
+            current = general_settings.load(self.store)
+            changes = {name: field.get_text().strip() for name, field in self.executables.items()
+                       if field.get_text().strip() != current.get(name, '')}
+            if self.vasp_cores.get_value_as_int() != current.get('vasp_cores', DEFAULT_CORES):
+                changes['vasp_cores'] = self.vasp_cores.get_value_as_int()
+            if changes:
+                general_settings.save(self.store, changes)
+                saved.append('Run')
+                from p4vasp.applet import getAppletFrame
+                active = getattr(getAppletFrame(), 'embedded_applet', None)
+                if hasattr(active, 'reload_run_settings'):
+                    active.reload_run_settings()
             if key != getattr(self, 'mp_saved', ''):
                 mp_key.save(key)
                 saved.append('Materials Project key' if key else 'removal of the Materials Project key')

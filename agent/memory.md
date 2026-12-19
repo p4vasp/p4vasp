@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-18 • 1.19.0 (GTK3): Run between INCAR and Analysis. Local file previews and Start in RunApplet.py, process logic in vasp_run.py. Settings → General → Run defaults to 4 processes. [Tests and limits](update_history/update_2026_12_18.md). User's VASP.exe is pending, so no real simulation verified.
+
 2026-12-18 • 1.18.6 (GTK3): Baidu download QR on the right of the welcome row and in Community, clickable link and code in About. Manual mirror only. [Verification](update_history/update_2026_12_18.md).
 
 2026-12-18 • 1.18.5 (GTK3, d8c3bcf, Windows release verified): About and CLI display 1.18.5_king. Future versions default to plain numbers per AGENTS.md. Keep the numeric release tag and Windows version token. 1.18.4 (2da64bb, pushed): Local DOS plotting fixes, independent TDOS toggle, shortcut beside Show and king credit. [Details and macOS offscreen checks](update_history/update_2026_12_18.md). User subsequently requested GitHub publication. Keep test/Cu3Zn_dos untracked.
