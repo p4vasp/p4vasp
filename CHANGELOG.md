@@ -30,6 +30,12 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.19.2] - 2026-12-19
+
+### Removed / 移除
+- Removed the **Run** button, local VASP launcher and its VASP and MPI settings. **Analysis** now follows **INCAR** on the left toolbar.
+  移除左侧工具栏的**运行**按钮、本地 VASP 启动页及相关 VASP 和 MPI 设置。**分析**按钮现在紧接 **INCAR**。
+
 ## [1.19.1] - 2026-12-18
 
 ### Changed / 变更

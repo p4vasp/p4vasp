@@ -4,8 +4,8 @@ Semantic Versioning (MAJOR.MINOR.PATCH); every published update bumps it and
 adds a section to CHANGELOG.md at the repository root (rules there and in
 AGENTS.md). 1.0.0 is the first numbered release (2026-12-11).
 """
-VERSION = '1.19.1'
-RELEASE_DATE = '2026-12-18'
+VERSION = '1.19.2'
+RELEASE_DATE = '2026-12-19'
 
 
 # Credit applies only to this release. Tags and Windows VERSION.txt must

@@ -157,11 +157,6 @@ def draw_ai(cr, c):
     cr.close_path(); _fill(cr, c['accent'])
 
 
-def draw_run(cr, c):
-    cr.move_to(7, 4); cr.line_to(21, 12); cr.line_to(7, 20); cr.close_path()
-    _fill(cr, c['ink'])
-
-
 def draw_analysis(cr, c):
     # Bar chart under a magnifier: the Analysis page.
     for x, top in ((4, 14), (8.5, 9), (13, 12)):
@@ -359,7 +354,7 @@ DRAW = {name[5:]: function for name, function in globals().items() if name.start
 
 # Main-window sidebar buttons (by label) and structure-toolbar buttons (by widget name).
 SIDEBAR = {'Open': 'open', 'Show': 'show', 'Control': 'control', 'Build': 'build', 'INCAR': 'incar',
-           'Run': 'run', 'Analysis': 'analysis', 'AI chat': 'ai', 'Models': 'models', 'Help': 'help',
+           'Analysis': 'analysis', 'AI chat': 'ai', 'Models': 'models', 'Help': 'help',
            # DOS+bands, Vibrations and STM moved into the Analysis page (2026-12-11)
            'DOS+bands': 'dos', 'Vibrations': 'vibrations', 'STM': 'stm'}
 TOOLBAR = {'front_button': 'front', 'bottom_button': 'bottom', 'ortho_button': 'ortho',
@@ -375,7 +370,6 @@ GRAPH = {'autoscale_button': 'autoscale', 'autoscale_x_button': 'autoscale_x',
 
 # macOS-style app tiles for the main sidebar: (top, bottom) gradient per icon.
 TILE_COLORS = {
-    'run': ((.26, .84, .60), (.02, .55, .36)),
     'open': ((.36, .68, 1.), (.07, .42, .93)),          # blue
     'show': ((.62, .52, 1.), (.38, .25, .88)),          # violet
     'control': ((.62, .67, .74), (.35, .40, .48)),      # graphite

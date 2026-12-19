@@ -208,7 +208,7 @@ print('PASS Analysis menu holds all analysis tools in groups')
 
 # 6. Sidebar Analysis page: grouped cards, file hints, cards open the tools
 labels = [i.get_label() for i in frame.toolbar.get_children() if isinstance(i, Gtk.ToolButton)]
-assert labels == ['Open', 'Show', 'Control', 'Build', 'INCAR', 'Run', 'Analysis', 'AI chat', 'Models', 'Help'], labels
+assert labels == ['Open', 'Show', 'Control', 'Build', 'INCAR', 'Analysis', 'AI chat', 'Models', 'Help'], labels
 frame.xml.get_widget('astart p4vasp.applet.AnalysisApplet.AnalysisApplet').emit('clicked')
 pump(2)
 hub = frame.embedded_applet.hub

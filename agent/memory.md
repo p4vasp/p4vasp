@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-19 • 1.19.2 (GTK3) retires the local Run launcher and settings at user request. The 1.19.0 and 1.19.1 entries below are historical. [Verification](update_history/update_2026_12_19.md).
+
 2026-12-18 • 1.19.1 (GTK3): Run → VASP path… below POTCAR saves the same executable as General settings. [Checks](update_history/update_2026_12_18.md).
 
 2026-12-18 • 1.19.0 (GTK3): Run between INCAR and Analysis. Local file previews and Start in RunApplet.py, process logic in vasp_run.py. Settings → General → Run defaults to 4 processes. [Tests and limits](update_history/update_2026_12_18.md). User's VASP.exe is pending, so no real simulation verified.
