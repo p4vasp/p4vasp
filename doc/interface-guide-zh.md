@@ -126,7 +126,7 @@ Show的Shift＋左键框选属于结构编辑功能，振动预览不增加框�
 
 ### Run
 
-1. 打开 **设置 → 常规 → 运行**，选择自己安装的 VASP 可执行文件（例如 `VASP.exe` 或 `vasp_std`）。多核运行还要选择与 VASP 构建匹配的 `mpiexec`。留空时分别在 PATH 查找 `VASP.exe` 和 `mpiexec`。默认 4 核，可修改并保存。详见[安装指南](../install/install.md#local-vasp)。
+1. 在运行页点击 POTCAR 下方的 **VASP 路径…**，或打开 **设置 → 常规 → 运行**，选择自己安装的 VASP 可执行文件（例如 `VASP.exe` 或 `vasp_std`）。多核运行还要选择与 VASP 构建匹配的 `mpiexec`。留空时分别在 PATH 查找 `VASP.exe` 和 `mpiexec`。默认 4 核，可修改并保存。详见[安装指南](../install/install.md#local-vasp)。
 2. 点击左侧 **Run**（INCAR 下方），选择计算目录。运行使用该目录里已保存的文件。左列按文件名查看，右侧显示 INCAR、KPOINTS 文本，POSCAR 可旋转的结构和原始坐标，POTCAR 仅显示 TITEL、ZVAL、ENMAX。其他文本最多预览前 512 KiB，点击刷新重新读取。存在 KSPACING 设置时可省略 KPOINTS。
 3. 本次可单独修改核数。点击 **Start** 在所选目录启动程序。1 核直接启动，多核使用 `mpiexec -n N`，每进程设置 `OMP_NUM_THREADS=1`。请先备份已有结果，VASP 可能覆盖输出。检测到常见输出文件时会要求确认。程序只检查文件存在、可读及非空，不判断科学参数是否正确。
 4. 启动后可查看进程号和 `p4vasp-*.log` 日志。切换页面不会停止计算，返回 Run 可查看进度或退出码。同一应用实例一次只启动一个任务，请勿从其他实例重复提交。关闭应用后不提供任务接管；请使用操作系统管理进程。退出码 0 不能证明计算收敛，请检查 OUTCAR、OSZICAR 等结果。

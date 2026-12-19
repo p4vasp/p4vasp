@@ -431,7 +431,7 @@ This installs the official `anthropic` SDK for the cloud AI assistant (**AI chat
 
 ## Local VASP
 
-The optional **Run** page needs a separately licensed VASP executable. Neither VASP nor MPI is bundled. In **Settings → General → Run**, browse to your executable and, for multiple processes, its matching MPI launcher. Save the default core count (initially 4). Use 1 for a direct launch if supported. An MPI-linked executable may still require its runtime even with one process.
+The optional **Run** page needs a separately licensed VASP executable. Neither VASP nor MPI is bundled. Use **VASP path…** below POTCAR on the Run page to save your executable path. In **Settings → General → Run**, browse to your executable and, for multiple processes, its matching MPI launcher. Save the default core count (initially 4). Use 1 for a direct launch if supported. An MPI-linked executable may still require its runtime even with one process.
 
 **运行** 需要用户自行安装并获得授权的 VASP。多核时请先确认编译 VASP 使用的 MPI 实现，选择匹配的启动器。安装后重启 p4vasp 或在 **设置 → 常规 → 运行** 指定 `mpiexec` 的完整路径。以下仅为相应构建的示例。
 

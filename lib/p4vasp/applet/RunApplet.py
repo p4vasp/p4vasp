@@ -8,7 +8,7 @@ from p4vasp.applet import getAppletFrame
 from p4vasp.applet.Applet import Applet
 from p4vasp.gtk3 import Gtk, GLib
 from p4vasp.gtk3.analysis_hub import system_folder
-from p4vasp.gtk3.file_dialogs import FolderDialog, entry, error_label
+from p4vasp.gtk3.file_dialogs import CompactFileDialog, FolderDialog, entry, error_label
 from p4vasp.gtk3.structure_view import StructureView, structure_data
 from p4vasp.i18n import tr
 from p4vasp.Selection import Selection
@@ -69,6 +69,13 @@ class RunPage(Gtk.Box):
         left.set_size_request(150, -1)
         left.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self.buttons = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+        self.program = Gtk.Button(label='VASP path…')
+        self.program.connect('clicked', self.choose_program)
+        self.program_path = Gtk.Label(xalign=0)
+        self.program_path.set_ellipsize(2)  # Keep both the beginning and the filename.
+        self.program_path.set_max_width_chars(16)
+        self.program_path.set_selectable(True)
+        self.program_path.get_style_context().add_class('dim-label')
         left.add(self.buttons)
         body.pack_start(left, False, False, 0)
         preview = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL)
@@ -118,6 +125,27 @@ class RunPage(Gtk.Box):
         self.connect('destroy', self.cleanup)
         self.load_settings()
 
+    def choose_program(self, *_):
+        from p4vasp.resource_data import ResourceStore
+        previous = self.config.get('vasp_executable', '')
+        folder = Path(previous).parent
+        path = CompactFileDialog(self.get_toplevel(), folder if folder.is_absolute() and folder.is_dir()
+                                 else Path.home(), 'Choose VASP.exe').run()
+        if not path:
+            return
+        try:
+            path = vasp_run.executable(path, 'VASP.exe')
+            if path != previous:
+                general_settings.save(ResourceStore(), {'vasp_executable': path})
+        except Exception as error:
+            self.notice.set_text(str(error))
+            return
+        dialog = getattr(getAppletFrame(), '_settings_dialog', None)
+        if dialog is not None:
+            dialog.general.executables['vasp_executable'].set_text(path)
+        self.config = general_settings.load()
+        self.check()
+
     def settings(self, *_):
         dialog = getAppletFrame().show_settings(page='general')
         dialog.general.vasp_cores.grab_focus()
@@ -149,7 +177,7 @@ class RunPage(Gtk.Box):
         self.refresh()
 
     def refresh(self, *_):
-        for child in self.buttons.get_children():
+        for child in self.files.values():
             child.destroy()
         self.files.clear()
         names = list(vasp_run.INPUTS)
@@ -174,6 +202,11 @@ class RunPage(Gtk.Box):
             button.connect('clicked', self.inspect, name)
             self.buttons.pack_start(button, False, False, 0)
             self.files[name] = button
+            if name == 'POTCAR':
+                for widget in (self.program, self.program_path):
+                    if widget.get_parent() is not None:
+                        self.buttons.remove(widget)
+                    self.buttons.pack_start(widget, False, False, 0)
         self.buttons.show_all()
         first = next((n for n, b in self.files.items() if b.get_sensitive()), None)
         if first:
@@ -213,6 +246,14 @@ class RunPage(Gtk.Box):
 
     def check(self, *_):
         running = self.session.running()
+        self.program.set_sensitive(not running)
+        try:
+            path = vasp_run.executable(self.config.get('vasp_executable'), 'VASP.exe')
+        except ValueError:
+            path = self.config.get('vasp_executable') or tr('Not set')
+        self.program_path.set_text(path)
+        self.program_path.set_tooltip_text(path)
+        self.program.set_tooltip_text(path)
         self.choose.set_sensitive(not running)
         self.cores.set_sensitive(not running)
         self.start.set_sensitive(False)

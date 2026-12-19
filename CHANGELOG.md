@@ -30,6 +30,12 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.19.1] - 2026-12-18
+
+### Changed / 变更
+- On the Run page, choose the VASP executable with **VASP path…** below POTCAR. The path is saved in General settings. Hover to see the full path.
+  在运行页点击 POTCAR 下方的 **VASP 路径…** 选择程序，自动保存到常规设置。悬停可查看完整路径。
+
 ## [1.19.0] - 2026-12-18
 
 ### Added / 新增

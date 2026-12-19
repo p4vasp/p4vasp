@@ -3,6 +3,8 @@
  "name": "简体中文",
  "note": "English shown text -> Simplified Chinese. %s/%d/%g/%.Nf placeholders keep their order; an entry ending in ': ' or ' — ' also matches text that continues after it.",
  "strings": {
+  "VASP path…": "VASP 路径…",
+  "Not set": "未设置",
   "Run VASP": "运行 VASP",
   "Run settings…": "运行设置…",
   "Choose a calculation folder": "选择计算目录",

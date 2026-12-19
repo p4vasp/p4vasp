@@ -84,7 +84,8 @@ def main():
             pump()
             assert settings.vasp_cores.get_mapped() and settings.vasp_cores.get_value_as_int() == 4
             assert all(field.get_mapped() for field in settings.executables.values())
-            settings.executables['vasp_executable'].set_text(str(exe))
+            frame._settings_dialog = preferences
+            preferences.general = settings
             settings.executables['mpi_executable'].set_text(str(mpi))
             settings.vasp_cores.set_value(2)
             assert settings.save(), settings.status.get_text()
@@ -97,6 +98,18 @@ def main():
             assert not page.start.get_sensitive() and 'KPOINTS' in page.notice.get_text()
             (folder/'KPOINTS').write_text('Automatic\n0\nGamma\n2 2 2\n')
             page.refresh()
+            assert not page.start.get_sensitive()
+            assert page.buttons.get_children()[4] is page.program
+            assert page.program.get_mapped()
+            with patch('p4vasp.applet.RunApplet.CompactFileDialog') as picker:
+                picker.return_value.run.return_value = None
+                page.program.clicked()
+                assert not page.start.get_sensitive()
+                picker.return_value.run.return_value = str(exe)
+                page.program.clicked()
+            assert general_settings.load(store)['vasp_executable'] == str(exe)
+            assert settings.executables['vasp_executable'].get_text() == str(exe)
+            assert page.program_path.get_text() == str(exe)
             assert page.start.get_sensitive()
             (folder/'OUTCAR').write_text('old')
             with patch('p4vasp.applet.RunApplet.Gtk.MessageDialog') as warning:
@@ -119,6 +132,8 @@ def main():
         if os.name != 'nt':
             page.start.clicked()
             assert page.session.running() and not page.start.get_sensitive(), page.notice.get_text()
+            assert not page.program.get_sensitive()
+            assert page.buttons.get_children()[4] is page.program
             other = RunPage(page.session)
             assert not other.start.get_sensitive()
             other.destroy()
