@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.19.5] - 2026-12-21
+
+- Renamed the **Help** sidebar to **Tips** and arranged the seven **Getting started** tool descriptions into two columns.
+- 左侧 **Help** 改为 **Tips**，**Getting started** 的七项工具说明改为两列表格。
+
 ## [1.19.4] - 2026-12-21
 
 - **Models → Single Atom** uses the structure viewer’s element colors on periodic table tiles.

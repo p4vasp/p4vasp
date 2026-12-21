@@ -89,9 +89,9 @@ check(all(widget.get_pixbuf().get_width() == 32 for widget in pictures.values())
 import p4vasp
 from p4vasp.gtk3 import GdkPixbuf
 tip = GdkPixbuf.Pixbuf.new_from_file(str(Path(p4vasp.p4vasp_home)/'data/glade2/tip.png')).get_pixels()
-for label in ('AI chat', 'Help'):
+for label in ('AI chat', 'Tips'):
     check(pictures[label].get_pixbuf().get_pixels() != tip, '%s still uses the STM picture' % label)
-check(pictures['AI chat'].get_pixbuf().get_pixels() != pictures['Help'].get_pixbuf().get_pixels(), 'AI chat and Help share a picture')
+check(pictures['AI chat'].get_pixbuf().get_pixels() != pictures['Tips'].get_pixbuf().get_pixels(), 'AI chat and Tips share a picture')
 check(icons.Icon('pin', 22).pixbuf is not None and icons.Icon('dos', 40, tile=True).tile is False, 'classic Icon')
 check(not icons.replace_icon(Gtk.ToolButton(), 'home', 20), 'replace_icon in classic')
 print('PASS classic: saved, sidebar switched, original pictures')

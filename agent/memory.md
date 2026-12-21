@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-21 • 1.19.5 (GTK3) renames Help to Tips and formats Getting started as a seven-row tool table. [Verification](update_history/update_2026_12_21.md).
+
 2026-12-21 • 1.19.4 (GTK3) colors Single Atom tiles using the structure palette. [Verification](update_history/update_2026_12_21.md).
 
 2026-12-21 • 1.19.3 (GTK3) moves 公众号 into Community, renames the tutorials menu, and displays all six QR codes in a three-column grid. [Verification](update_history/update_2026_12_21.md).

@@ -1,4 +1,4 @@
-"""Sidebar "Help": how to use p4vasp, shown in the main window.
+"""Sidebar "Tips": how to use p4vasp, shown in the main window.
 
 Mouse and keyboard in the structure views, the main buttons, and the p4v
 command-line tools and scripts.  The text is kept here as data (SECTIONS),
@@ -6,18 +6,26 @@ so a test can check it against the code; commands have a Copy button.
 """
 from p4vasp.gtk3 import Gtk, Gdk
 
-# (title, kind, rows): kind 'keys' = [(keys, action)], 'commands' = [(command, what it does)],
-# 'text' = [paragraph, ...]
+GETTING_STARTED_INTRO = (
+    "Open a VASP folder or file with Open (or File › Load system), or drag it onto the window. "
+    "The left buttons then work on the current system, shown at the top."
+)
+GETTING_STARTED_SETTINGS = (
+    "Settings › General: POTCAR library, default sphere size, theme and accent color.  "
+    "Settings › Elements: element colors, radii and POTCAR defaults."
+)
+
+# (title, kind, rows): keys, overview and commands use two columns.
+# Text sections contain standalone paragraphs.
 SECTIONS = [
-    ("Getting started", "text", [
-        "Open a VASP folder or file with Open (or File › Load system), or drag it onto the window. "
-        "The left buttons then work on the current system, shown at the top.",
-        "Show: 3D structure.  Control: view, repeats, sphere size, XDATCAR playback.  Build: edit atoms, "
-        "lattice and selective dynamics.  INCAR: make an INCAR.  Analysis: DOS, convergence, vibrations, "
-        "STM and the other tools.  AI chat: a summary to paste into a chat.  Models: build bulk, surfaces, "
-        "molecules, adsorption and NEB images.",
-        "Settings › General: POTCAR library, default sphere size, theme and accent color.  "
-        "Settings › Elements: element colors, radii and POTCAR defaults.",
+    ("Getting started", "overview", [
+        ("Show", "3D structure."),
+        ("Control", "View, repeats, sphere size, XDATCAR playback."),
+        ("Build", "Edit atoms, lattice and selective dynamics."),
+        ("INCAR", "Make an INCAR."),
+        ("Analysis", "DOS, convergence, vibrations, STM and the other tools."),
+        ("AI chat", "A summary to paste into a chat."),
+        ("Models", "Build bulk, surfaces, molecules, adsorption and NEB images."),
     ]),
     ("Mouse in the structure view", "keys", [
         ("Left drag", "Rotate"),
@@ -93,6 +101,12 @@ class HelpPage(Gtk.Box):
         scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         body.set_margin_end(12)
+        def add_paragraph(paragraph):
+            text = Gtk.Label(label=paragraph, xalign=0)
+            text.set_line_wrap(True)
+            text.set_selectable(True)
+            body.pack_start(text, False, False, 2)
+
         self.copy_buttons = {}
         for heading, kind, rows in SECTIONS:
             label = Gtk.Label(xalign=0); label.set_markup('<b>%s</b>' % heading)
@@ -100,12 +114,14 @@ class HelpPage(Gtk.Box):
             body.pack_start(label, False, False, 0)
             if kind == 'text':
                 for paragraph in rows:
-                    text = Gtk.Label(label=paragraph, xalign=0); text.set_line_wrap(True)
-                    text.set_selectable(True)
-                    body.pack_start(text, False, False, 2)
+                    add_paragraph(paragraph)
                 continue
+            if kind == 'overview':
+                add_paragraph(GETTING_STARTED_INTRO)
             grid = Gtk.Grid(column_spacing=16, row_spacing=4)
             grid.get_style_context().add_class('help-table')
+            if kind == 'overview':
+                self.getting_started_grid = grid
             for row, (left, right) in enumerate(rows):
                 key = Gtk.Label(xalign=0); key.set_selectable(True)
                 if kind == 'commands':
@@ -117,10 +133,14 @@ class HelpPage(Gtk.Box):
                     grid.attach(button, 2, row, 1, 1)
                 else:
                     key.set_markup('<b>%s</b>' % left.replace('&', '&amp;'))
-                key.set_size_request(300, -1)
+                if kind != 'overview':
+                    key.set_size_request(300, -1)
                 what = Gtk.Label(label=right, xalign=0); what.set_line_wrap(True); what.set_hexpand(True)
-                what.get_style_context().add_class('dim-label')
+                if kind != 'overview':
+                    what.get_style_context().add_class('dim-label')
                 grid.attach(key, 0, row, 1, 1); grid.attach(what, 1, row, 1, 1)
             body.pack_start(grid, False, False, 2)
+            if kind == 'overview':
+                add_paragraph(GETTING_STARTED_SETTINGS)
         scroll.add(body)
         self.pack_start(scroll, True, True, 0)

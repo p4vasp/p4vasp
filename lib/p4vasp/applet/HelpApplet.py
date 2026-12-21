@@ -1,14 +1,14 @@
-"""Sidebar "Help": mouse, keyboard, command-line tools and scripts."""
+"""Sidebar "Tips": mouse, keyboard, command-line tools and scripts."""
 from p4vasp.applet.Applet import Applet
 from p4vasp.gtk3.help_page import HelpPage
 
 
 class HelpApplet(Applet):
-    menupath=None   # About > ... stays in the menu; this page is the sidebar Help
+    menupath=None   # About > ... stays in the menu; this page is the sidebar Tips
 
     def __init__(self):
         super().__init__()
-        self.name='Help';self.gladefile='help.glade';self.gladename='applet_frame'
+        self.name='Tips';self.gladefile='help.glade';self.gladename='applet_frame'
         self.page=None
 
     def initUI(self):

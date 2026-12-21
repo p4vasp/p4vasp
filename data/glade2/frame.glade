@@ -272,7 +272,7 @@
               <child>
                 <widget class="GtkToolButton" id="astart p4vasp.applet.HelpApplet.HelpApplet">
                   <property name="visible">True</property>
-                  <property name="label">Help</property>
+                  <property name="label">Tips</property>
                   <property name="tooltip">How to use p4vasp: mouse, keyboard, command-line tools and scripts</property>
                   <property name="icon">help_i.png</property>
                 </widget>

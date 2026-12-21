@@ -11,7 +11,7 @@ Boots the real p4v.py init on a synthetic 6-step relaxation and checks:
   * the left control panel of Analysis > VAC is not cropped by the paned;
   * one grouped Analysis menu replaces Electronic / Convergence / Mechanics;
   * the sidebar Analysis page lists the same tools as cards and opens them;
-  * the sidebar Help page lists real tools and scripts and copies commands;
+  * the sidebar Tips page lists real tools and scripts and copies commands;
   * Database lists Databases / Useful tools / Useful links; Community is a menu right of About;
   * Community › 公众号 and Community › QQ群 / 微信群 open their QR codes in one click.
 Run with DISPLAY pointing at an Xvfb server.
@@ -208,7 +208,7 @@ print('PASS Analysis menu holds all analysis tools in groups')
 
 # 6. Sidebar Analysis page: grouped cards, file hints, cards open the tools
 labels = [i.get_label() for i in frame.toolbar.get_children() if isinstance(i, Gtk.ToolButton)]
-assert labels == ['Open', 'Show', 'Control', 'Build', 'INCAR', 'Analysis', 'AI chat', 'Models', 'Help'], labels
+assert labels == ['Open', 'Show', 'Control', 'Build', 'INCAR', 'Analysis', 'AI chat', 'Models', 'Tips'], labels
 frame.xml.get_widget('astart p4vasp.applet.AnalysisApplet.AnalysisApplet').emit('clicked')
 pump(2)
 hub = frame.embedded_applet.hub
@@ -226,7 +226,7 @@ for label, cls in (('Energy convergence', 'EnergyConvergenceApplet'), ('DOS + ba
     assert type(frame.embedded_applet).__name__ == cls, (label, type(frame.embedded_applet).__name__)
 print('PASS Analysis page: sidebar, grouped cards, file hints and opening tools')
 
-# 7. Sidebar Help page: mouse/keyboard, tools and scripts, all real
+# 7. Sidebar Tips page: mouse/keyboard, tools and scripts, all real
 from p4vasp.gtk3.help_page import SECTIONS
 from p4vasp.vasp_tools_launcher import COMMANDS
 frame.xml.get_widget('astart p4vasp.applet.HelpApplet.HelpApplet').emit('clicked'); pump(2)
@@ -237,15 +237,21 @@ for needed in ('Mouse in the structure view', 'Keyboard in the structure view',
                'Command-line tools (no window)', 'Scripts in the p4vasp folder'):
     assert needed in titles, titles
 rows = {t: r for t, _, r in SECTIONS}
+overview = page.getting_started_grid
+assert overview.get_mapped()
+assert [overview.get_child_at(0, row).get_text() for row in range(7)] == [
+    'Show', 'Control', 'Build', 'INCAR', 'Analysis', 'AI chat', 'Models']
+assert len(overview.get_children()) == 14
+assert overview.get_child_at(1, 0).get_text() == '3D structure.'
 tools = [c.split()[1] for c, _ in rows['Command-line tools (no window)'] if c.startswith('p4v ')]
 known = set(COMMANDS) | {'tools', 'pp', 'relax', 'bulk', 'DOSCAR', 'POSCAR'}
 assert set(tools) <= known, set(tools) - known
-assert set(COMMANDS) <= set(tools), 'tool missing on the Help page: %s' % (set(COMMANDS) - set(tools))
+assert set(COMMANDS) <= set(tools), 'tool missing on the Tips page: %s' % (set(COMMANDS) - set(tools))
 for script, _ in rows['Scripts in the p4vasp folder']:
     assert (ROOT / script).is_file(), script
 page.copy_buttons['p4v energy'].clicked(); pump(.5)
 assert Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() == 'p4v energy'
-print('PASS Help page: sections, every tool and script exists, Copy works')
+print('PASS Tips page: sections, every tool and script exists, Copy works')
 
 assert not [e for e in errors if 'Traceback' in e], errors
 # 8. Database menu: three pages; Community moved to About
@@ -326,5 +332,5 @@ if os.environ.get('P4V_SHOT'):
     Gdk.pixbuf_get_from_window(v, 0, 0, v.get_width(), v.get_height()).savev(os.environ['P4V_SHOT']+'/tutorial.png', 'png', [], [])
 new[0].response(Gtk.ResponseType.CLOSE); pump(.3)
 print('PASS Tutorials menu bar item opens the bigbrosci.com / bigbrosci.cn links')
-print('PASS: convergence plots, fit-then-redraw, VAC panel, Analysis menu and page, Help page, Database and About menus')
+print('PASS: convergence plots, fit-then-redraw, VAC panel, Analysis menu and page, Tips page, Database and About menus')
 os._exit(0)
