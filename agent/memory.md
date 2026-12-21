@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-21 • 1.19.3 (GTK3) moves 公众号 into Community, renames the tutorials menu, and displays all six QR codes in a three-column grid. [Verification](update_history/update_2026_12_21.md).
+
 2026-12-19 • 1.19.2 (GTK3) retires the local Run launcher and settings at user request. The 1.19.0 and 1.19.1 entries below are historical. [Verification](update_history/update_2026_12_19.md).
 
 2026-12-18 • 1.19.1 (GTK3): Run → VASP path… below POTCAR saves the same executable as General settings. [Checks](update_history/update_2026_12_18.md).

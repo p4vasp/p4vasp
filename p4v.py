@@ -487,8 +487,8 @@ class Frame(SystemListListener):
         acknowledgment.connect("activate",self.show_acknowledgment_dialog)
         helpitem.show_all()
         # Community: its own menu right of About (moved out of About 2026-12-15),
-        # holding QQ群 / 微信群 and all the QR cards; 公众号 stays on the bar.
-        from p4vasp.gtk3.community import MENU_SHORTCUTS, COMMUNITY_MENU, load_chinese_font
+        # holding QQ群, 微信群, 公众号 and all the QR cards.
+        from p4vasp.gtk3.community import MENU_SHORTCUTS, load_chinese_font
         load_chinese_font()
         communityitem=gtk.MenuItem("Community")
         communityitem.set_name("Community")
@@ -499,10 +499,7 @@ class Frame(SystemListListener):
             item=gtk.MenuItem(label)
             item.set_name(label)
             item.connect("activate",lambda _item,label=label,contacts=contacts:self.show_contact(label,contacts))
-            if label in COMMUNITY_MENU:
-                communitymenu.add(item)
-            else:
-                self.menubar.add(item)
+            communitymenu.add(item)
             item.show()
         communitymenu.add(gtk.SeparatorMenuItem())
         allcodes=gtk.MenuItem("All QR codes")
@@ -510,7 +507,7 @@ class Frame(SystemListListener):
         allcodes.connect("activate",self.show_community_dialog)
         communitymenu.add(allcodes)
         communityitem.show_all()
-        # 使用教程 after 微信群: links to www.bigbrosci.com / www.bigbrosci.cn.
+        # Tutorials after Community: links to www.bigbrosci.com / www.bigbrosci.cn.
         from p4vasp.gtk3.community import TUTORIAL_LABEL
         item=gtk.MenuItem(TUTORIAL_LABEL)
         item.set_name(TUTORIAL_LABEL)

@@ -135,24 +135,29 @@ class QRViewer(Gtk.Dialog):
                       min(500, max(120, area.height-240))/source.get_height()))
 
 
-class CommunityPage(Gtk.ScrolledWindow):
+class CommunityPage(Gtk.Box):
     def __init__(self, parent_window, titles=None):
         """titles: the CONTACTS titles to show, in that order (default: all)."""
-        super().__init__()
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
         load_chinese_font()
-        self.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         self.buttons = []
         self.copy_buttons = []
         self.parent_window = parent_window
-        flow = Gtk.FlowBox()
-        flow.set_selection_mode(Gtk.SelectionMode.NONE)
-        flow.set_min_children_per_line(1)
-        flow.set_max_children_per_line(4)
-        flow.set_column_spacing(12)
-        flow.set_row_spacing(12)
-        flow.set_border_width(12)
         contacts = CONTACTS if titles is None else [c for t in titles for c in CONTACTS if c[0] == t]
-        for title, detail, filename, crop in contacts:
+        if titles is None:
+            area = workarea(parent_window().get_transient_for())
+            qr_size = max(64, min(180, (area.height-280)//2, (area.width-120)//3))
+            cards = Gtk.Grid(column_homogeneous=True, column_spacing=12, row_spacing=12, margin=12)
+            self.pack_start(cards, True, True, 0)
+        else:
+            qr_size = 200
+            cards = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE,
+                                max_children_per_line=4, column_spacing=12, row_spacing=12,
+                                border_width=12)
+            scroll = Gtk.ScrolledWindow()
+            scroll.add(cards)
+            self.pack_start(scroll, True, True, 0)
+        for index, (title, detail, filename, crop) in enumerate(contacts):
             card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
             card.pack_start(Gtk.Label(label=title), False, False, 0)
             caption = Gtk.Label(label=detail)
@@ -164,7 +169,7 @@ class CommunityPage(Gtk.ScrolledWindow):
                 original = GdkPixbuf.Pixbuf.new_from_file(str(Path(p4vasp.p4vasp_home)/'figures'/filename))
                 qr = qr_image(original, crop)
                 button = Gtk.Button()
-                button.add(Gtk.Image.new_from_pixbuf(scaled(qr, 200/qr.get_width())))
+                button.add(Gtk.Image.new_from_pixbuf(scaled(qr, qr_size/max(qr.get_width(), qr.get_height()))))
                 button.set_tooltip_text('点击放大二维码；可查看原图')
                 button.connect('clicked', lambda _, title=title, original=original, crop=crop:
                                QRViewer(self.parent_window(), title, original, crop))
@@ -179,8 +184,10 @@ class CommunityPage(Gtk.ScrolledWindow):
                 if filename == 'QQ.jpg':
                     self.copy_button = copy
                 card.pack_start(copy, False, False, 0)
-            flow.add(card)
-        self.add(flow)
+            if titles is None:
+                cards.attach(card, index % 3, index // 3, 1, 1)
+            else:
+                cards.add(card)
 
     def copy_qq(self, button, number='1131610080'):
         try:
@@ -209,12 +216,8 @@ def show_community(parent=None):
 # Menu bar shortcuts right of About (user request 2026-12-12): one click
 # opens the QR code(s).  label -> CONTACTS titles; QQ群 shows the QQ groups, newest
 # 大师兄科研群 (VI, 2026-12-13) then 大师兄科研群-I (2026-12-15); 大师兄科研群-V removed 2026-12-15.
-MENU_SHORTCUTS = (('公众号', ('微信公众号',)), ('QQ群', ('QQ群', 'QQ群 VI', 'QQ群 I')), ('微信群', ('微信',)))
-# Community is its own menu right of About (user request 2026-12-15): these
-# shortcuts sit in it, the others stay on the menu bar after it.
-COMMUNITY_MENU = ('QQ群', '微信群')
-
-
+MENU_SHORTCUTS = (('QQ群', ('QQ群', 'QQ群 VI', 'QQ群 I')), ('微信群', ('微信',)),
+                  ('公众号', ('微信公众号',)))
 # Startup screen, under the daily quote (user request 2026-12-13): CONTACTS title -> caption.
 # 公众号 caption names the account 大师兄科研网 (user request 2026-12-16).
 WELCOME_CONTACTS = (('QQ群', 'QQ群\n1131610080'), ('微信公众号', '公众号\n大师兄科研网'),
@@ -262,7 +265,7 @@ def open_contacts(parent, label, titles):
 
 # 使用教程 right of 微信群 (user request 2026-12-12): the author's website with
 # p4vasp tutorials.  .com and .cn mirror each other; .cn for users in China.
-TUTORIAL_LABEL = '使用教程'
+TUTORIAL_LABEL = 'Tutorials'
 WEBSITES = (
     ('https://www.bigbrosci.com', 'www.bigbrosci.com'),
     ('https://www.bigbrosci.cn', 'www.bigbrosci.cn（国内访问）'),
@@ -272,7 +275,7 @@ WEBSITES = (
 def open_tutorial(parent=None):
     """A small window linking to the p4vasp tutorials on the author's website."""
     load_chinese_font()
-    dialog = Gtk.Dialog(title='p4vasp 使用教程', transient_for=parent, use_header_bar=False)
+    dialog = Gtk.Dialog(title='p4vasp Tutorials', transient_for=parent, use_header_bar=False)
     dialog.add_button('关闭', Gtk.ResponseType.CLOSE)
     fit_dialog(dialog, parent, 440, 240)
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)

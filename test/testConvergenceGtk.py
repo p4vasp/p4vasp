@@ -13,7 +13,7 @@ Boots the real p4v.py init on a synthetic 6-step relaxation and checks:
   * the sidebar Analysis page lists the same tools as cards and opens them;
   * the sidebar Help page lists real tools and scripts and copies commands;
   * Database lists Databases / Useful tools / Useful links; Community is a menu right of About;
-  * 公众号 (menu bar) and Community › QQ群 / 微信群 open their QR codes in one click.
+  * Community › 公众号 and Community › QQ群 / 微信群 open their QR codes in one click.
 Run with DISPLAY pointing at an Xvfb server.
 """
 import os, sys, time, tempfile
@@ -259,19 +259,31 @@ assert about == ['About p4vasp', 'License agreement', 'Acknowledgment', 'Check f
 # Community is its own menu right of About (2026-12-15): QQ群, 微信群, All QR codes.
 names = [i.get_name() for i in frame.menubar.get_children()]
 i = names.index('About')
-assert names[i:i+4] == ['About', 'Community', '公众号', '使用教程'], names   # an Update item may follow
+assert names[i:i+3] == ['About', 'Community', 'Tutorials'] and '公众号' not in names, names   # an Update item may follow
 inside = [i.get_name() for i in frame.getMenuItem(['Community']).get_submenu().get_children()]
-assert inside[0:2] == ['QQ群', '微信群'] and inside[-1] == 'All QR codes' and len(inside) == 4, inside
+assert inside[:3] == ['QQ群', '微信群', '公众号'] and inside[-1] == 'All QR codes' and len(inside) == 5, inside
 before = set(Gtk.Window.list_toplevels())
 frame.getMenuItem(['Community', 'All QR codes']).activate(); pump(1)
 dialog = [w for w in Gtk.Window.list_toplevels() if w not in before and isinstance(w, Gtk.Dialog) and w.get_visible()][0]
 assert dialog.get_title() == 'Community' and len(dialog.page.buttons) == 6
+assert isinstance(dialog.page.get_children()[0], Gtk.Grid)
+positions = [button.translate_coordinates(dialog, 0, 0) for button in dialog.page.buttons]
+assert len({x for x, _ in positions}) == 3
+assert positions[3][1] > positions[0][1]
+for button, (x, y) in zip(dialog.page.buttons, positions):
+    assert button.get_mapped() and x >= 0 and y >= 0
+    assert x + button.get_allocated_width() <= dialog.get_allocated_width()
+    assert y + button.get_allocated_height() <= dialog.get_allocated_height()
+if os.environ.get('P4V_SHOT'):
+    win = dialog.get_window()
+    Gdk.pixbuf_get_from_window(win, 0, 0, win.get_width(), win.get_height()).savev(
+        os.environ['P4V_SHOT']+'/all-qr-codes.png', 'png', [], [])
 dialog.response(Gtk.ResponseType.CLOSE); pump(.5)
 print('PASS Database menu (Databases, Useful tools, Useful links) and the Community menu')
 
-# 9. 公众号 on the bar, QQ群 / 微信群 in Community open their QR codes directly
+# 9. Community › 公众号, QQ群 / 微信群 in Community open their QR codes directly
 from p4vasp.gtk3 import community
-for path, expect in ((['公众号'], ['微信公众号']), (['Community', 'QQ群'], ['QQ群', 'QQ群 VI', 'QQ群 I']), (['Community', '微信群'], ['微信'])):
+for path, expect in ((['Community', '公众号'], ['微信公众号']), (['Community', 'QQ群'], ['QQ群', 'QQ群 VI', 'QQ群 I']), (['Community', '微信群'], ['微信'])):
     label = path[-1]
     item = frame.getMenuItem(path)
     assert item.get_submenu() is None
@@ -298,7 +310,7 @@ for path, expect in ((['公众号'], ['微信公众号']), (['Community', 'QQ群
         Gdk.pixbuf_get_from_window(v, 0, 0, v.get_width(), v.get_height()).savev(os.environ['P4V_SHOT']+'/qq.png', 'png', [], [])
     window.response(Gtk.ResponseType.CLOSE); pump(.3)
 print('PASS 公众号 and Community › QQ群 / 微信群 open their QR codes')
-item = frame.getMenuItem(['使用教程'])
+item = frame.getMenuItem(['Tutorials'])
 assert item.get_submenu() is None
 before = set(Gtk.Window.list_toplevels())
 item.activate(); pump(.8)
@@ -313,6 +325,6 @@ if os.environ.get('P4V_SHOT'):
     v = new[0].get_window()
     Gdk.pixbuf_get_from_window(v, 0, 0, v.get_width(), v.get_height()).savev(os.environ['P4V_SHOT']+'/tutorial.png', 'png', [], [])
 new[0].response(Gtk.ResponseType.CLOSE); pump(.3)
-print('PASS 使用教程 menu bar item opens the bigbrosci.com / bigbrosci.cn links')
+print('PASS Tutorials menu bar item opens the bigbrosci.com / bigbrosci.cn links')
 print('PASS: convergence plots, fit-then-redraw, VAC panel, Analysis menu and page, Help page, Database and About menus')
 os._exit(0)

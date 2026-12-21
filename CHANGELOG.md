@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.19.3] - 2026-12-21
+
+- Moved **公众号** into **Community**, renamed **使用教程** to **Tutorials**, and displayed all six QR codes in a single three-column overview without scrolling.
+- **公众号** 移入 **Community**，**使用教程** 改为 **Tutorials**，**All QR codes** 用三列两行同时显示六个二维码。
+
 ## [1.19.2] - 2026-12-19
 
 ### Removed / 移除
