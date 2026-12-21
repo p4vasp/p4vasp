@@ -765,7 +765,7 @@
   "Open POSCAR / CIF": "POSCAR / CIF खोलें",
   "Open POSCAR / XYZ": "POSCAR / XYZ खोलें",
   "Open POSCAR…": "POSCAR खोलें…",
-  "Open a VASP folder or file with Open (or File › Load system), or drag it onto the window. The left buttons then work on the current system, shown at the top.": "खोलें (या फ़ाइल › सिस्टम लोड करें) से VASP फ़ोल्डर या फ़ाइल खोलें, या विंडो पर खींचें। फिर बाएँ बटन ऊपर दिखाए गए वर्तमान सिस्टम पर काम करते हैं।",
+  "Open a VASP folder or file with File › Load system, or drop it on Show or the main window. The left buttons then work on the current system, shown at the top.": "VASP फ़ोल्डर या फ़ाइल को फ़ाइल › सिस्टम लोड करें से खोलें, या उसे दिखाएँ बटन या मुख्य विंडो पर छोड़ें। फिर बाएँ बटन ऊपर दिखाए गए वर्तमान सिस्टम पर काम करते हैं।",
   "Open a calculation file (or a structure saved in its folder) to ask about it.": "पूछने के लिए कोई गणना फ़ाइल (या उसके फ़ोल्डर में सहेजी संरचना) खोलें।",
   "Open a calculation: structure, energies, DOS, bands": "गणना खोलें: संरचना, ऊर्जाएँ, DOS, बैंड",
   "Open a frequency OUTCAR to begin. A POSCAR alone has no normal modes.": "शुरू करने के लिए आवृत्ति OUTCAR खोलें। केवल POSCAR में सामान्य मोड नहीं होते।",

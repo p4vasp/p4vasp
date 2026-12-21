@@ -615,18 +615,24 @@ class Frame(SystemListListener):
         self.last_system_path=path
         try:
             systemlist().activate(getSystem(path))
-            self.showOpenedStructure()
+            if w.show_after_open:
+                self.openModelAction(None,'p4vasp.applet.StructureWindowApplet.StructureWindowApplet')
+            else:
+                self.showOpenedStructure()
         except Exception as error:
             traceback.print_exc()
             msg().error("Can not load selected system: %s"%error)
         finally:
             w.hide()
 
-    def openDroppedPathsByUser(self,paths):
+    def openDroppedPathsByUser(self,paths,*,show=False):
         """Files dropped on the window by the user: open them and show the structure."""
         opened=self.openDroppedPaths(paths)
         if opened:
-            self.showOpenedStructure()
+            if show:
+                self.openModelAction(None,'p4vasp.applet.StructureWindowApplet.StructureWindowApplet')
+            else:
+                self.showOpenedStructure()
         return opened
 
     def showOpenedStructure(self):
@@ -719,10 +725,11 @@ class Frame(SystemListListener):
             msg().error("System is None, nothing to write.")
         w.hide()
 
-    def show_load_system_fileselection(self,*arg):
+    def show_load_system_fileselection(self,*arg,show=False):
         xml=p4vasp.util.loadGlade(self.gladefile,"load_system_fileselection")
         self.connect_signals(xml)
         self.load_system_fileselection=xml.get_widget("load_system_fileselection")
+        self.load_system_fileselection.show_after_open=show
         self.load_system_fileselection.set_filename(self.last_system_path)
         self.load_system_fileselection.show()
     def show_save_system_fileselection(self,*arg, target=None):
@@ -822,6 +829,10 @@ class Frame(SystemListListener):
                     # the GTK3 compatibility layer and caused toolbar
                     # buttons to appear clickable without doing anything.
                     applet_name=v[1]
+                    if self.MODEL_ACTIONS.get(applet_name) == 'show':
+                        from p4vasp.gtk3.file_drop import enable_file_drop
+                        x.set_tooltip_text("Show structure. Drop files or folders here to open them.")
+                        enable_file_drop(x,lambda paths:self.openDroppedPathsByUser(paths,show=True))
                     x.connect(
                         "clicked",
                         lambda widget, name=applet_name, frame=self:
@@ -866,6 +877,11 @@ class Frame(SystemListListener):
         from p4vasp.applet.StructureWindowApplet import StructureWindowApplet
 
         action=self.MODEL_ACTIONS[name]
+        if action=='show' and widget is not None:
+            system=getCurrentSystemPM()
+            if system is None or not system.INITIAL_STRUCTURE:
+                self.show_load_system_fileselection(show=True)
+                return
         previous=self.embedded_applet
         previous_view=previous.view if getattr(previous,'startup_preview',False) else None
         if self.model_owner is None or self.model_owner.swin is None:

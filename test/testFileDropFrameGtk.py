@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 import tempfile
 import time
+from unittest.mock import patch
 
 from p4vasp import scheduler
 from p4vasp.applet import getAppletFrame
@@ -64,6 +65,16 @@ with tempfile.TemporaryDirectory() as directory:
     targets = window.drag_dest_get_target_list()
     assert targets is not None and targets.find(Gdk.Atom.intern("text/uri-list", False))[0]
     assert len(systemlist()) == 1
+    assert frame.xml.get_widget('button1') is None
+    show_button = frame.xml.get_widget('astart p4vasp.applet.StructureWindowApplet.StructureWindowApplet')
+    assert show_button.drag_dest_get_target_list().find(Gdk.Atom.intern("text/uri-list", False))[0]
+    with patch.dict(namespace, getCurrentSystemPM=lambda: None), patch.object(
+            frame, 'show_load_system_fileselection') as chooser:
+        show_button.emit('clicked')
+        chooser.assert_called_once_with(show=True)
+    show_button.emit('clicked')
+    pump(.5)
+    assert frame.embedded_applet is frame.model_owner and frame.model_owner._cairo_window.view.get_mapped()
 
     opened = frame.openDroppedPaths([str(top / "neb"), str(top / "single"), str(top / "loose.vasp")])
     pump(0.8)
@@ -112,6 +123,19 @@ with tempfile.TemporaryDirectory() as directory:
     frame.embedded_applet.hub.card("DOS + bands").clicked()
     pump(1.5)
     assert frame.embedded_applet.system is current, frame.embedded_applet
+
+    # Emit the real Show drop signal with plain-text URI selection data.
+    clipboard = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
+    drop_file = top / "show_drop" / "POSCAR"
+    poscar(drop_file, "Show drop")
+    before_drop = len(systemlist())
+    clipboard.set_text(drop_file.as_uri(), -1)
+    data = clipboard.wait_for_contents(Gdk.Atom.intern('UTF8_STRING', False))
+    show_button.emit('drag-data-received', Gdk.DragContext(), 0, 0, data, 2, 0)
+    pump(.8)
+    assert frame.embedded_applet is frame.model_owner
+    assert getCurrentSystemPM().INITIAL_STRUCTURE.comment.strip() == "Show drop"
+    assert len(systemlist()) == before_drop + 1
 
     shot = os.environ.get("P4VASP_FILE_DROP_SHOT")
     if shot:

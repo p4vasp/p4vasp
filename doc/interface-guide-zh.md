@@ -111,7 +111,7 @@ Show的Shift＋左键框选属于结构编辑功能，振动预览不增加框�
 
 | 入口 | 用途 |
 | --- | --- |
-| Open / File → Load system | 打开结构或计算结果 |
+| File → Load system | 打开结构或计算结果。可把文件或文件夹拖到 Show 按钮或主窗口。 |
 | Show | 显示结构及相关结构信息 |
 | Control | 调整模型视角、显示复制、球半径等 |
 | Build / Edit → Builder | 编辑晶格、原子坐标和选择性动力学标记 |
@@ -151,7 +151,7 @@ Show的Shift＋左键框选属于结构编辑功能，振动预览不增加框�
 
 ### DOS与能带文件的打开和切换
 
-可通过 `p4v DOSCAR`、`p4v vasprun.xml`，或主界面Open／File → Load system载入文件，再点击 Analysis → DOS + bands。从其他面板切换回来会重新绘制图像；载入另一份文件后显示其当前数据。空参数启动优先读取当前目录实际存在的vasprun.xml，没有XML但有DOSCAR时读取DOSCAR；两者均无时正常建立空白建模系统。
+可通过 `p4v DOSCAR`、`p4v vasprun.xml`，或主界面 File → Load system载入文件，再点击 Analysis → DOS + bands。从其他面板切换回来会重新绘制图像；载入另一份文件后显示其当前数据。空参数启动优先读取当前目录实际存在的vasprun.xml，没有XML但有DOSCAR时读取DOSCAR；两者均无时正常建立空白建模系统。
 
 DOSCAR按独立总DOS文件读取，可没有POSCAR／INCAR；费米能从DOSCAR头部读取，图中能量按E−E_Fermi显示，自旋上下总DOS分别显示，下通道按现有约定绘为负值。只读取头部NEDOS指定的总DOS行，不将后续投影块混入总DOS。只有DOSCAR不等于有能带／投影DOS，能带显示仍需要相应的vasprun.xml本征值与k点数据。损坏或截断的DOSCAR仍报读取失败，不生成假曲线。
 

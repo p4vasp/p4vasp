@@ -767,7 +767,7 @@
   "Open POSCAR / CIF": "فتح POSCAR / CIF",
   "Open POSCAR / XYZ": "فتح POSCAR / XYZ",
   "Open POSCAR…": "فتح POSCAR…",
-  "Open a VASP folder or file with Open (or File › Load system), or drag it onto the window. The left buttons then work on the current system, shown at the top.": "افتح مجلد VASP أو ملفًا عبر فتح (أو ملف › تحميل النظام)، أو اسحبه إلى النافذة. تعمل الأزرار اليسرى بعدها على النظام الحالي المعروض في الأعلى.",
+  "Open a VASP folder or file with File › Load system, or drop it on Show or the main window. The left buttons then work on the current system, shown at the top.": "افتح مجلد VASP أو ملفه من ملف › تحميل النظام، أو أسقطه على زر عرض أو على النافذة الرئيسية. تعمل الأزرار اليسرى بعدها على النظام الحالي المعروض في الأعلى.",
   "Open a calculation file (or a structure saved in its folder) to ask about it.": "افتح ملف حساب (أو بنية محفوظة في مجلده) لتسأل عنه.",
   "Open a calculation: structure, energies, DOS, bands": "فتح حساب: البنية، الطاقات، DOS، الحزم",
   "Open a frequency OUTCAR to begin. A POSCAR alone has no normal modes.": "افتح ملف OUTCAR للترددات للبدء. لا يحوي POSCAR وحده أنماطًا عادية.",

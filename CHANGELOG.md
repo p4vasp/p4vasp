@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.19.6] - 2026-12-21
+
+- The **Show** sidebar button accepts file and folder drops and opens the file chooser when no structure is available. **File → Load system** remains available.
+- 左侧 **Open** 并入 **Show**。文件或文件夹可以拖到 **Show** 打开，当前无结构时点击 **Show** 会弹出文件选择框。
+
 ## [1.19.5] - 2026-12-21
 
 - Renamed the **Help** sidebar to **Tips** and arranged the seven **Getting started** tool descriptions into two columns.

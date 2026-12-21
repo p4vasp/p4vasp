@@ -7,7 +7,7 @@ so a test can check it against the code; commands have a Copy button.
 from p4vasp.gtk3 import Gtk, Gdk
 
 GETTING_STARTED_INTRO = (
-    "Open a VASP folder or file with Open (or File › Load system), or drag it onto the window. "
+    "Open a VASP folder or file with File › Load system, or drop it on Show or the main window. "
     "The left buttons then work on the current system, shown at the top."
 )
 GETTING_STARTED_SETTINGS = (

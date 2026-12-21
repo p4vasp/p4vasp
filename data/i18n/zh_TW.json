@@ -769,7 +769,7 @@
   "Open POSCAR / CIF": "開啟 POSCAR / CIF",
   "Open POSCAR / XYZ": "開啟 POSCAR / XYZ",
   "Open POSCAR…": "開啟 POSCAR…",
-  "Open a VASP folder or file with Open (or File › Load system), or drag it onto the window. The left buttons then work on the current system, shown at the top.": "用「開啟」（或 檔案 › 載入體系）開啟 VASP 資料夾或檔案，或把它拖到視窗上。之後左側按鈕作用於頂部顯示的當前體系。",
+  "Open a VASP folder or file with File › Load system, or drop it on Show or the main window. The left buttons then work on the current system, shown at the top.": "透過檔案 › 載入系統開啟 VASP 資料夾或檔案，或將其拖到 Show 按鈕或主視窗。之後左側按鈕作用於頂部顯示的當前體系。",
   "Open a calculation file (or a structure saved in its folder) to ask about it.": "先開啟一個計算檔案（或儲存在其資料夾中的結構）再提問。",
   "Open a calculation: structure, energies, DOS, bands": "開啟計算：結構、能量、DOS、能帶",
   "Open a frequency OUTCAR to begin. A POSCAR alone has no normal modes.": "請先開啟頻率計算的 OUTCAR。單獨的 POSCAR 沒有簡正模式。",

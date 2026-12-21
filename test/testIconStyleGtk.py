@@ -83,7 +83,7 @@ pump(.5)
 check(general_settings.icon_style() == 'classic', 'classic not saved: %s' % page.status.get_text())
 classic = sidebar()
 pictures = {label: widget for label, widget in classic.items() if isinstance(widget, Gtk.Image)}
-check(len(pictures) == len(classic)-1 and classic.get('Open', 0) is None, 'classic sidebar %s' % classic)
+check(len(pictures) == len(classic) and 'Open' not in classic, 'classic sidebar %s' % classic)
 check(all(widget.get_pixbuf().get_width() == 32 for widget in pictures.values()), 'classic pictures not 32 px')
 # AI chat and Help have their own classic pictures (ai_i.png, help_i.png; 2026-12-15), no longer the STM tip.
 import p4vasp
