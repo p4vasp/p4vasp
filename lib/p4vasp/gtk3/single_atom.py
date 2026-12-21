@@ -6,6 +6,7 @@ from p4vasp.gtk3.periodic_grid import FittedPeriodicGrid
 from p4vasp.gtk3.file_dialogs import FolderDialog, fit_dialog, entry, error_label
 from p4vasp.element_data import SYMBOLS, PERIODS
 from p4vasp.single_atom_inputs import write_inputs
+from p4vasp.util import getAtomtypes
 
 
 
@@ -61,16 +62,32 @@ class SingleAtomPage(Gtk.Box):
         actions.pack_start(self.selection,True,True,0);actions.pack_start(self.generate,False,False,0)
         self.pack_start(actions,False,False,0)
         self.grid=grid=FittedPeriodicGrid(columns=18,rows=9)
+        palette = getAtomtypes()
+        style = Gtk.CssProvider()
+        rules = []
         for row,period in enumerate(PERIODS):
             for symbol,column in period:
                 number=SYMBOLS.index(symbol)+1
                 button=Gtk.Button(label=str(number)+'\n'+symbol)
-                button.get_style_context().add_class('single-atom-element')
+                record = palette.getRecordForElement(symbol)
+                color = (record.red, record.green, record.blue) if record is not None else (.9, .9, .9)
+                rgb = ','.join(str(round(channel * 255)) for channel in color)
+                luminance = sum(channel * weight for channel, weight in zip(color, (.2126, .7152, .0722)))
+                foreground = '#111' if luminance > .45 else '#fff'
+                tile = f'single-atom-{symbol}'
+                rules.append(f'.{tile} {{ background-image: none; background-color: rgb({rgb}); color: {foreground}; }}')
+                context = button.get_style_context()
+                context.add_class('single-atom-element')
+                context.add_class(tile)
+                context.add_provider(style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
                 button.get_style_context().add_class('element-tile')
                 grid.track(button);grid.track(button.get_child())
                 button.set_tooltip_text(symbol+' — atomic number '+str(number))
                 button.connect('clicked',self.choose,symbol)
                 grid.attach(button,column,row,1,1);self.buttons[symbol]=button
+        rules.append('.single-atom-element:hover { box-shadow: inset 0 0 0 1px currentColor; }')
+        rules.append('.single-atom-element.suggested-action { box-shadow: inset 0 0 0 2px currentColor; }')
+        style.load_from_data('\n'.join(rules).encode())
         self.pack_start(grid,True,True,0)
         self.status=Gtk.Label(xalign=0)
         self.status.set_no_show_all(True)

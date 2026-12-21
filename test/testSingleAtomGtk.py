@@ -6,6 +6,7 @@ from unittest.mock import patch
 from p4vasp.gtk3 import Gtk, Gdk, GLib
 from p4vasp.gtk3.single_atom import SingleAtomPage, InputFolderDialog, PERIODS
 from p4vasp.element_data import SYMBOLS
+from p4vasp.util import getAtomtypes
 
 assert Gtk.init_check()[0]
 assert sorted(symbol for period in PERIODS for symbol,_ in period)==sorted(SYMBOLS)
@@ -13,6 +14,12 @@ window=Gtk.Window();window.set_default_size(1100,600)
 page=SingleAtomPage();window.add(page);window.show_all()
 assert page.symbol is None and not page.generate.get_sensitive()
 assert not page.status.get_visible()
+for symbol in ('Fe', 'O'):
+    record = getAtomtypes().getRecordForElement(symbol)
+    color = page.buttons[symbol].get_style_context().get_background_color(Gtk.StateFlags.NORMAL)
+    assert all(abs(actual - expected) <= 1/255
+               for actual, expected in zip((color.red, color.green, color.blue),
+                                           (record.red, record.green, record.blue)))
 page.buttons['Fe'].clicked()
 assert page.symbol=='Fe' and page.generate.get_sensitive()
 page.buttons['Og'].clicked();assert page.symbol=='Og'

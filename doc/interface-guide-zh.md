@@ -537,7 +537,7 @@ Models 独立为左侧按钮，Database 菜单为 Databases、Useful tools、Use
 
 ### 单原子输入生成
 
-1. 打开 **Models → single atom**。周期表包含 118 个元素，格子与字号自动适应面板大小，无需最大化或滚动即可完整显示；点击后高亮并弹出中性原子参考与计算设置窗口，显示电子组态/基态能级/S和多重度；可设Charge、ISPIN、MAGMOM、可选NUPDOWN、POTCAR ZVAL及盒子，查看INCAR preview后点击弹窗Generate inputs。
+1. 打开 **Models → single atom**。周期表包含 118 个元素，格底色使用结构视图的元素配色，格子与字号自动适应面板大小，无需最大化或滚动即可完整显示；点击后高亮并弹出中性原子参考与计算设置窗口，显示电子组态/基态能级/S和多重度；可设Charge、ISPIN、MAGMOM、可选NUPDOWN、POTCAR ZVAL及盒子，查看INCAR preview后点击弹窗Generate inputs。
 2. 接着在目录弹窗中填写 **Folder name**（新文件夹名称）及 **Save in**（保存的父目录，可 Browse 选择），再点 **Generate inputs**。默认名称为 `Fe_single_atom` 等；可以改名。页面底部不再显示默认 INCAR 参数提示，生成成功后仍显示输出路径。
 3. 新目录中生成 `INCAR`、`KPOINTS`、`POSCAR`。同名目录已存在时不会覆盖，需另选名称；取消不生成文件。状态栏显示实际输出路径。
 
