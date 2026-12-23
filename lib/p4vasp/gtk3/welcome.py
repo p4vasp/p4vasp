@@ -1,9 +1,4 @@
-"""Welcome screen for the empty startup structure view: p4vasp-py3 logo, the daily quote
-and, under it, the community QR codes (QQ群, 公众号, 大师兄科研群, 百度网盘下载).
-
-Logo and text are drawn with Cairo and Pango, so they stay sharp at any HiDPI scale; the QR
-codes are the user's images from figures/, scaled for the device pixels.
-"""
+"""Startup artwork with the p4vasp logo, daily quote and file-opening hint."""
 import math
 from functools import lru_cache
 from pathlib import Path
@@ -70,16 +65,6 @@ def _size(layout):
     return w, h
 
 
-def _qr_source(qr, size):
-    """The QR pixbuf at size device pixels, cached; smooth filter so the modules stay scannable."""
-    from p4vasp.gtk3 import GdkPixbuf
-    cache = qr.setdefault('scaled', {})
-    if size not in cache:
-        cache.clear()
-        cache[size] = qr['pixbuf'].scale_simple(size, size, GdkPixbuf.InterpType.HYPER)
-    return cache[size]
-
-
 @lru_cache(maxsize=1)
 def _artwork():
     from gi.repository import GLib
@@ -98,11 +83,11 @@ def _background(cr, width, height, header, footer):
         return
     iw, ih = image.get_width(), image.get_height()
     # Preserve both rows of faces. Fade the edges into the page on wide displays.
-    scale = min(width/iw, (height-header-footer)/(.72*ih))
+    scale = min(width/iw, (height-header-footer)/(.80*ih))
     if scale <= 0:
         return
     w, h = iw*scale, ih*scale
-    x, y = (width-w)/2, header + (height-header-footer)/2 - .445*h
+    x, y = (width-w)/2, header + (height-header-footer)/2 - .475*h
     cr.save()
     cr.set_source_rgb(1.,.91,.84)
     cr.paint()
@@ -127,12 +112,10 @@ def _background(cr, width, height, header, footer):
 
 
 def draw_welcome(widget, cr, quote_body='', quote_source='',
-                 hint='Open a structure: File › Open, drag files here, or run p4v POSCAR', qr_codes=(),
+                 hint='Open a structure: File › Open, drag files here, or run p4v POSCAR',
                  quote_mark=False):
-    """Frame the startup artwork with a heading and QR row. Return the logo box.
+    """Frame the startup artwork with a heading and file hint. Return the logo box.
 
-    qr_codes: dicts with 'pixbuf' (square QR image) and 'label'.  Their on-screen boxes are kept
-    in widget.welcome_qr_boxes as (x, y, width, height, index) for click handling.
     quote_mark: draw a ⓘ after the quote's source (developed from a user's suggestion); its box is
     widget.welcome_mark_box (x, y, width, height) or None, for the tooltip.
     """
@@ -159,15 +142,7 @@ def draw_welcome(widget, cr, quote_body='', quote_source='',
     top = (header-logo_height)/2
 
     tip = _layout(widget, tr(hint), 12*scale, width=width-20*scale)
-    count = len(qr_codes)
-    slot = min(188*scale, (width-16*scale)/max(1,count))
-    horizontal = slot >= 145*scale
-    qr_size = max(1,round(min(69*scale,slot*.48 if horizontal else slot*.76)))
-    label_width = slot-qr_size-12*scale if horizontal else slot
-    qr_labels = [_layout(widget, qr['label'], 11*scale, width=label_width) for qr in qr_codes]
-    label_height = max((_size(label)[1] for label in qr_labels),default=0)
-    row = max(label_height,qr_size) if horizontal else qr_size+6*scale+label_height
-    footer = (row+16*scale if count else 0)+_size(tip)[1]+12*scale
+    footer = _size(tip)[1]+12*scale
     _background(cr,width,height,header,footer)
 
     # Logo: crystal + wordmark + badge on one line.
@@ -218,29 +193,6 @@ def draw_welcome(widget, cr, quote_body='', quote_source='',
             cr.restore()
             widget.welcome_mark_box = (cx-r-3, cy-r-3, 2*r+6, 2*r+6)
         y += _size(layout)[1]
-    widget.welcome_qr_boxes = []
-    if qr_codes:
-        y = height-footer+8*scale
-        start = (width-slot*count)/2
-        factor = max(1, widget.get_scale_factor())
-        from p4vasp.gtk3 import Gdk
-        for index, (qr, label) in enumerate(zip(qr_codes, qr_labels)):
-            origin = start+slot*index
-            x = origin+(6*scale if horizontal else (slot-qr_size)/2)
-            cr.save()
-            cr.set_source_rgb(1, 1, 1)  # quiet zone stays white in dark mode too
-            cr.rectangle(x-4*scale, y-4*scale, qr_size+8*scale, qr_size+8*scale); cr.fill()
-            cr.translate(x, y); cr.scale(1/factor, 1/factor)
-            Gdk.cairo_set_source_pixbuf(cr, _qr_source(qr, qr_size*factor), 0, 0)
-            cr.paint()
-            cr.restore()
-            cr.set_source_rgb(*INK)
-            if horizontal:
-                cr.move_to(x+qr_size+6*scale,y+(qr_size-_size(label)[1])/2)
-            else:
-                cr.move_to(origin,y+qr_size+6*scale)
-            PangoCairo.show_layout(cr, label)
-            widget.welcome_qr_boxes.append((x, y, qr_size, qr_size, index))
     cr.set_source_rgb(*INK)
     cr.move_to(10*scale,height-_size(tip)[1]-6*scale)
     PangoCairo.show_layout(cr, tip)

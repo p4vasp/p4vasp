@@ -30,6 +30,12 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.21.0] - 2026-12-22
+
+### Changed / 变更
+- Removed the QR codes and captions from startup to give the illustration more room. Community contacts remain in the menus and the Baidu download link remains in About.
+  启动页不再显示二维码和说明文字，为插画留出更多空间。菜单栏仍可查看社区联系方式，关于页面保留百度网盘下载链接。
+
 ## [1.20.1] - 2026-12-22
 
 ### Changed / 变更

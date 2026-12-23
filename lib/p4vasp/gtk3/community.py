@@ -218,25 +218,6 @@ def show_community(parent=None):
 # 大师兄科研群 (VI, 2026-12-13) then 大师兄科研群-I (2026-12-15); 大师兄科研群-V removed 2026-12-15.
 MENU_SHORTCUTS = (('QQ群', ('QQ群', 'QQ群 VI', 'QQ群 I')), ('微信群', ('微信',)),
                   ('公众号', ('微信公众号',)))
-# Startup screen, under the daily quote (user request 2026-12-13): CONTACTS title -> caption.
-# 公众号 caption names the account 大师兄科研网 (user request 2026-12-16).
-WELCOME_CONTACTS = (('QQ群', 'QQ群\n1131610080'), ('微信公众号', '公众号\n大师兄科研网'),
-                    ('QQ群 VI', '大师兄科研群\n1140206432'), ('百度网盘', '百度网盘下载\n提取码: '+BAIDU_CODE))
-
-
-def welcome_qr_codes():
-    """Cropped QR pixbufs for the startup screen; an unreadable image is left out."""
-    load_chinese_font()
-    codes = []
-    for title, caption in WELCOME_CONTACTS:
-        for name, detail, filename, crop in CONTACTS:
-            if name != title: continue
-            try:
-                original = GdkPixbuf.Pixbuf.new_from_file(str(Path(p4vasp.p4vasp_home)/'figures'/filename))
-            except Exception:
-                continue
-            codes.append({'title': title, 'label': caption, 'pixbuf': qr_image(original, crop)})
-    return codes
 
 
 def open_contact(parent, title):

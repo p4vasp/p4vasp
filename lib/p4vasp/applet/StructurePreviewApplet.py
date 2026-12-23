@@ -32,7 +32,6 @@ class StructurePreviewApplet(Applet,SelectionListener):
             self.view.connect('map',self.sync_welcome)
             self.view.connect('unmap',self.sync_welcome)
             self.view.connect('destroy',self.welcome_destroyed)
-            self.view.connect('button-press-event',self.welcome_press)
             self.view.set_has_tooltip(True)
             self.view.connect('query-tooltip',self.welcome_tooltip)
             from p4vasp.gtk3 import daily_status
@@ -45,12 +44,9 @@ class StructurePreviewApplet(Applet,SelectionListener):
     def draw_welcome(self,view,cr):
         from p4vasp.gtk3.welcome import draw_welcome
         daily=getattr(self,'_daily',None)
-        if not hasattr(self,'_qr_codes'):
-            from p4vasp.gtk3.community import welcome_qr_codes
-            self._qr_codes=welcome_qr_codes()
         from p4vasp import suggestions
         draw_welcome(view,cr,daily.quote_body if daily else '',daily.quote_source if daily else '',
-                     qr_codes=self._qr_codes,quote_mark=suggestions.marked('english_quotes'))
+                     quote_mark=suggestions.marked('english_quotes'))
 
     def welcome_tooltip(self,view,x,y,keyboard,tooltip):
         """The ⓘ after the daily quote: who suggested English quotes (p4vasp.suggestions)."""
@@ -62,17 +58,6 @@ class StructurePreviewApplet(Applet,SelectionListener):
         from p4vasp.i18n import tr
         tooltip.set_text(suggestions.tooltip('english_quotes',tr))
         return True
-
-    def welcome_press(self,view,event):
-        """A click on a welcome-screen QR code opens it enlarged (same viewer as the menu bar)."""
-        if view.data or event.button!=1:return False
-        for x,y,w,h,index in getattr(view,'welcome_qr_boxes',()):
-            if x<=event.x<=x+w and y<=event.y<=y+h:
-                from p4vasp.gtk3.community import open_contact
-                toplevel=view.get_toplevel()
-                open_contact(toplevel if toplevel.is_toplevel() else None,self._qr_codes[index]['title'])
-                return True
-        return False
 
     def welcome_showing(self):
         view=getattr(self,'view',None)

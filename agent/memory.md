@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-22 • 1.21.0 (GTK3) supersedes the canceled 1.20.1 build. Keep QR codes off startup. Community menus and About remain. [Verification](update_history/update_2026_12_22.md#1210-startup-without-qr-codes).
+
 2026-12-22 • 1.20.1 (GTK3) adds data/images/welcome.jpg to the empty startup view only. See [layout checks](update_history/update_2026_12_22.md#1201-startup-artwork).
 
 2026-12-22 • 1.20.0 (GTK3) adds seven persistent Show styles and current-canvas PNG in gtk3/style_picker.py. Coordination geometry in structure_styles.py. Classic remains initial. [Tests and limits](update_history/update_2026_12_22.md).

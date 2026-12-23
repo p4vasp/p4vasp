@@ -85,31 +85,12 @@ with patch.object(welcome, '_artwork', return_value=None):
     assert pixels() != illustrated
 assert pixels() == illustrated
 
-# Baidu download follows the three community codes on the right.
-boxes = applet.view.welcome_qr_boxes
-assert [qr['title'] for qr in applet._qr_codes] == ['QQ群', '微信公众号', 'QQ群 VI', '百度网盘'], applet._qr_codes
-assert applet._qr_codes[1]['label'] == '公众号\n大师兄科研网', applet._qr_codes[1]
-assert applet._qr_codes[-1]['label'] == '百度网盘下载\n提取码: p4v3'
-assert len(boxes) == 4, boxes
-vw, vh = applet.view.get_allocated_width(), applet.view.get_allocated_height()
-for x, y, w, h, index in boxes:
-    assert 0 <= x and x+w <= vw and 0 <= y and y+h <= vh and w >= 60, (boxes, vw, vh)
-for left, right in zip(boxes, boxes[1:]):
-    assert left[1] == right[1] and left[0]+left[2] < right[0]
-# Below the quote: the QR row starts under the vertical centre of the text block.
-assert boxes[0][1] > vh*.45, boxes
-# Clicking a code opens its enlarged viewer; clicking elsewhere does nothing.
-from p4vasp.gtk3 import community  # noqa: E402
-opened = []
-real_open, community.open_contact = community.open_contact, lambda parent, title: opened.append(title)
-def click(x, y):
-    return applet.welcome_press(applet.view, SimpleNamespace(button=1, x=x, y=y))
-x, y, w, h, _ = boxes[2]
-assert click(x+w/2, y+h/2) and opened == ['QQ群 VI'], opened
-assert not click(2, 2) and opened == ['QQ群 VI']
-x, y, w, h, _ = boxes[-1]
-assert click(x+w/2, y+h/2) and opened == ['QQ群 VI', '百度网盘']
-community.open_contact = real_open
+# No startup QR images or invisible click targets. Menu entries stay available.
+assert not getattr(applet.view, 'welcome_qr_boxes', ())
+assert not getattr(applet, '_qr_codes', ())
+from p4vasp.gtk3.community import CONTACTS, MENU_SHORTCUTS
+assert {'QQ群', '微信公众号', 'QQ群 VI', '百度网盘'} <= {entry[0] for entry in CONTACTS}
+assert '微信公众号' in {name for _, titles in MENU_SHORTCUTS for name in titles}
 
 # Task text still uses the footer while the welcome is shown; OK brings back the empty footer.
 daily.status('Parsing synthetic file'); assert footer.get_text() == 'Parsing synthetic file'
