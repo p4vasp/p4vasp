@@ -62,7 +62,7 @@ class FolderChats:
 
 
 # ---- copy and save a whole conversation -------------------------------------------------------
-SPEAKERS = {'user': 'You', 'assistant': 'AI', 'tool': 'Tool', 'note': 'Note', 'error': 'Error'}
+SPEAKERS = {'user': 'You', 'assistant': 'AI', 'guide': 'p4vasp guide', 'tool': 'Tool', 'note': 'Note', 'error': 'Error'}
 
 
 def transcript(conversation, model='', tr=lambda text: text, when=None):
@@ -70,13 +70,13 @@ def transcript(conversation, model='', tr=lambda text: text, when=None):
     import datetime
     when = when or datetime.datetime.now()
     lines = ['# %s' % tr('p4vasp AI conversation'), '',
-             '- %s: %s' % (tr('Folder'), conversation.folder),
+             '- %s: %s' % (tr('Folder'), conversation.folder or '—'),
              '- %s: %s' % (tr('Date'), when.strftime('%Y-%m-%d %H:%M'))]
     if model:
         lines.append('- %s: %s' % (tr('Model'), model))
     for kind, text in conversation.entries:
         text = str(text).rstrip()
-        if kind in ('user', 'assistant'):
+        if kind in ('user', 'assistant', 'guide'):
             lines += ['', '**%s:**' % tr(SPEAKERS[kind]), '', text]
         else:
             lines += [''] + ['> ' + line if line else '>' for line in ('%s: %s' % (tr(SPEAKERS.get(kind, kind)), text)).splitlines()]

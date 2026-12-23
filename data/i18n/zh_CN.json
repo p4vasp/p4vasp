@@ -1534,7 +1534,6 @@
   "p4vasp guide": "p4vasp 使用指南",
   "Search the guide by task or menu name": "按操作或菜单名称搜索指南",
   "No matching topics. Try another keyword.": "没有匹配的主题，请换个关键词。",
-  "Ask how to use p4vasp or about your calculation": "询问 p4vasp 的用法或当前计算的问题",
   "Consulted the p4vasp guide": "查阅了 p4vasp 使用指南",
   "Change the interface language": "切换界面语言",
   "Open Settings → General from the main menu. Scroll to Appearance.": "从主菜单打开设置 → 常规，向下滚动到外观。",
@@ -1586,6 +1585,10 @@
   "Check the version and update Windows": "查看版本和更新 Windows 版",
   "Open About → About p4vasp to see the installed version.": "打开关于 → 关于 p4vasp，查看已安装的版本。",
   "For the Windows package choose About → Check for updates… and follow the prompts.": "Windows 版可选择关于 → 检查更新…，然后按提示操作。",
-  "If GitHub is unavailable, the Baidu download link and extraction code are in About p4vasp. Check the version before downloading.": "若无法访问 GitHub，可在关于 p4vasp 中查看百度网盘链接和提取码。下载前请核对版本。"
+  "If GitHub is unavailable, the Baidu download link and extraction code are in About p4vasp. Check the version before downloading.": "若无法访问 GitHub，可在关于 p4vasp 中查看百度网盘链接和提取码。下载前请核对版本。",
+  "How do I change the language or theme?": "如何更改语言或主题？",
+  "AI is off. Ask how to use p4vasp here. Built-in answers stay on this computer.": "AI 已关闭。可以直接在这里询问 p4vasp 的用法，内置指南在本机回答。",
+  "Enable a model for questions beyond the built-in guide": "启用模型以回答内置指南以外的问题",
+  "Try “How do I change the theme?” or “How do I plot DOS?” For calculation questions, open a calculation and enable a configured model.": "可以试试“怎么切换主题？”或“怎么画 DOS？”。要咨询具体计算，请打开计算文件并启用已配置的模型。"
  }
 }

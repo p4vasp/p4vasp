@@ -128,9 +128,10 @@ class Bubble(Gtk.Box):
         self.label.set_line_wrap(True)
         self.label.set_line_wrap_mode(2)  # word or char
         self.label.set_selectable(True)
-        if kind in ('user', 'assistant'):
+        if kind in ('user', 'assistant', 'guide'):
             chat_css()
-            who = Gtk.Label(label=tr('You') if kind == 'user' else tr('AI'), xalign=0)
+            speaker = {'user': 'You', 'assistant': 'AI', 'guide': 'p4vasp guide'}
+            who = Gtk.Label(label=tr(speaker[kind]), xalign=0)
             who.get_style_context().add_class('p4v-chat-who')
             self.pack_start(who, False, False, 0)
             self.set_border_width(0)
@@ -184,7 +185,7 @@ class AssistantPage(Gtk.Box):
 
         top = Gtk.Box(spacing=10)
         self.enabled = Gtk.CheckButton(label='Use the AI assistant')
-        self.enabled.set_tooltip_text('Off by default; questions go to the model chosen below')
+        self.enabled.set_tooltip_text('Enable a model for questions beyond the built-in guide')
         self.enabled.connect('toggled', lambda *_: self._setting(enabled=self.enabled.get_active()))
         self.provider = Gtk.ComboBoxText()
         for key, name in PROVIDER_NAMES:
@@ -267,7 +268,7 @@ class AssistantPage(Gtk.Box):
 
         line = Gtk.Box(spacing=6)
         self.entry = Gtk.Entry()
-        self.entry.set_placeholder_text('Ask how to use p4vasp or about your calculation')
+        self.entry.set_placeholder_text('How do I change the language or theme?')
         self.entry.connect('activate', lambda *_: self.send())
         self.entry.connect('changed', lambda *_: self.update_controls())
         self.spinner = Gtk.Spinner()
@@ -469,7 +470,7 @@ class AssistantPage(Gtk.Box):
         settings = load_settings()
         self.load_controls(settings)
         folder = self.folder()
-        self.chats = STORE.setdefault(folder, FolderChats(folder)) if folder else None
+        self.chats = STORE.setdefault(folder, FolderChats(folder))
         conversation = self.chats.current if self.chats else None
         if conversation is not self.conversation:
             self.conversation = conversation
@@ -477,7 +478,7 @@ class AssistantPage(Gtk.Box):
         self.fill_chooser()
         lines = [self.note] if getattr(self, 'note', '') else []
         if not settings.enabled:
-            lines.append(tr('Off. Turn it on above; nothing is sent until you ask.'))
+            lines.append(tr('AI is off. Ask how to use p4vasp here. Built-in answers stay on this computer.'))
         else:
             lines.append(tr('Model in use: %s') % describe(settings))
             if settings.provider == 'anthropic':
@@ -488,23 +489,23 @@ class AssistantPage(Gtk.Box):
                 lines.append(tr('Questions and the files the model reads are sent to %s. POTCAR is never read.') % settings.openai_url)
             else:
                 lines.append(tr('Runs on %s; nothing leaves the computer if that is this machine.') % settings.ollama_url)
-        lines.append(tr('Folder: %s') % folder if folder else
-                     tr('Open a calculation file (or a structure saved in its folder) to ask about it.'))
+        if folder:
+            lines.append(tr('Folder: %s') % folder)
+        elif settings.enabled:
+            lines.append(tr('Open a calculation file (or a structure saved in its folder) to ask about it.'))
         self.state.set_text('\n'.join(lines))
         self.show_pending()
         self.update_controls()
 
     def update_controls(self):
-        settings = load_settings()
         conversation = self.conversation
-        ready = bool(settings.enabled and conversation and not conversation.busy and conversation.pending is None
-                     and not (settings.provider == 'anthropic' and anthropic_missing() and self.provider_factory is None))
+        ready = bool(conversation and not conversation.busy and conversation.pending is None)
         self.entry.set_sensitive(ready)
         self.send_button.set_sensitive(ready and bool(self.entry.get_text().strip()))
         self.new_button.set_sensitive(bool(conversation and conversation.entries))
         self.delete_button.set_sensitive(bool(conversation and (conversation.entries or len(self.chats.items) > 1)))
         self.copy_button.set_sensitive(bool(conversation and conversation.entries))
-        self.save_button.set_sensitive(bool(conversation and conversation.entries))
+        self.save_button.set_sensitive(bool(conversation and conversation.folder and conversation.entries))
         self.chooser.set_sensitive(bool(self.chats))
         if conversation is not None and conversation.busy:
             self.spinner.start()
@@ -553,7 +554,12 @@ class AssistantPage(Gtk.Box):
     def _bubble(self, kind, text):
         bubble = Bubble(kind, text)
         self.transcript.pack_start(bubble, False, False, 0)
-        GLib.idle_add(self._scroll_down)
+        # A local reply arrives in the same event as its question. Wait
+        # until GTK measures the new bubble and updates the scroll range.
+        def allocated(widget, allocation):
+            widget.disconnect(handler)
+            GLib.idle_add(self._scroll_down)
+        handler = bubble.connect('size-allocate', allocated)
         return bubble
 
     def copy_all(self):
@@ -586,8 +592,9 @@ class AssistantPage(Gtk.Box):
         return path
 
     def _scroll_down(self):
-        adjustment = self.scroller.get_vadjustment()
-        adjustment.set_value(adjustment.get_upper())
+        if self.alive:
+            adjustment = self.scroller.get_vadjustment()
+            adjustment.set_value(adjustment.get_upper())
         return False
 
     def add(self, conversation, kind, text):
@@ -608,8 +615,20 @@ class AssistantPage(Gtk.Box):
         text = (text if text is not None else self.entry.get_text()).strip()
         conversation = self.conversation
         settings = load_settings()
-        if not text or conversation is None or conversation.busy or not settings.enabled:
+        if not text or conversation is None or conversation.busy or conversation.pending is not None:
             return False
+        from p4vasp.ai.guide import direct_reply
+        online = bool(settings.enabled and conversation.folder and
+                      (settings.provider != 'anthropic' or self.provider_factory or not anthropic_missing()))
+        reply = direct_reply(text, offline=not online)
+        if reply or not online:
+            if not reply:
+                reply = tr('Try “How do I change the theme?” or “How do I plot DOS?” For calculation questions, open a calculation and enable a configured model.')
+            self.entry.set_text('')
+            self.add(conversation, 'user', text)
+            self.add(conversation, 'guide', reply)
+            self.update_controls()
+            return True
         if conversation.assistant is None or conversation.made_with != asdict(settings):
             if conversation.assistant is not None:
                 self.add(conversation, 'note', tr('Settings changed: a new conversation with %s') % describe(settings))

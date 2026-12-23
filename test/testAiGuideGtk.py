@@ -28,6 +28,37 @@ with tempfile.TemporaryDirectory() as directory, patch.object(Path, 'home', retu
     pump()
     assert not applet.assistant.enabled.get_active()
     assert applet.notebook.get_current_page() == 0
+    chat = applet.assistant
+    assert chat.entry.get_sensitive()
+    for text, expected in [('How do I change the language?', 'Restart p4vasp'),
+                           ('怎么切换深色主题？', '深色')]:
+        chat.entry.set_text(text)
+        assert chat.send_button.get_sensitive()
+        chat.entry.emit('activate')
+        pump()
+        assert chat.conversation.entries[-2] == ('user', text)
+        kind, answer = chat.conversation.entries[-1]
+        assert kind == 'guide' and expected in answer, answer
+        assert not chat.entry.get_text() and chat.conversation.assistant is None
+        assert chat.transcript.get_children()[-1].get_mapped()
+    scroll = chat.scroller.get_vadjustment()
+    assert scroll.get_value()+scroll.get_page_size() >= scroll.get_upper()-1
+    if os.environ.get('CHAT_SCREENSHOT'):
+        host.get_pixbuf().savev(os.environ['CHAT_SCREENSHOT'], 'png', [], [])
+    chat.entry.set_text('unrecognized message')
+    chat.send_button.clicked()
+    assert chat.conversation.entries[-1][0] == 'guide'
+    assert not chat.enabled.get_active()
+    # Even with a model configured, clear how-to questions stay local.
+    from p4vasp.ai.settings import AISettings
+    chat.folder_source = lambda: directory
+    with patch('p4vasp.gtk3.ai_assistant.load_settings', return_value=AISettings(enabled=True, provider='ollama')):
+        chat.refresh()
+        chat.entry.set_text('How do I plot Cu d DOS?')
+        chat.send_button.clicked()
+        pump()
+        assert 'Select d' in chat.conversation.entries[-1][1]
+        assert chat.conversation.assistant is None
     applet.notebook.set_current_page(2)
     pump()
     page = applet.guide

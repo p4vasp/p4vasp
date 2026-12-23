@@ -30,6 +30,12 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.23.0] - 2026-12-22
+
+### Added / 新增
+- Type a question directly into **AI chat → AI assistant**. Common English and Chinese how-to questions get numbered replies in the conversation, even with AI off and no calculation open. Type `/help` for topics or `/help theme` for a specific answer.
+  直接在 **AI 对话 → AI 助手** 输入操作问题。常见中英文问题会在对话框中得到分步回答，无需启用模型或打开计算。输入 `/help` 查看主题，输入 `/help theme` 查看主题设置步骤。
+
 ## [1.22.0] - 2026-12-22
 
 ### Added / 新增

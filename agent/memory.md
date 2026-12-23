@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-22 • 1.23.0 (GTK3) answers common usage questions directly in the AI assistant chat box, including offline before a file opens. [Routing and tests](update_history/update_2026_12_22.md#1230-direct-chat-replies).
+
 2026-12-22 • 1.22.0 (GTK3) adds AI chat → p4vasp guide and the read-only p4vasp_help tool. Maintain both in lib/p4vasp/ai/guide.py and the zh_CN/zh_TW catalogs. [Checks](update_history/update_2026_12_22.md#1220-ai-usage-guide).
 
 2026-12-22 • 1.21.0 (GTK3) supersedes the canceled 1.20.1 build. Keep QR codes off startup. Community menus and About remain. [Verification](update_history/update_2026_12_22.md#1210-startup-without-qr-codes).

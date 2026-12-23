@@ -4,6 +4,8 @@ Each topic is a heading and an ordered sequence of steps. Keep labels in sync
 with the actual controls. No model, window or calculation folder is needed.
 """
 
+import re
+
 TOPICS = {
     'language': (
         'Change the interface language',
@@ -77,3 +79,71 @@ def instructions(topic, translate=str):
     title, *steps = TOPICS[topic]
     return '\n'.join([translate(title)] + [
         f'{number}. {translate(step)}' for number, step in enumerate(steps, 1)])
+
+
+# Keep direct replies narrow when a model is enabled. Scientific questions
+# and action requests still belong to the provider and its confirmation flow.
+_TERMS = {
+    'language': r'\blanguages?\b|\b(?:switch|change|set).*\b(?:chinese|english)\b|语言|語言|中文|英文',
+    'theme': r'\bthemes?\b|\b(?:dark|light) (?:mode|theme)\b|主题|主題|深色|浅色|淺色|暗色|夜间|夜間',
+    'icons': r'\b(?:icons?|accent colou?r)\b|图标|圖示|强调色|強調色',
+    'png': r'\b(?:png|screenshot)\b|\b(?:export|save).*\b(?:image|picture)\b|截图|截圖|导出图片|匯出圖片',
+    'style': r'\b(?:style|polyhedra|wireframe|ball.and.stick|space.filling)\b|样式|樣式|球棍|多面体|多面體|线框|線框',
+    'size': r'\b(?:sphere|atom) size\b|\bcell line width\b|球大小|原子大小|晶胞线宽|晶胞線寬',
+    'elements': r'\b(?:element|atom).*\b(?:colou?r|radius)\b|元素颜色|元素顏色|原子颜色|原子顏色|元素半径|元素半徑',
+    'selection': r'\bselect.*\batoms?\b|\bcoordinates\b|选择原子|選擇原子|选中原子|選中原子|坐标|座標',
+    'dos': r'\b(?:[ptl]?dos|density of states)\b|态密度|態密度',
+    'bands': r'\b(?:bands|band structure)\b|能带|能帶',
+    'potcar': r'\bpotcar\b.*(?:library|folder|path|directory|库|庫|路径|路徑)|赝势库|贗勢庫',
+    'assistant': r'\b(?:ai chat|ai assistant|copy summary)\b|AI\s*(?:助手|对话|對話)|复制摘要|複製摘要',
+    'updates': r'\b(?:update|version)\b|版本|软件更新|軟體更新',
+    'open': r'\b(?:open|load|rotate|zoom|pan)\b|打开文件|開啟檔案|旋转|旋轉|缩放|縮放',
+}
+
+
+def direct_topics(question, *, offline=False):
+    """Match requests for instructions, without treating commands as questions."""
+    text = ' '.join(question.casefold().split()).strip(' ?？.!。')
+    explicit = text.startswith('/help ')
+    if explicit:
+        text = text[6:].strip()
+    if text in ('/help', 'help', '帮助', '幫助'):
+        return ['help']
+    if text.replace(' ', '') in ('howtousep4vasp', 'howdoiusep4vasp', 'howcaniusep4vasp',
+                                 '怎么用p4vasp', '怎麼用p4vasp', '如何使用p4vasp'):
+        return ['open', 'style']
+    if not (offline or explicit):
+        if not re.search(r'^(?:please |can you (?:tell|show) me )?(?:how (?:do i|can i|to|do we)|where (?:is|can i|do i))\b|如何|怎么|怎麼|在哪', text):
+            return []
+        # Avoid intercepting analysis, file edits and requests about VASP itself.
+        if re.search(r'\b(?:calculate|compute|analy[sz]e|converge|integrate|incar|kpoints|band gap|fermi|write|generate)\b|计算|計算|分析|生成|收敛|收斂|费米|費米', text):
+            return []
+    if text in TOPICS:
+        return [text]
+    hits = [key for key, pattern in _TERMS.items() if re.search(pattern, text, re.I)]
+    if len(hits) > 1 and 'open' in hits:
+        hits.remove('open')
+    return hits[:2]
+
+
+def direct_reply(question, *, offline=False):
+    """Return local steps in the question's language, or None for a model turn."""
+    from p4vasp import i18n
+    topics = direct_topics(question, offline=offline)
+    if not topics:
+        return None
+    translate = str
+    if re.search('[一-鿿]', question) and not re.search('[ぁ-ヿ]', question):
+        code = 'zh_TW' if i18n.language() == 'zh_TW' or re.search('[語體麼題顯變設]', question) else 'zh_CN'
+        if code == i18n.language():
+            translate = i18n.tr
+        else:
+            import json
+            try:
+                strings = json.loads(i18n.catalog_path(code).read_text(encoding='utf-8'))['strings']
+            except (OSError, ValueError, KeyError):
+                strings = {}
+            translate = lambda text: strings.get(text, text)
+    if topics == ['help']:
+        return '\n'.join(f'/help {key} — {translate(steps[0])}' for key, steps in TOPICS.items())
+    return '\n\n'.join(instructions(topic, translate) for topic in topics)

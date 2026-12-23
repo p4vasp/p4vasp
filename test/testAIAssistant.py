@@ -38,6 +38,17 @@ class Folder(unittest.TestCase):
 
 
 class ToolTests(Folder):
+    def test_direct_guide_routing(self):
+        from p4vasp.ai.guide import direct_topics, direct_reply
+        self.assertEqual(direct_topics('How do I change the language or theme?'), ['language','theme'])
+        self.assertIn('主题', direct_reply('如何设置主题？'))
+        self.assertIn('語言', direct_reply('怎麼改語言？'))
+        self.assertIn('TDOS', direct_reply('/help dos'))
+        self.assertIn('/help language', direct_reply('/help'))
+        for query in ('Calculate my DOS', 'Open the general settings', 'What is my band gap?',
+                      'How can I calculate the DOS in VASP?', '帮我打开DOS页面'):
+            self.assertIsNone(direct_reply(query), query)
+
     def test_guide_has_no_file_or_window_actions(self):
         from p4vasp.ai.guide import TOPICS
         box = ToolBox(self.folder)

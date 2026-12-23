@@ -465,6 +465,13 @@ whole test is not counted as passing; the compact-layout issue remains open.
 The separate lazy bulk offscreen screenshot was inspected successfully.
 
 
+### Direct guide replies (1.23.0)
+
+AssistantPage accepts questions while the model is disabled. A session with
+no folder can display and copy local answers but cannot save a transcript.
+The guide speaker identifies messages outside the model history. Preserve
+busy and pending safeguards. testAiGuideGtk.py exercises Enter and Send.
+
 ### AI chat guide (1.22.0)
 
 ChatContextApplet adds GuidePage as the third notebook tab in the existing
