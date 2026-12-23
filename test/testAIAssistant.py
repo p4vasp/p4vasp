@@ -38,6 +38,20 @@ class Folder(unittest.TestCase):
 
 
 class ToolTests(Folder):
+    def test_guide_has_no_file_or_window_actions(self):
+        from p4vasp.ai.guide import TOPICS
+        box = ToolBox(self.folder)
+        for key, (title, *steps) in TOPICS.items():
+            text, error = box.call('p4vasp_help', {'topic':key}, self.confirm_yes)
+            self.assertFalse(error)
+            self.assertTrue(text.startswith(title))
+            self.assertIn(steps[-1], text)
+        for key in ('../POTCAR', 'unknown', None, []):
+            _, error = box.call('p4vasp_help', {'topic':key}, self.confirm_yes)
+            self.assertTrue(error)
+        self.assertEqual(self.asked, [])
+        self.assertEqual(box.written, [])
+
     def test_read_list_and_limits(self):
         box = ToolBox(self.folder)
         text, error = box.call('read_vasp_file', {'name': 'INCAR'}, self.confirm_yes)
@@ -193,6 +207,27 @@ class OpenAITests(Folder):
 
 
 class OllamaTests(Folder):
+    def test_p4vasp_usage_questions(self):
+        settings = AISettings(enabled=True, provider='ollama')
+        for question, topic, expected in [('如何更改语言？', 'language', 'Restart p4vasp'),
+                                          ('How do I use dark mode?', 'theme', 'immediately')]:
+            def post(url, payload):
+                history = payload['messages']
+                if history[-1]['role'] == 'user':
+                    self.assertIn('p4vasp_help', history[0]['content'])
+                    self.assertIn('p4vasp_help', [t['function']['name'] for t in payload['tools']])
+                    return {'message': {'role':'assistant', 'content':'', 'tool_calls': [
+                        {'function': {'name':'p4vasp_help', 'arguments':{'topic':topic}}}]}}
+                self.assertEqual(history[-1]['role'], 'tool')
+                return {'message': {'role':'assistant', 'content':history[-1]['content']}}
+            assistant = Assistant(settings, self.folder, self.confirm_yes,
+                                  provider=OllamaProvider(settings, post=post))
+            reply = assistant.ask(question)
+            self.assertIn('Settings → General', reply.text)
+            self.assertIn(expected, reply.text)
+            self.assertEqual([name for name, *_ in reply.tool_calls], ['p4vasp_help'])
+            self.assertFalse(self.asked or reply.written)
+
     def test_tool_loop_and_confirmation(self):
         sent = []
         replies = iter([

@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-22 • 1.22.0 (GTK3) adds AI chat → p4vasp guide and the read-only p4vasp_help tool. Maintain both in lib/p4vasp/ai/guide.py and the zh_CN/zh_TW catalogs. [Checks](update_history/update_2026_12_22.md#1220-ai-usage-guide).
+
 2026-12-22 • 1.21.0 (GTK3) supersedes the canceled 1.20.1 build. Keep QR codes off startup. Community menus and About remain. [Verification](update_history/update_2026_12_22.md#1210-startup-without-qr-codes).
 
 2026-12-22 • 1.20.1 (GTK3) adds data/images/welcome.jpg to the empty startup view only. See [layout checks](update_history/update_2026_12_22.md#1201-startup-artwork).

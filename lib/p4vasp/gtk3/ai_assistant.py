@@ -37,7 +37,7 @@ PROVIDER_NAMES = (('anthropic', 'Cloud: Claude'), ('openai', 'Cloud: DeepSeek / 
                   ('ollama', 'Local: Ollama'))
 EFFORT_NAMES = (('low', 'Low (fast, fewer tokens)'), ('medium', 'Medium (default)'), ('high', 'High'),
                 ('xhigh', 'Extra high'), ('max', 'Maximum (slowest)'))
-TOOL_NOTES = {'list_calculation_files': 'Listed the calculation files', 'read_vasp_file': 'Read the file %s',
+TOOL_NOTES = {'p4vasp_help': 'Consulted the p4vasp guide', 'list_calculation_files': 'Listed the calculation files', 'read_vasp_file': 'Read the file %s',
               'set_incar_tag': 'Proposed INCAR change %s'}
 
 
@@ -267,7 +267,7 @@ class AssistantPage(Gtk.Box):
 
         line = Gtk.Box(spacing=6)
         self.entry = Gtk.Entry()
-        self.entry.set_placeholder_text('Ask about this calculation (Enter sends)')
+        self.entry.set_placeholder_text('Ask how to use p4vasp or about your calculation')
         self.entry.connect('activate', lambda *_: self.send())
         self.entry.connect('changed', lambda *_: self.update_controls())
         self.spinner = Gtk.Spinner()

@@ -30,6 +30,12 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.22.0] - 2026-12-22
+
+### Added / 新增
+- Ask the AI assistant how to use p4vasp, or open **AI chat → p4vasp guide** for searchable offline instructions. The 14 topics cover language, appearance, structures, DOS, bands, image export and more. The guide works without a model or an open calculation.
+  可向 AI 助手询问 p4vasp 的操作方法，或打开 **AI 对话 → p4vasp 使用指南** 离线搜索。14 个主题覆盖语言、外观、结构、态密度、能带、图片导出等。浏览指南无需配置模型或打开计算文件。
+
 ## [1.21.0] - 2026-12-22
 
 ### Changed / 变更

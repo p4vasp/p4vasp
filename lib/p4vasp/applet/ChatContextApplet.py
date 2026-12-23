@@ -1,6 +1,6 @@
 """Sidebar "AI chat": the AI assistant (since 1.3.0, as V2) and a summary of the current model to paste into a chat."""
 from p4vasp.applet.Applet import Applet
-from p4vasp.gtk3.chat_context import ChatContextPage
+from p4vasp.gtk3.chat_context import ChatContextPage, GuidePage
 
 
 class ChatContextApplet(Applet):
@@ -19,6 +19,8 @@ class ChatContextApplet(Applet):
         self.notebook=Gtk.Notebook()
         self.notebook.append_page(self.assistant,Gtk.Label(label='AI assistant'))
         self.notebook.append_page(self.page,Gtk.Label(label='Copy summary'))
+        self.guide = GuidePage()
+        self.notebook.append_page(self.guide, Gtk.Label(label='p4vasp guide'))
         self.xml.get_widget('chat_context_host').pack_start(self.notebook,True,True,0)
         self.panel.show_all();self.capture()
 

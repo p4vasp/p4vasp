@@ -765,7 +765,15 @@ Linux/WSL的该窗口通过GLUT使用X11/GLX，需要有效DISPLAY及GLUT/GLU；
 
 ## AI 助手（AI chat → AI assistant，1.3.0 起）
 
-左侧 **AI chat** 现在有两个标签：**AI assistant** 和原来的 **Copy summary**（复制当前模型摘要粘贴到聊天工具）。AI 助手与 V2 的 AI 面板相同（共用 `lib/p4vasp/ai/`）：
+左侧 **AI 对话（AI chat）** 包含 **AI 助手**、**复制摘要** 和 **p4vasp 使用指南** 三个标签。
+
+### 查看操作指南（1.22.0 起）
+
+- 无需联网或启用 AI。打开 **AI 对话 → p4vasp 使用指南**，输入“语言”“深色”“TDOS”或“PNG”等关键词。清空搜索框可查看全部 14 个主题。简体、繁体中文界面有对应中文说明，其他界面使用英文说明。
+- 已配置 AI 时，也可以直接问“怎样切换为中文？”“如何更改主题？”或“怎么只画 Cu 的 d 轨道？”。助手可查阅同一份指南，并用提问语言解释。向模型提问仍使用所选服务。
+- 更改语言请打开主菜单 **设置 → 常规 → 外观 → 语言**，选择后保存并重启。切换深色模式请在同一区域将 **主题** 设为 **深色**，保存即生效。AI 助手页的 **设置…** 用于配置模型。
+
+### 配置与使用 AI 助手
 
 - 默认关闭；勾选 **Use the AI assistant** 后才会发送内容。可选 **Cloud: Claude**（Linux/macOS 先运行 `bash install/install-ai.sh` 安装 anthropic 包，见[安装说明](../install/install.md#optional-ai-features-linuxmacos--可选-ai-功能)；用 `ant auth login` 登录或设置 ANTHROPIC_API_KEY）或 **Local: Ollama**（本机模型，数据不离开电脑）。**Settings…**（1.9.0 起是单独的小窗口，不再占对话区）中可改 Claude 模型、Effort、本地服务器地址和模型名，地址无效时不保存。1.11.0 起还可选 **Cloud: DeepSeek / Qwen (OpenAI-compatible)**：在 **Settings…** 中选 DeepSeek、通义千问或 **Other**（自填地址和模型名），粘贴 API 密钥后点 **Apply**，密钥保存在 `~/.p4vasp/api_keys.json`（仅本人可读，不再显示）；Claude 固定使用最便宜的 Haiku 并开启提示缓存。
 - 1.12.0 起：你的消息在右边蓝底、助手回复在左边灰底；**Copy all** 复制整段对话，**Save conversation** 保存为 `p4vasp_ai/chat-日期-时间.md`；助手新建的文件都放在计算文件夹下的 `p4vasp_ai/`；助手可以直接切表面（如“Cu(111) 2×2、6 层、底部 3 层固定、10 Å 真空、slab 在底部”），也能打开左侧栏页面和 Models 标签页。

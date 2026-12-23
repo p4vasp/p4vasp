@@ -42,6 +42,11 @@ TOOL_RULES = (
 
 WORKFLOW = (
     "How to work:\n"
+    "For how-to questions about using p4vasp (language, theme, viewing, plotting, etc.), call "
+    "p4vasp_help for the relevant topic first. Give short numbered steps in the user's language, "
+    "keeping menu labels clear. Say when Save or a restart is needed. Do not inspect calculations, "
+    "open windows or change settings to explain a procedure. If the guide lacks the answer, say what "
+    "is unknown instead of inventing controls. The steps below apply to calculation tasks.\n"
     "1. Look before you answer. If the question is about what is open, call get_window_state. Otherwise call "
     "list_calculation_files, then read what matters: INCAR, POSCAR or CONTCAR, KPOINTS, OSZICAR, and the "
     "job's output log (vasp.out, slurm-*.out). Never ask the user for something a tool can read.\n"

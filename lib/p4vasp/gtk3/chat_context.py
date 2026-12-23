@@ -80,3 +80,53 @@ class ChatContextPage(Gtk.Box):
             clipboard = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
             clipboard.set_text(self.text, -1); clipboard.store()
             self.status.set_text('Copied. Paste into your chat and add your question.')
+
+
+class GuidePage(Gtk.Box):
+    """Local help stays available before the user configures a model."""
+
+    def __init__(self):
+        from gi.repository import GLib
+        from p4vasp.ai.guide import TOPICS, instructions
+        from p4vasp.i18n import tr
+
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin=12)
+        self.search = Gtk.SearchEntry()
+        self.search.set_placeholder_text(tr('Search the guide by task or menu name'))
+        self.pack_start(self.search, False, False, 0)
+        self.scroll = Gtk.ScrolledWindow()
+        self.scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin_end=12)
+        self.scroll.add(content)
+        self.pack_start(self.scroll, True, True, 0)
+        self.rows = {}
+        for key in TOPICS:
+            title, steps = instructions(key, tr).split('\n', 1)
+            row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7)
+            heading = Gtk.Label(xalign=0)
+            heading.set_markup('<b>%s</b>' % GLib.markup_escape_text(title))
+            body = Gtk.Label(label=steps, xalign=0, selectable=True)
+            for label in (heading, body):
+                label.set_line_wrap(True)
+                label.set_max_width_chars(74)
+                row.pack_start(label, False, False, 0)
+            content.pack_start(row, False, False, 0)
+            # English menu names remain searchable in translated editions.
+            self.rows[key] = row, ' '.join((key, title, steps, instructions(key))).casefold()
+        self.empty = Gtk.Label(label=tr('No matching topics. Try another keyword.'), xalign=0)
+        self.empty.set_no_show_all(True)
+        content.pack_start(self.empty, False, False, 0)
+        self.search.connect('changed', self.filter_topics)
+
+    def filter_topics(self, entry):
+        words = entry.get_text().casefold().strip(' ?？').split()
+        filler = {'how', 'can', 'i', 'do', 'to', 'the', 'a', 'in', 'p4vasp', 'set', 'change'}
+        words = [word for word in words if word not in filler] or words
+        found = False
+        for row, text in self.rows.values():
+            visible = all(word in text for word in words)
+            row.set_no_show_all(not visible)
+            row.set_visible(visible)
+            found |= visible
+        self.empty.set_visible(not found)
+        self.scroll.get_vadjustment().set_value(0)

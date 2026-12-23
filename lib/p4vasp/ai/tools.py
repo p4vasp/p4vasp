@@ -18,6 +18,7 @@ import os
 from pathlib import Path
 from typing import Callable
 
+from p4vasp.ai import guide
 from p4vasp.ai.layout import AI_FOLDER  # new files from the assistant go here (user request 2026-12-15)
 # Path arguments of the tools that are not command-line tools: (inputs, outputs).
 OWN_PATHS = {'analyze_structure': (('input',), ()), 'write_vasp_inputs': (('structure',), ('directory',))}
@@ -62,6 +63,10 @@ class ToolBox:
         self.made = {}      # bare output name the model gave -> where the file went (1.18.3)
         self.written = []   # one list of new or changed files (relative paths) per file-changing tool run
         self.tools = {tool.name: tool for tool in (
+            Tool('p4vasp_help',
+                 'Read the built-in p4vasp 1.x user guide for one task. No file access or UI actions.',
+                 _schema({'topic': {'type': 'string', 'enum': list(guide.TOPICS)}}, ('topic',)),
+                 self.help_topic),
             Tool('list_calculation_files',
                  'List the files and subfolders of the calculation folder (or one of its subfolders): '
                  'names, sizes, and which subfolders hold a VASP run (OUTCAR/OSZICAR). Call this first '
@@ -305,6 +310,12 @@ class ToolBox:
             return function(*args, **kwargs)
         except InputError as error:
             raise ToolError(str(error)) from None
+
+    @staticmethod
+    def help_topic(topic):
+        if not isinstance(topic, str) or topic not in guide.TOPICS:
+            raise ToolError('Choose a p4vasp help topic from: ' + ', '.join(guide.TOPICS))
+        return guide.instructions(topic)
 
     def find_functions(self, query):
         from p4vasp.ai.interface import find

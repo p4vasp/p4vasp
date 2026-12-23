@@ -465,6 +465,14 @@ whole test is not counted as passing; the compact-layout issue remains open.
 The separate lazy bulk offscreen screenshot was inspected successfully.
 
 
+### AI chat guide (1.22.0)
+
+ChatContextApplet adds GuidePage as the third notebook tab in the existing
+chat_context.glade host. Both the offline filter and the read-only p4vasp_help
+tool use ai/guide.py. Update the steps and Chinese catalogs together when
+controls move. Check testAiGuideGtk.py offscreen and testAIAssistant.py
+with simulated providers.
+
 ### Local chat-context clipboard action (2026-11-14)
 
 Update 2026-12-10: this is now the sidebar page **AI chat**
