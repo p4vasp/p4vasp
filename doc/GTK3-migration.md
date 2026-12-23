@@ -1073,7 +1073,14 @@ pin, docking, and animation actions on the right. Perspective and orthographic p
 PNG recipes retain the in-window focal distance and pan.
 The background tool opens a GTK color swatch grid, initially white, with
 contrasting cell edges applied when the user confirms.
-The bond toggle defaults to visible and applies to the shared Cairo view and
+The Style menu next to Sphere uses gtk3/style_picker.py and structure_styles.py.
+Classic starts with bonds hidden. Other presets initialize their own bond state.
+Style → Save view as PNG captures the Cairo canvas at its current size. The
+Studio export dialog has independent model and material settings. Polyhedra
+uses the first shell within 1.2 times the nearest covalent-cutoff neighbor
+in the cell and its 26 neighbors. Only enclosing tetrahedral or octahedral
+shells are shown. Check testStructureStyles.py and testStructureStylesGtk.py.
+The bond toggle applies to the shared Cairo view and
 its dedicated OpenGL handoff. An embedded viewer carries its state into Show.
 The shared Sphere slider covers 1×–3× and maps to the same radius factor as
 Control. The toolbar readout tracks the actual value, including values chosen

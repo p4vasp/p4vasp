@@ -196,7 +196,7 @@ class CairoStructureWindow:
                 StructureShortcuts(self.widget,save,lambda:owner.system)
         self.view=self.controller.view;self.view.show_bonds=False;self.view.repeat_limit=10;self.view.centered_images=True;self.view.wrap_positions=False;self.win=WindowHandle(self)
         from p4vasp.applet.StructureWindowControlApplet import StructureWindowControlApplet
-        self.view_tools=StructureWindowControlApplet.createViewTools(owner)
+        self.view_tools=StructureWindowControlApplet.createViewTools(owner,canvas_window=self)
         panel.pack_start(self.view_tools,False,False,0)
         panel.reorder_child(self.view_tools,0)
         self.view.connect_after('draw',self.draw_arrows)

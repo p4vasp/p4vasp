@@ -115,6 +115,54 @@ class StructureView(ModeView):
             if candidates:wanted.add(min(candidates)[1])
         return wanted
 
+    def apply_style(self, settings):
+        from p4vasp.structure_styles import STYLES
+        style, spheres, sticks, self.face_opacity, finish = settings
+        self.finish = finish if style == 'custom' else 'matte' if style == 'packing' else 'soft'
+        self.display_style = style
+        _, self.sphere_multiplier, self.stick_multiplier, bonds = STYLES[style]
+        if style == 'custom':
+            self.sphere_multiplier, self.stick_multiplier = spheres, sticks
+        self.queue_draw()
+        return bonds
+
+    def extra_objects(self):
+        if self.display_style != 'polyhedra' or self.atom_drag is not None:
+            return
+        from p4vasp.structure_styles import coordination
+        from p4vasp.viewer_theme import shade
+        key = (tuple(map(tuple,self.positions)), tuple(map(tuple,self.data['cell'])),
+               tuple(self.radii), self.bond_factor, frozenset(self.hidden))
+        if key != getattr(self, '_shell_key', None):
+            self.shells = coordination(*key)
+            self._shell_key = key
+        from p4vasp.periodic_preview import cross, dot
+        # Each repeated copy shares the same face lighting.
+        colors = {}
+        for i,center in zip(self.indices, self.display_positions()):
+            for face in self.shells.get(i, ()):
+                vertices = [self.project([x+y for x,y in zip(center,v)]) for v in face]
+                a,b,c = vertices
+                area = (b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1])
+                if abs(area) < .01:
+                    continue
+                # Depth-sort translucent faces alongside atoms and bonds.
+                depth = sum(v[2] for v in vertices)/3
+                cache_key = (i,face)
+                if cache_key not in colors:
+                    u,v,w = face
+                    n = cross([x-y for x,y in zip(v,u)], [x-y for x,y in zip(w,u)])
+                    length = math.sqrt(dot(n,n)) * (1 if dot(n,u)>0 else -1)
+                    normal = [dot(row,n)/length for row in self.rotation]
+                    light = dot(normal, (-.5,.7,.5))
+                    color = self.colors[i]
+                    # Cool tint for neutral faces to separate them from grey atoms.
+                    if max(color)-min(color) < .12:
+                        color = (.29, .56, .88)
+                    colors[cache_key] = shade(color, .42*light-.1)
+                color = colors[cache_key]
+                yield depth, 'face', (vertices,color,self.face_opacity)
+
     def set_data(self, data):
         self.marked_images = {}
         super().set_data(data)

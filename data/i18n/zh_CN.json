@@ -1514,6 +1514,22 @@
   "× on an atom": "原子上的 ×",
   "α-O2: molecular monoclinic": "α-O2：分子型单斜",
   "✓ %s found": "✓ 找到 %s",
-  "✓ Key saved (%s) — paste a new one to replace it": "✓ 密钥已保存（%s）—— 粘贴新密钥即可替换"
+  "✓ Key saved (%s) — paste a new one to replace it": "✓ 密钥已保存（%s）—— 粘贴新密钥即可替换",
+  "Ball and Stick": "球棍",
+  "Bond scale": "键比例",
+  "Classic": "经典",
+  "Custom": "自定义",
+  "Face opacity": "面透明度",
+  "Matte": "哑光",
+  "Metallic": "金属光泽",
+  "No tetrahedra or octahedra found": "未找到四面体或八面体",
+  "Polyhedra": "多面体",
+  "Publication": "出版",
+  "Save view as PNG": "将视图保存为PNG",
+  "Soft gloss": "柔光",
+  "Space Filling": "空间填充",
+  "Sphere scale": "球比例",
+  "Style": "样式",
+  "Wireframe": "线框"
  }
 }

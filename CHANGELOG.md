@@ -30,6 +30,12 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.20.0] - 2026-12-22
+
+### Added / 新增
+- Choose Classic, Ball and Stick, Space Filling, Polyhedra, Wireframe, Publication or Custom under **Style** in the structure toolbar. The app remembers your choice. Save the current canvas as PNG, including polyhedra, or use the camera for a separate Studio render.
+  在结构工具栏的**样式**中选择经典、球棍、空间填充、多面体、线框、出版或自定义。程序记住所选样式，可将当前画面（含多面体）保存为 PNG，也可通过相机单独渲染。
+
 ## [1.19.6] - 2026-12-21
 
 - The **Show** sidebar button accepts file and folder drops and opens the file chooser when no structure is available. **File → Load system** remains available.

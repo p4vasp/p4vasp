@@ -52,7 +52,7 @@ class SubtrSequence:
 class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     menupath=["Structure","Control"]
     VIEW_TOOLS = (
-        ('sphere_size_tool','cell_repeat_tool','front_button',
+        ('sphere_size_tool','style_tool','cell_repeat_tool','front_button',
          'bottom_button','ortho_button','persp_button',
          'home_button','zoom_in_button','zoom_out_button'),
         ('rotate_x_tool','rotate_y_tool','rotate_z_tool','zoom_11_button','cuc_button',
@@ -60,11 +60,13 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     )
 
     @classmethod
-    def createViewTools(cls,owner,*,preview=False,promote=None):
+    def createViewTools(cls,owner,*,preview=False,promote=None,canvas_window=None):
         """Reuse the existing Glade icons and Control callbacks beside a model."""
         from gi.repository import GdkPixbuf
         from p4vasp.util import loadGlade
         controller=cls()
+        if not preview and canvas_window is None:
+            canvas_window = owner._cairo_window
         controller.model_owner=owner
         if preview:
             controller.swin=lambda:owner.swin
@@ -99,7 +101,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         rotation_style = gtk.Gtk.CssProvider()
         rotation_style.load_from_data(b'button { min-width: 18px; padding: 3px; }')
         def toggle_bonds(button):
-            window = owner.swin if preview else owner._cairo_window
+            window = owner.swin if preview else canvas_window
             visible = button.get_active()
             button.set_tooltip_text('Hide bonds' if visible else 'Show bonds')
             window.showBonds(visible)
@@ -203,6 +205,11 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
 
         for names in cls.VIEW_TOOLS:
             for name in names:
+                if name == 'style_tool':
+                    from p4vasp.gtk3.style_picker import style_tool
+                    item = style_tool(tools, owner.swin.view if preview else canvas_window.view)
+                    first.insert(item, -1); buttons.append(item)
+                    continue
                 if name == 'potcar_button':
                     item = gtk.Gtk.ToolButton(label='Generate POTCAR', icon_widget=gtk.Gtk.Label(label='POTCAR'))
                     item.set_name(name)
@@ -378,6 +385,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                 else:
                     source.signal_connect(signal,getattr(controller,handler))
 
+        tools.apply_style()
         for item in buttons:item.set_homogeneous(False)
 
         wrap_pending=False

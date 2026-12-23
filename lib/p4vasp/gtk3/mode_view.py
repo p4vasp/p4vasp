@@ -155,9 +155,16 @@ class ModeView(Gtk.DrawingArea):
         distance = self.perspective_distance()
         return distance / max(.05 * distance, distance - depth)
 
+    # Structure views can override these without changing vibration/STM previews.
+    display_style = 'classic'
+    finish = 'soft'
+    sphere_multiplier = stick_multiplier = 1.
+
     def atom_radius(self, index):
         """Displayed sphere radius in Å."""
-        return max(.15, self.ball_radii[index] * self.radius_factor)
+        if self.display_style == 'wire':
+            return .065
+        return max(.15, self.ball_radii[index] * self.radius_factor) * self.sphere_multiplier
 
     def atom_screen_radius(self, index, depth):
         radius = self.atom_radius(index)
@@ -225,7 +232,11 @@ class ModeView(Gtk.DrawingArea):
         cached=self._shade_cache.get(key)
         if cached is None:
             base=mix(color[:3],fog_color,fog*level/(self.FOG_LEVELS-1)) if fog else tuple(color[:3])
-            cached=(base,shade(base,-.12),shade(base,.55),shade(base,.82),shade(base,.28),shade(base,-.55))
+            stops = (.82, .28, -.55)
+            if self.display_style != 'classic':
+                stops = {'matte': (.32,.18,-.42), 'metal': (.98,.42,-.76),
+                         'soft': (.65,.22,-.48)}[self.finish]
+            cached=(base,shade(base,-.12),shade(base,.55),*(shade(base,s) for s in stops))
             self._shade_cache[key]=cached
         return cached
 
@@ -233,7 +244,7 @@ class ModeView(Gtk.DrawingArea):
         """A cached, pre-shaded sphere image; stamping it is far cheaper than a gradient fill."""
         target=cr.get_target();sx,sy=target.get_device_scale()
         radius=round(radius*2*sx)/(2*sx)  # quantize to half a device pixel
-        key=(shades[0],radius,outline,sx,type(target))  # never stamp an X11 sprite onto an image (or back)
+        key=(shades,radius,outline,sx,type(target))  # never stamp an X11 sprite onto an image (or back)
         cache=self.__dict__.setdefault('_sprites',{})
         sprite=cache.get(key)
         if sprite is None:
@@ -243,6 +254,9 @@ class ModeView(Gtk.DrawingArea):
             c=cairo.Context(sprite);x=y=size/2
             gradient=cairo.RadialGradient(x-radius*.38,y-radius*.42,radius*.02,x-radius*.12,y-radius*.12,radius*1.12)
             gradient.add_color_stop_rgb(0,*shades[3]);gradient.add_color_stop_rgb(.22,*shades[4])
+            if self.finish == 'metal':
+                gradient.add_color_stop_rgb(.46,*shade(shades[0],-.38))
+                gradient.add_color_stop_rgb(.78,*shade(shades[0],.36))
             gradient.add_color_stop_rgb(.62,*shades[0]);gradient.add_color_stop_rgb(1,*shades[5])
             c.arc(x,y,radius,0,2*math.pi);c.set_source(gradient);c.fill_preserve()
             c.set_source_rgba(*outline);c.set_line_width(max(.7,min(1.6,radius*.05)));c.stroke()
@@ -250,6 +264,8 @@ class ModeView(Gtk.DrawingArea):
         return sprite
 
     def paint_background(self,cr):
+        if self.display_style == 'publication':
+            cr.set_source_rgb(1.,1.,1.);cr.paint();return
         if not self.modern('background'):
             cr.set_source_rgb(*self.background);cr.paint();return
         theme=palette();h=max(1,self.get_allocated_height())
@@ -363,11 +379,17 @@ class ModeView(Gtk.DrawingArea):
         positions=self.display_positions()
         points=self.project_all(positions)
         modern_bonds=self.modern('bond_color');modern_scene=self.modern('background')
+        publication = self.display_style == 'publication'
+        if publication:
+            from p4vasp.viewer_theme import LIGHT
+            theme=LIGHT
         # Draw the lattice behind atoms/bonds so the frame cannot hide a mode.
         if self.show_cell:
             from p4vasp.general_settings import cell_line_width
             width=cell_line_width()   # Settings › General › Cell line width
-            if self.modern('cell_color'):
+            if self.display_style != 'classic':
+                width *= .65
+            if publication or self.modern('cell_color'):
                 cr.set_source_rgba(*theme['cell']);cr.set_line_width(width)
                 cr.set_line_cap(cairo.LINE_CAP_ROUND)
             else:
@@ -379,7 +401,7 @@ class ModeView(Gtk.DrawingArea):
         depths=[p[2] for i,p in enumerate(points) if self.indices[i] not in self.hidden]
         near,far=(max(depths),min(depths)) if depths else (0.,0.)
         span=near-far;fog_color=self.background_rgb()
-        fog=theme['fog'] if modern_scene and span>1e-6 else 0.
+        fog=theme['fog'] if not publication and modern_scene and span>1e-6 else 0.
         self._shade_cache={};fast=self.interactive();top=self.FOG_LEVELS-1
         pixel=cr.get_target().get_device_scale()[0] or 1.
         def shades_at(color,depth):
@@ -395,7 +417,16 @@ class ModeView(Gtk.DrawingArea):
         objects.extend((p[2],'atom',i) for i,p in enumerate(points) if self.indices[i] not in self.hidden)
         objects.extend(self.extra_objects())
         for _,kind,item in sorted(objects,key=lambda obj:obj[0]):
-            if kind=='surface':
+            if kind=='face':
+                vertices,color,alpha=item
+                cr.move_to(*vertices[0][:2])
+                for vertex in vertices[1:]:
+                    cr.line_to(*vertex[:2])
+                cr.close_path()
+                cr.set_source_rgba(*color,alpha);cr.fill_preserve()
+                cr.set_source_rgba(*shade(color,-.3),min(1.,alpha+.18))
+                cr.set_line_width(.85);cr.stroke()
+            elif kind=='surface':
                 vertices,gray=item
                 cr.set_source_rgb(gray,gray,gray)
                 cr.move_to(*vertices[0][:2])
@@ -407,20 +438,43 @@ class ModeView(Gtk.DrawingArea):
                 i,j=item
                 depth = (points[i][2]+points[j][2])/2
                 width=.7*max(2.,factor*self.depth_scale(depth)*2*self.bond_radius)
+                width *= self.stick_multiplier
+                wire = self.display_style == 'wire'
+                if wire:
+                    width = 1.6
+                # A depth-sorted stick can paint over the more distant ball.
+                # Mask that endpoint, preserving the two-tone midpoint.
+                mask = self.display_style not in ('classic', 'wire')
+                if mask:
+                    back = i if points[i][2] <= points[j][2] else j
+                    x,y,z = points[back]
+                    r = self.atom_screen_radius(self.indices[back], z)
+                    cr.save()
+                    cr.new_path()
+                    cr.rectangle(0,0,w,h)
+                    cr.new_sub_path()
+                    cr.arc(x,y,r,0,2*math.pi)
+                    cr.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+                    cr.clip()
                 if modern_bonds:
                     self.draw_bond(cr,points[i],points[j],width,
                                    shades_at(self.colors[self.indices[i]],depth),shades_at(self.colors[self.indices[j]],depth),
-                                   theme['outline'],fast)
+                                   theme['outline'],fast or wire)
                 else:
                     cr.set_source_rgb(*self.bond_color)
                     cr.set_line_width(width)
                     cr.move_to(*points[i][:2]);cr.line_to(*points[j][:2]);cr.stroke()
+                if mask:
+                    cr.restore()
             else:
                 index=self.indices[item]
                 x,y,depth=points[item];radius=self.atom_screen_radius(index, depth)
                 shades=shades_at(self.colors[index],depth)
                 red,green,blue=shades[0]
-                if modern_scene:
+                if self.display_style == 'wire':
+                    cr.set_source_rgb(*shades[1])
+                    cr.arc(x,y,radius,0,2*math.pi);cr.fill()
+                elif modern_scene or publication:
                     sprite,half=self.sphere_sprite(cr,shades,radius,theme['outline'])
                     # Whole device pixels keep the stamped sphere crisp.
                     left,top_=round((x-half)*pixel)/pixel,round((y-half)*pixel)/pixel
@@ -441,6 +495,11 @@ class ModeView(Gtk.DrawingArea):
                     cr.set_source_rgb(.08,.08,.08);cr.set_line_width(width*2);cr.stroke_preserve()
                     cr.set_source_rgb(1.,1.,1.);cr.set_line_width(width);cr.stroke()
         info='%d atoms | %d displayed | %d x %d x %d'%(len(self.positions),len(points),*self.repeats)
+        if self.display_style == 'polyhedra' and not getattr(self, 'shells', None):
+            from p4vasp.i18n import tr
+            info = tr('No tetrahedra or octahedra found')
+        if publication:
+            return False
         if modern_scene:
             if getattr(self,'show_legend',True):self.draw_legend(cr)
             self.draw_info(cr,info)
