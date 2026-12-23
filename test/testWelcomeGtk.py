@@ -70,6 +70,21 @@ assert footer.get_text() == '' and not daily.in_footer, footer.get_text()
 assert applet.summary.get_text() == ''
 assert ink(applet.view) > .02, 'welcome screen not drawn'
 
+# The bundled JPEG must decode and visibly change the empty canvas only.
+from unittest.mock import patch
+from p4vasp.gtk3 import welcome
+assert welcome._artwork() is not None
+def pixels():
+    view = applet.view
+    surface = cairo.ImageSurface(cairo.FORMAT_RGB24, view.get_allocated_width(), view.get_allocated_height())
+    view.draw(cairo.Context(surface))
+    return bytes(surface.get_data())
+
+illustrated = pixels()
+with patch.object(welcome, '_artwork', return_value=None):
+    assert pixels() != illustrated
+assert pixels() == illustrated
+
 # Baidu download follows the three community codes on the right.
 boxes = applet.view.welcome_qr_boxes
 assert [qr['title'] for qr in applet._qr_codes] == ['QQ群', '微信公众号', 'QQ群 VI', '百度网盘'], applet._qr_codes
@@ -105,6 +120,9 @@ structure = Structure(); structure.read(StringIO(POSCAR))
 applet.system = SimpleNamespace(INITIAL_STRUCTURE=structure)
 applet.updateSystem(); pump()
 assert applet.view.data is not None and not applet.welcome_showing()
+with patch.object(welcome, '_artwork') as background:
+    pixels()
+    background.assert_not_called()
 assert daily.in_footer and footer.get_text().startswith(daily.quote_body)
 
 # Back to empty, then hide the view (another panel): footer again.

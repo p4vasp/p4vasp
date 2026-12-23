@@ -30,6 +30,12 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.20.1] - 2026-12-22
+
+### Changed / 变更
+- The empty startup page shows a new illustration between the daily quote and the four clickable QR codes. Opening a structure restores the normal model background.
+  空白启动页在每日一句与四个可点击的二维码之间显示新插画。打开结构后恢复正常模型背景。
+
 ## [1.20.0] - 2026-12-22
 
 ### Added / 新增

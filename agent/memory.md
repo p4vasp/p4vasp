@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-22 • 1.20.1 (GTK3) adds data/images/welcome.jpg to the empty startup view only. See [layout checks](update_history/update_2026_12_22.md#1201-startup-artwork).
+
 2026-12-22 • 1.20.0 (GTK3) adds seven persistent Show styles and current-canvas PNG in gtk3/style_picker.py. Coordination geometry in structure_styles.py. Classic remains initial. [Tests and limits](update_history/update_2026_12_22.md).
 
 2026-12-21 • 1.19.6 (GTK3) merges sidebar Open into Show, which accepts file and folder drops and opens the chooser when the current system has no structure. [Verification](update_history/update_2026_12_21.md).
