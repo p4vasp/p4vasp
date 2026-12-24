@@ -1261,3 +1261,18 @@ with `P4VASP_LANGUAGE=zh_CN P4VASP_I18N_MISSING=/path/missing.txt`. Hindi and
 Arabic need a system font with Devanagari/Arabic glyphs (most desktops have
 one; the bundled Noto Sans SC covers Chinese and Japanese kana). Native
 FLTK/OpenGL windows and plot axis labels stay English. Check: `test/testI18n.py`.
+
+## File and folder rows (1.23.2)
+
+File → Open and the Open toolbar shortcut use frame.glade and the GTK3
+FileSelection adapter. Sorting by Name keeps folders above files in both
+directions. Other sort columns retain GTK ordering. Folder names are bold
+beside gold folder icons. Blue pages mark files, including extensionless
+VASP files. The compact tool dialogs share these cues.
+
+GTK3 exposes no public file-row layout API. file_rows.py checks the model
+schema and renderer types before styling the native list. An unrecognized
+layout keeps its native appearance. Run the focused checks with the GTK3
+environment and PYTHONPATH=lib:test using
+`python -m unittest testFileRowsGtk`. Check the main dialog and a compact
+dialog again when changing the packaged GTK version.

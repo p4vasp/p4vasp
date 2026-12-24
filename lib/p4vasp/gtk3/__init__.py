@@ -243,6 +243,9 @@ class FileSelection(_Gtk.FileChooserDialog):
     def __init__(self, title=None, action=None, *args, **kwargs):
         action = action or _Gtk.FileChooserAction.OPEN
         super().__init__(title=title or "", action=action, *args, **kwargs)
+        if action == _Gtk.FileChooserAction.OPEN:
+            from .file_rows import style_chooser
+            style_chooser(self)
         self._ok_clicked = False
         self.ok_button = self.add_button("_OK", RESPONSE_OK)
         self.cancel_button = self.add_button("_Cancel", RESPONSE_CANCEL)

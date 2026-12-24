@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.23.2] - 2026-12-23
+
+- File → Open now groups folders first when sorting by name. Bold gold folders and blue document icons distinguish the two kinds of entry in the main and compact file browsers.
+- 文件 → 打开按名称排序时，文件夹始终排在前面。主窗口和工具的文件选择器使用金色文件夹图标和加粗名称，普通文件使用蓝色文档图标。
+
 ## [1.23.1] - 2026-12-23
 
 - Fixed native vector and matrix cleanup during Python shutdown.

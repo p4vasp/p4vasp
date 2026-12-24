@@ -52,11 +52,18 @@ class FolderDialog:
         navigation.pack_start(self.home, False, False, 0)
         navigation.pack_start(self.location, True, True, 0)
         box.pack_start(navigation, False, False, 0)
-        self.model = Gtk.ListStore(str, str)
+        self.model = Gtk.ListStore(str, str, bool)
         self.tree = Gtk.TreeView(model=self.model)
         renderer = Gtk.CellRendererText()
         renderer.set_property('ellipsize', Pango.EllipsizeMode.END)
-        self.tree.append_column(Gtk.TreeViewColumn('Folders (double-click to open)', renderer, text=0))
+        from .file_rows import style_rows
+        column = Gtk.TreeViewColumn('Folders (double-click to open)')
+        icon = Gtk.CellRendererPixbuf()
+        column.pack_start(icon, False)
+        column.pack_start(renderer, True)
+        column.add_attribute(renderer, 'text', 0)
+        style_rows(column, icon, renderer, 2)
+        self.tree.append_column(column)
         scroll = Gtk.ScrolledWindow()
         scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         scroll.add(self.tree)
@@ -81,7 +88,7 @@ class FolderDialog:
         self.location.set_text(str(path))
         self.model.clear()
         for folder in folders:
-            self.model.append([folder.name, str(folder)])
+            self.model.append([folder.name, str(folder), True])
         self.up.set_sensitive(path.parent != path)
         self.error.set_text('')
         return True
@@ -140,14 +147,15 @@ class CompactFileDialog(FolderDialog):
                 self.filename.set_text(path.name)
                 self.dialog.response(Gtk.ResponseType.OK)
                 return True
-            children=sorted(path.iterdir(),key=lambda p:(not p.is_dir(),p.name.casefold()))
+            children = [(child, child.is_dir()) for child in path.iterdir()]
+            children.sort(key=lambda item: (not item[1], item[0].name.casefold()))
         except (OSError,ValueError) as error:
             self.error.set_text('Could not open folder: '+str(error))
             return False
         self.current=path;self.location.set_text(str(path));self.model.clear()
         if hasattr(self,'filename') and not self.saving:self.filename.set_text('')
-        for child in children:
-            self.model.append([child.name+('/' if child.is_dir() else ''),str(child)])
+        for child, is_folder in children:
+            self.model.append([child.name, str(child), is_folder])
         self.up.set_sensitive(path.parent!=path);self.error.set_text('')
         return True
 
