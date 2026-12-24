@@ -1020,7 +1020,7 @@
   "Select all": "Selecionar tudo",
   "Select and capture A1, B1, A2, then B2.": "Selecione e capture A1, B1, A2 e depois B2.",
   "Select atoms in view": "Selecionar átomos na vista",
-  "Select atoms/elements and an analysis range. Blank limits use the full DOS grid; plot zoom does not change analysis.": "Selecione átomos/elementos e um intervalo de análise. Limites em branco usam toda a malha de DOS; o zoom do gráfico não muda a análise.",
+  "Plot zoom updates the analysis range. Blank limits use the full DOS grid.": "O zoom atualiza o intervalo de análise. Limites em branco usam toda a grade DOS.",
   "Select d": "Selecionar d",
   "Select directory": "Selecionar diretório",
   "Select f": "Selecionar f",

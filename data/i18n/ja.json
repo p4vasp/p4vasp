@@ -1033,7 +1033,7 @@
   "Select all": "すべて選択",
   "Select and capture A1, B1, A2, then B2.": "A1、B1、A2、B2 の順に選んで取り込みます。",
   "Select atoms in view": "ビューで原子を選択",
-  "Select atoms/elements and an analysis range. Blank limits use the full DOS grid; plot zoom does not change analysis.": "原子/元素と解析範囲を選びます。空欄なら DOS グリッド全体を使い、グラフの拡大は解析に影響しません。",
+  "Plot zoom updates the analysis range. Blank limits use the full DOS grid.": "グラフのズームで解析範囲を更新します。空欄の場合は DOS グリッド全体を使用します。",
   "Select d": "d を選択",
   "Select directory": "ディレクトリを選択",
   "Select f": "f を選択",

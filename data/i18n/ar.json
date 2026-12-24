@@ -1034,7 +1034,7 @@
   "Select all": "تحديد الكل",
   "Select and capture A1, B1, A2, then B2.": "حدّد والتقط A1 وB1 وA2 ثم B2.",
   "Select atoms in view": "تحديد الذرات في العرض",
-  "Select atoms/elements and an analysis range. Blank limits use the full DOS grid; plot zoom does not change analysis.": "حدّد الذرات/العناصر ونطاق التحليل. الحدود الفارغة تستخدم شبكة DOS كاملة؛ وتكبير الرسم لا يغيّر التحليل.",
+  "Plot zoom updates the analysis range. Blank limits use the full DOS grid.": "يحدّث تكبير الرسم نطاق التحليل. اترك الحدود فارغة لاستخدام شبكة DOS بالكامل.",
   "Select d": "تحديد d",
   "Select directory": "اختيار دليل",
   "Select f": "تحديد f",

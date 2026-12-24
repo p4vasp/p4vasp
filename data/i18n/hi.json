@@ -1031,7 +1031,7 @@
   "Select all": "सभी चुनें",
   "Select and capture A1, B1, A2, then B2.": "A1, B1, A2, फिर B2 चुनें और दर्ज करें।",
   "Select atoms in view": "दृश्य में परमाणु चुनें",
-  "Select atoms/elements and an analysis range. Blank limits use the full DOS grid; plot zoom does not change analysis.": "परमाणु/तत्व और विश्लेषण परास चुनें। रिक्त सीमाएँ पूरा DOS ग्रिड लेती हैं; प्लॉट ज़ूम विश्लेषण नहीं बदलता।",
+  "Plot zoom updates the analysis range. Blank limits use the full DOS grid.": "ग्राफ़ को ज़ूम करने पर विश्लेषण की सीमा बदलती है। खाली छोड़ने पर पूरे DOS ग्रिड का उपयोग होता है।",
   "Select d": "d चुनें",
   "Select directory": "निर्देशिका चुनें",
   "Select f": "f चुनें",

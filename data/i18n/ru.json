@@ -1030,7 +1030,7 @@
   "Select all": "Выбрать все",
   "Select and capture A1, B1, A2, then B2.": "Выберите и зафиксируйте A1, B1, A2, затем B2.",
   "Select atoms in view": "Выбор атомов в окне",
-  "Select atoms/elements and an analysis range. Blank limits use the full DOS grid; plot zoom does not change analysis.": "Выберите атомы/элементы и диапазон анализа. Пустые границы — вся сетка DOS; масштаб графика не влияет на анализ.",
+  "Plot zoom updates the analysis range. Blank limits use the full DOS grid.": "Масштаб графика меняет диапазон анализа. Пустые поля означают всю сетку DOS.",
   "Select d": "Выбрать d",
   "Select directory": "Выбрать каталог",
   "Select f": "Выбрать f",

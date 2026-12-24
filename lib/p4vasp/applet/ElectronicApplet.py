@@ -348,6 +348,7 @@ class ElectronicApplet(GraphWindowApplet):
         self.klines=[]
         self.show_DOS=True
         self.view_all=True
+        self.dos_range=None
         self.dos_analysis=None
         self._dos_redraw_source=None
 
@@ -358,6 +359,17 @@ class ElectronicApplet(GraphWindowApplet):
         from p4vasp.gtk3 import Gtk
         root=self.xml.get_widget("applet_frame")
         plot=self.xml.get_widget("vbox2")
+        from p4vasp.gtk3.dos_plot import DosRange
+        self.dos_range=DosRange(self)
+        toolbar=self.xml.get_widget("toolbar1")
+        plot.remove(toolbar)
+        toolbar.set_show_arrow(False)
+        self.dos_range.compact_buttons(toolbar)
+        tools=Gtk.Box()
+        tools.pack_start(toolbar,False,False,0)
+        tools.pack_start(self.dos_range,False,False,0)
+        plot.pack_start(tools,False,False,0)
+        plot.reorder_child(tools,0)
         plot.get_parent().remove(plot)
         self.dos_split=Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
         self.dos_split.set_wide_handle(True)
@@ -443,6 +455,39 @@ class ElectronicApplet(GraphWindowApplet):
                     w=createGraph(x)
                 self.worlds.append(w)
 
+    def show(self):
+        super().show()
+        if self.canvas is not None and self.dos_range is not None:
+            self.canvas.on_view_changed = self.dos_range.sync
+            self.dos_range.sync()
+
+    def displayed_dos(self):
+        index = self.DOSGIL[self.showtype]
+        if index is not None and self.worlds and self.world is self.worlds[self.showtype]:
+            return self.world[index]
+        return None
+
+    def vertical_energy(self):
+        return self.showtype in (self.SHOW_DOS_X, self.SHOW_DOS_BANDS)
+
+    def show_export_handler(self, *args, camera=False):
+        from p4vasp.gtk3.dos_plot import DosExport
+        self.export.destroy()
+        if self.displayed_dos() is None:
+            self.export = Export()
+            return super().show_export_handler(*args)
+        self.export = DosExport(self)
+        self.export.show(camera)
+
+    def on_quick_export_button_clicked_handler(self, *args):
+        if self.displayed_dos() is not None:
+            return self.show_export_handler(camera=True)
+        from p4vasp.gtk3.dos_plot import DosExport
+        if isinstance(self.export, DosExport):
+            self.export.destroy()
+            self.export = Export()
+        return super().on_quick_export_button_clicked_handler(*args)
+
     def open_local_dos(self,item,control_class):
         from p4vasp.applet import applets
         control=applets().getActive(control_class)
@@ -466,6 +511,7 @@ class ElectronicApplet(GraphWindowApplet):
             from p4vasp.gtk3 import GLib
             GLib.source_remove(self._dos_redraw_source);self._dos_redraw_source=None
         if self.dos_analysis is not None:self.dos_analysis.cancel_job()
+        self.export.destroy()
         GraphWindowApplet.destroy(self)
 
     def setshowtype_handler_(self,w,t):
@@ -577,7 +623,7 @@ class ElectronicApplet(GraphWindowApplet):
                     self.struct=system.INITIAL_STRUCTURE
                     msg().status("OK")
                     yield 1
-                if t in [self.SHOW_DOS_X,self.SHOW_DOS_Y,self.SHOW_DOS_BANDS]:
+                if self.DOSGIL[t] is not None:
                     if self.total_dos is None:
                         self.view_all=True
                         msg().status("Update DOS data")
@@ -652,6 +698,7 @@ class ElectronicApplet(GraphWindowApplet):
 
     def updateSystem(self,x=None):
         system=self.system
+        if self.dos_range is not None:self.dos_range.last=None
         if self.dos_analysis is not None:self.dos_analysis.set_system(system)
         self.total_dos=None
         self.eigenval=None
@@ -771,15 +818,14 @@ class ElectronicApplet(GraphWindowApplet):
 
         if fit_dos and dosgi is not None and not self.view_all:
             # Keep the user's energy window and never rescale the band plot.
-            if t in (self.SHOW_DOS_X,self.SHOW_DOS_BANDS):
-                w[dosgi].viewAllX()
-            else:
-                w[dosgi].viewAllY()
+            from p4vasp.dos_plot import fit_density
+            fit_density(w[dosgi],self.vertical_energy())
         self.setWorldAndData(w,None)
 
         if self.view_all:
             self.viewAll()
             self.view_all=False
+        if self.dos_range is not None:self.dos_range.sync()
         if self.canvas is not None:
             if self.canvas.area_drawable() is not None:
                 self.canvas.updateSize()
@@ -813,6 +859,7 @@ class ElectronicApplet(GraphWindowApplet):
         if len(w):
             self.updateKlines(w[0])
             self.canvas.updateGraph()
+
     def adjustGraphs(self,g,xmin,xmax,ymin,ymax):
         if self.showtype in [self.SHOW_DOS_IPR]:
             g.world_ymin=ymin
@@ -827,7 +874,6 @@ class ElectronicApplet(GraphWindowApplet):
                 g.world_ymin=ymin
                 g.world_ymax=ymax
 
-#    self.canvas.zoomAtPoint(x,y,factor)
     def zoomTo(self,x1,y1,x2,y2):
         w=self.canvas.world
         gi=w.identifyGraphIndex(x1,y1)

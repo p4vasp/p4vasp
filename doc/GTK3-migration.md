@@ -692,6 +692,18 @@ them with the science interpreter, e.g.
 `PYTHONPATH=lib:src:test P4VASP_HOME="$PWD" .venv-science/bin/python test/testDosCli.py`;
 under the GUI interpreter they skip (the app itself uses the science worker).
 
+### DOS view range and plot export (2026-12-24, local)
+
+ElectronicApplet places Glade toolbar1 and gtk3/dos_plot.DosRange in one
+horizontal row inside vbox2. The existing left scroller handles overflow.
+The canvas reports view changes to DosRange. Only applied limits or a
+changed energy axis update DosAnalysis entries, so resizing preserves
+independent edits. Reset clears both analysis limits. The DOS camera and
+Graph export dialog share DosExport. The GTK-free dos_plot module clips
+signed plot segments and writes CSV and a Matplotlib replay. The existing
+analysis CSV and analysis replay are separate. Run testDosPlot and the
+offscreen test/testLocalDosGtk.py to check both paths.
+
 ### Side-by-side DOS and analysis (2026-11-22)
 
 ElectronicApplet reparents only its `vbox2` (existing toolbar/graph) into a

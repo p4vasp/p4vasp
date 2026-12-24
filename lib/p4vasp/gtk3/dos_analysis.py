@@ -66,7 +66,7 @@ class DosAnalysis(Gtk.Frame):
         limits.pack_start(Gtk.Label(label='Energy Range (eV)',xalign=0),False,False,0)
         for label,widget in (('Emin',self.emin),('Emax',self.emax)):
             limits.pack_start(Gtk.Label(label=label),False,False,0)
-            limits.pack_start(widget,False,False,0)
+            limits.pack_start(widget,True,True,0)
         grid.attach(limits,0,4,2,1)
         actions=Gtk.Grid(column_spacing=6,row_spacing=5,column_homogeneous=True)
         self.calculate=Gtk.Button(label='Analyze DOS');self.calculate.connect('clicked',self.start)
@@ -143,9 +143,16 @@ class DosAnalysis(Gtk.Frame):
             if (folder/name).is_file():return folder/name
         raise ValueError('No local DOSCAR/vasprun.xml for this system.')
 
+    def set_plot_range(self, lower='', upper=''):
+        for entry, value in ((self.emin, lower), (self.emax, upper)):
+            if entry.get_text() != value:
+                entry.set_text(value)
+
     def set_system(self, system):
+        if system is not self.system:
+            self.set_plot_range()
         self.cancel_job();self.system=system;self.result=None;self.model.clear()
-        self.status.set_text('Select atoms/elements and an analysis range. Blank limits use the full DOS grid; plot zoom does not change analysis.')
+        self.status.set_text('Plot zoom updates the analysis range. Blank limits use the full DOS grid.')
         channels=None
         if system is not None and 'TOTAL_DOS' in system:
             prop=system['TOTAL_DOS']

@@ -1,5 +1,7 @@
 """Exercise the real Local DOS control and plot without desktop windows."""
+import csv
 import os
+from unittest.mock import patch
 from pathlib import Path
 import sys
 import tempfile
@@ -101,11 +103,65 @@ def main():
             assert graph[1].data[180] == (-1., 15.)
             assert graph.world_ymax >= 15.
             assert (graph.world_xmin, graph.world_xmax) == (-3., 2.)
+            limits, panel = plot.dos_range, plot.dos_analysis
+            toolbar = plot.xml.get_widget('toolbar1')
+            assert limits.get_mapped() and toolbar.get_parent() is limits.get_parent()
+            assert toolbar.get_allocation().x + toolbar.get_allocated_width() <= limits.get_allocation().x
+            def analysis_range():
+                return panel.emin.get_text(), panel.emax.get_text()
+
+            limits.lower.set_text('-2')
+            limits.upper.set_text('1')
+            limits.apply_button.clicked()
+            drain()
+            assert (graph.world_xmin, graph.world_xmax) == (-2., 1.)
+            assert analysis_range() == ('-2', '1') and panel.job is None
+            panel.emin.set_text('-1.8')
+            plot.update()
+            drain()
+            assert analysis_range() == ('-1.8', '1') and graph.world_xmin == -2.
+            limits.lower.set_text('2')
+            limits.upper.emit('activate')
+            assert graph.world_xmin == -2. and panel.emin.get_text() == '-1.8'
+            with patch.object(Gtk.Window, 'show', lambda w: None):
+                plot.xml.get_widget('quick_export_button').emit('clicked')
+                export = plot.export
+                assert export.csv.get_active() and export.script.get_active()
+                target = folder / (path.name + '.png')
+                export.file_entry.set_text(str(target))
+                export.xml.get_widget('export_button').clicked()
+                assert target.read_bytes().startswith(b'\x89PNG'), export.status.get_text()
+                compile(target.with_suffix('.py').read_text(), 'plot.py', 'exec')
+                with target.with_suffix('.csv').open(encoding='utf-8-sig') as stream:
+                    rows = list(csv.DictReader(stream))
+                assert {row['label'] for row in rows} == {'TDOS', 'Fe (d)'}
+                assert all(-2 <= float(row['energy_eV']) <= 1 for row in rows)
+                export.destroy()
+            plot.adjustGraphs(graph, -1.5, .5, 0, 15)
+            plot.update()
+            drain()
+            assert analysis_range() == ('-1.5', '0.5') and panel.job is None
+            limits.reset.clicked()
+            drain()
+            assert analysis_range() == ('', '')
+            limits.lower.set_text('-3')
+            limits.upper.set_text('2')
+            limits.upper.emit('activate')
             total.activate()
             drain()
             assert not total.get_active() and not plot.show_DOS
             assert len(graph) == 1 and graph.world_ymax == 15.
             assert graph[0].data == plot.lines[0].dos
+            with patch.object(Gtk.Window, 'show', lambda w: None):
+                plot.show_export_handler()
+                export = plot.export
+                target = folder / (path.name + '-local.csv')
+                export.file_entry.set_text(str(target))
+                export.xml.get_widget('export_button').clicked()
+                assert target.exists() and not target.with_suffix('.py').exists()
+                with target.open(encoding='utf-8-sig') as stream:
+                    assert {row['label'] for row in csv.DictReader(stream)} == {'Fe (d)'}
+                export.destroy()
             widget('atom_selection').set_text('Ni')
             widget('add_line').clicked()
             drain()
@@ -126,6 +182,15 @@ def main():
         drain()
         assert [curve.legend for curve in plot.world[0]] == ['TDOS ↑', 'TDOS ↓']
         assert [curve.data for curve in plot.world[0]] == plot.total_dos
+        plot.setShowType(plot.SHOW_DOS_X)
+        drain()
+        assert limits.axis.get_text() == 'Y (eV)'
+        limits.lower.set_text('-2')
+        limits.upper.set_text('1')
+        limits.apply_button.clicked()
+        drain()
+        assert (plot.world[0].world_ymin, plot.world[0].world_ymax) == (-2., 1.)
+        assert analysis_range() == ('-2', '1')
         print('PASS: Local DOS add, density range, energy zoom, toggle and remove', flush=True)
 
 

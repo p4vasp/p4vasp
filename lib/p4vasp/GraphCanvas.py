@@ -165,14 +165,17 @@ class Export:
             elif self.type==7:
                 self.exportPNG(w,self.data)
 
-    def exportPNG(self,w,data=None):
+    def exportPNG(self,w,data=None,stream=None):
         canvas=piddleGTK3.BasicCanvas()
         try:
             # Grace axis labels can extend past the nominal bottom/right edge.
             canvas.size=(w.page_size_x+32,w.page_size_y+32)
             canvas.ensure_size(*canvas.size)
             w.render(canvas,data)
-            with open(self.file,'wb') as stream:
+            if stream is None:
+                with open(self.file,'wb') as output:
+                    canvas.drawable.write_to_png(output)
+            else:
                 canvas.drawable.write_to_png(stream)
         finally:
             canvas.close()
@@ -232,6 +235,8 @@ def show_exportdata(self,*arg):
     e.show()
 
 class GraphCanvas(piddleGTK3.InteractiveCanvas):
+    on_view_changed = None
+
     def __init__(self, size=(500,400), name="p4VASP graph", infoline=None,drawing_area=None,top=None,world=None,graphdata=None):
         self.lastmotiontime=0
         width, height = (int(round(size[0])), int(round(size[1])))
@@ -319,6 +324,8 @@ class GraphCanvas(piddleGTK3.InteractiveCanvas):
         self.render()
         self.flush()
         self.to_background_buffer()
+        if self.on_view_changed is not None:
+            self.on_view_changed()
 
     def viewAll(self,data=None):
         if data is None:

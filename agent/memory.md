@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-24 • Local GTK3 DOS toolbar range, one-way analysis sync and visible-curve exports. User requested a publishing hold. Keep 1.24.0 unchanged until release is requested. [macOS tests and limits](update_history/update_2026_12_24.md#dos-range-and-plot-export).
+
 2026-12-23 • 1.24.0 (GTK3) groups structure icons, adds adjustable rotation and color reset, and slows zoom. User lifted the release hold. [Implementation, macOS checks and pending interactive checks](update_history/update_2026_12_23.md#1240-structure-toolbar).
 
 2026-12-23 • 1.23.2 (GTK3) distinguishes folders and files in Open and compact dialogs. Check gtk3/file_rows.py against packaged GTK when upgrading. [Tests and limits](update_history/update_2026_12_23.md#1232-file-and-folder-rows).
