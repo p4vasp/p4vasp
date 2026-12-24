@@ -1,0 +1,17 @@
+{
+  "frozen": true,
+  "python": "3.14.11 (main, Dec 12 2026, 00:11:28)  [MINGW GCC UCRT 16.2.0 64 bit (AMD64)]",
+  "executable": "D:\\a\\p4vasp\\p4vasp\\src\\dist\\windows-releases\\p4vasp-1.25.0\\p4v.exe",
+  "checks": [
+    "all registered applet modules import",
+    "Glade resources load (property warnings recorded)",
+    "compact PNG destination/folder dialogs and visible action buttons",
+    "local chat context summary/full POSCAR/INCAR and native clipboard",
+    "native drawing, camera PNG, POSCAR selective flags"
+  ],
+  "resource_count": 46,
+  "resource_property_errors": [],
+  "replay_command": "& 'D:\\a\\p4vasp\\p4vasp\\src\\dist\\windows-releases\\p4vasp-1.25.0\\p4v.exe' 'D:\\a\\p4vasp\\p4vasp\\src\\dist\\windows-releases\\p4vasp-1.25.0-checks\\runtime\\replay '' & % 测试.png.POSCAR' '-o' 'D:\\a\\p4vasp\\p4vasp\\src\\dist\\windows-releases\\p4vasp-1.25.0-checks\\runtime\\replay.png' '--preset' 'D:\\a\\p4vasp\\p4vasp\\src\\dist\\windows-releases\\p4vasp-1.25.0-checks\\runtime\\replay '' & % 测试.png.view.json'",
+  "replay_script": "D:\\a\\p4vasp\\p4vasp\\src\\dist\\windows-releases\\p4vasp-1.25.0-checks\\runtime\\command_for_replay ' & % 测试.ps1",
+  "ok": true
+}
