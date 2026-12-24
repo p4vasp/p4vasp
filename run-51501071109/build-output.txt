@@ -1,0 +1,9 @@
+Source commit: 73ec239b62097d80786571d4263b0161598a8ff7
+Build logs: D:/a/p4vasp/p4vasp/src/build/windows-update/73ec239b-3cf1irkx
+Building Windows native extension...
+Packaging portable folder...
+Checking portable runtime, GUI and bundled models (test windows will open briefly)...
+SUCCESS
+EXE: D:/a/p4vasp/p4vasp/src/dist/windows-releases/p4vasp-1.23.1/p4vasp.exe
+ZIP: D:/a/p4vasp/p4vasp/src/dist/windows-releases/p4vasp-1.23.1-windows.zip
+SHA256: 99e2185981a14179cd7838ad5d7c32f477907d61e972dd905a87f85391ead0b7
