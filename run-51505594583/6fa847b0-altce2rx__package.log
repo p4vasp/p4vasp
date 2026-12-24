@@ -1,0 +1,394 @@
+110 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+110 INFO: Python: 3.14.11
+127 INFO: Platform: Windows-2025Server-10.0.26100-SP0
+127 INFO: Python environment: D:/a/_temp/msys64/ucrt64
+131 INFO: Module search paths (PYTHONPATH):
+['D:/a/p4vasp/p4vasp/src/build/windows-update/6fa847b0-altce2rx/source',
+ 'D:/a/_temp/msys64/ucrt64/lib/python314.zip',
+ 'D:/a/_temp/msys64/ucrt64/lib/python3.14',
+ 'D:/a/_temp/msys64/ucrt64/lib/python3.14/lib-dynload',
+ 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages',
+ 'D:/a/p4vasp/p4vasp/src/build/windows-update/6fa847b0-altce2rx/source',
+ 'D:/a/p4vasp/p4vasp/src/build/windows-update/6fa847b0-altce2rx/source/lib']
+414 INFO: Appending 'datas' from .spec
+426 INFO: checking Analysis
+426 INFO: Building Analysis because Analysis-00.toc is non existent
+426 INFO: Looking for Python shared library...
+426 INFO: Using Python shared library: D:\a\_temp\msys64\ucrt64\bin\libpython3.14.dll
+426 INFO: Running Analysis Analysis-00.toc
+426 INFO: Target bytecode optimization level: 0
+426 INFO: Initializing module dependency graph...
+427 INFO: Initializing module graph hook caches...
+436 INFO: Analyzing modules for base_library.zip ...
+1431 INFO: Processing standard module hook 'hook-math.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+1443 INFO: Processing standard module hook 'hook-heapq.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+1776 INFO: Processing standard module hook 'hook-encodings.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+3305 INFO: Processing standard module hook 'hook-difflib.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+3404 INFO: Processing standard module hook 'hook-pickle.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+4901 INFO: Caching module dependency graph...
+4925 INFO: Analyzing D:/a/p4vasp/p4vasp/src/build/windows-update/6fa847b0-altce2rx/source/p4v.py
+5116 INFO: Processing standard module hook 'hook-xml.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+5135 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+5156 INFO: Processing pre-safe-import-module hook 'hook-gi.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+5161 INFO: Processing standard module hook 'hook-gi.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+5210 INFO: Processing pre-safe-import-module hook 'hook-gi.overrides.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+5220 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.Gdk.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+5220 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.GdkPixbuf.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+5221 INFO: Processing standard module hook 'hook-gi.repository.Gdk.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+5221 INFO: Processing standard module hook 'hook-gi.repository.GdkPixbuf.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+5221 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.GLib.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+5221 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.GObject.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+5222 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.Gtk.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+5222 INFO: Processing standard module hook 'hook-gi.repository.GLib.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+5222 INFO: Processing standard module hook 'hook-gi.repository.GObject.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+5724 INFO: Processing standard module hook 'hook-gi.repository.Gtk.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+5725 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.Pango.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+5725 INFO: Processing standard module hook 'hook-gi.repository.Pango.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+6303 INFO: Processing standard module hook 'hook-sysconfig.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+6307 INFO: Processing standard module hook 'hook-_ctypes.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+6439 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.PangoCairo.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+6440 INFO: Processing standard module hook 'hook-gi.repository.PangoCairo.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+7077 INFO: Processing standard module hook 'hook-numpy.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+7354 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+7354 INFO: SetuptoolsInfo: initializing cached setuptools info...
+8049 INFO: Processing standard module hook 'hook-platform.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+8283 INFO: Processing standard module hook 'hook-webbrowser.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+9289 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+10983 INFO: Processing standard module hook 'hook-xml.dom.domreg.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+11942 INFO: Processing standard module hook 'hook-gtk.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+12611 INFO: Processing standard module hook 'hook-sqlite3.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+13027 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.Gio.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+13028 INFO: Processing standard module hook 'hook-gi.repository.Gio.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+14087 INFO: Analyzing hidden import 'p4vasp.applet.LatticeApplet'
+14098 INFO: Analyzing hidden import 'p4vasp.applet.MultiplyCellApplet'
+14104 INFO: Analyzing hidden import 'p4vasp.applet.CommitApplet'
+14109 INFO: Analyzing hidden import 'p4vasp.applet.IncarApplet'
+14126 INFO: Analyzing hidden import 'p4vasp.applet.DBApplet'
+14145 INFO: Analyzing hidden import 'p4vasp.applet.DielectricApplet'
+14151 INFO: Analyzing hidden import 'p4vasp.applet.KpointsViewerApplet'
+14199 INFO: Processing standard module hook 'hook-OpenGL.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/OpenGL/__pyinstaller'
+16182 INFO: Analyzing hidden import 'p4vasp.applet.InfoApplet'
+16185 INFO: Analyzing hidden import 'p4vasp.applet.RotateApplet'
+16198 INFO: Analyzing hidden import 'p4vasp.applet.ExportApplet'
+16236 INFO: Analyzing hidden import 'p4vasp.applet.LocalPotentialApplet'
+16243 INFO: Analyzing hidden import 'p4vasp.applet.STMWindowControlApplet'
+16299 INFO: Analyzing hidden import 'p4vasp.applet.PhononApplet'
+16311 INFO: Analyzing hidden import 'p4vasp.applet.VACApplet'
+16328 INFO: Analyzing hidden import 'p4vasp.applet.ElectronicControlApplet'
+16385 INFO: Analyzing hidden import 'p4vasp.applet.NewApplet'
+16390 INFO: Analyzing hidden import 'p4vasp.applet.ShowHideControlApplet'
+16393 INFO: Analyzing hidden import 'p4vasp.applet.MoveApplet'
+16406 INFO: Analyzing hidden import 'p4vasp.applet.VibrationsApplet'
+16457 INFO: Analyzing hidden import 'p4vasp.applet.AnalysisApplet'
+16459 INFO: Analyzing hidden import 'p4vasp.applet.HelpApplet'
+16465 INFO: Analyzing hidden import 'p4vasp.applet.EditSubZMatApplet'
+16481 INFO: Analyzing hidden import 'p4vasp.applet.PhononDispersionApplet'
+16497 INFO: Processing module hooks (post-graph stage)...
+16790 WARNING: Hidden import "gtkglext" not found!
+16790 WARNING: Hidden import "gdkgl" not found!
+16790 WARNING: Hidden import "gdkglext" not found!
+16790 WARNING: Hidden import "gdk" not found!
+16791 WARNING: Hidden import "gtk.gtkgl" not found!
+16791 WARNING: Hidden import "gtk.gtkgl._gtkgl" not found!
+16791 WARNING: Hidden import "gtkgl" not found!
+16791 WARNING: Hidden import "pangocairo" not found!
+16792 WARNING: Hidden import "atk" not found!
+16793 WARNING: Hidden import "gio" not found!
+16793 WARNING: Hidden import "gtk.keysyms" not found!
+16798 WARNING: Hidden import "gi._option" not found!
+16800 INFO: Processing standard module hook 'hook-gi.repository.Gdk.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+17310 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.cairo.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+17310 INFO: Processing standard module hook 'hook-gi.repository.cairo.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+17802 INFO: Processing standard module hook 'hook-gi.repository.GdkPixbuf.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+18615 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.GModule.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+18670 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.GioWin32.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+18670 INFO: Processing standard module hook 'hook-gi.repository.GioWin32.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+19154 INFO: Processing standard module hook 'hook-gi.repository.GLib.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+19841 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.GLibWin32.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+19842 INFO: Processing standard module hook 'hook-gi.repository.GLibWin32.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+20330 INFO: Processing standard module hook 'hook-gi.repository.GModule.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+20858 INFO: Processing standard module hook 'hook-gi.repository.Gtk.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+22413 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.Atk.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+22415 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.HarfBuzz.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+22457 INFO: Processing standard module hook 'hook-gi.repository.Atk.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+22964 INFO: Processing standard module hook 'hook-gi.repository.HarfBuzz.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+23465 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.freetype2.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+23466 INFO: Processing standard module hook 'hook-gi.repository.freetype2.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks'
+23987 INFO: Performing binary vs. data reclassification (1316 entries)
+24063 INFO: Looking for ctypes DLLs
+24085 WARNING: Ignoring /usr/lib/libobjc.A.dylib imported from D:/a/p4vasp/p4vasp/src/build/windows-update/6fa847b0-altce2rx/source/lib/p4vasp/gtk3/macos.py - only basenames are supported with ctypes imports!
+24199 INFO: Analyzing run-time hooks ...
+24199 INFO: Including custom run-time hook 'D:/a/p4vasp/p4vasp/src/build/windows-update/6fa847b0-altce2rx/source/install/windows/runtime_hook.py'
+24205 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/rthooks'
+24208 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/rthooks'
+24210 INFO: Including run-time hook 'pyi_rth_gdkpixbuf.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/rthooks'
+24211 INFO: Including run-time hook 'pyi_rth_glib.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/rthooks'
+24213 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/rthooks'
+24215 INFO: Including run-time hook 'pyi_rth_gio.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/rthooks'
+24216 INFO: Including run-time hook 'pyi_rth_gtk.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/rthooks'
+24217 INFO: Including run-time hook 'pyi_rth_gi.py' from 'D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/hooks/rthooks'
+24240 INFO: Compiling collected GLib schema files in 'D:/a/p4vasp/p4vasp/src/build/windows-update/6fa847b0-altce2rx/source/build/windows/p4vasp/_pyi_gschema_compilation'...
+24273 INFO: Creating base_library.zip...
+24290 INFO: Looking for dynamic libraries
+25772 INFO: Extra DLL search directories (AddDllDirectory): ['D:/a/_temp/msys64/ucrt64/bin']
+25772 INFO: Extra DLL search directories (PATH): []
+26781 INFO: Warnings written to D:/a/p4vasp/p4vasp/src/build/windows-update/6fa847b0-altce2rx/source/build/windows/p4vasp/warn-p4vasp.txt
+26847 INFO: Graph cross-reference written to D:/a/p4vasp/p4vasp/src/build/windows-update/6fa847b0-altce2rx/source/build/windows/p4vasp/xref-p4vasp.html
+26890 INFO: checking PYZ
+26890 INFO: Building PYZ because PYZ-00.toc is non existent
+26890 INFO: Building PYZ (ZlibArchive) D:/a/p4vasp/p4vasp/src/build/windows-update/6fa847b0-altce2rx/source/build/windows/p4vasp/PYZ-00.pyz
+27537 INFO: Building PYZ (ZlibArchive) D:/a/p4vasp/p4vasp/src/build/windows-update/6fa847b0-altce2rx/source/build/windows/p4vasp/PYZ-00.pyz completed successfully.
+27549 INFO: checking PKG
+27549 INFO: Building PKG because PKG-00.toc is non existent
+27550 INFO: Building PKG (CArchive) p4vasp.pkg
+27594 INFO: Building PKG (CArchive) p4vasp.pkg completed successfully.
+27595 INFO: Bootloader D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/bootloader/Windows-64bit-intel/runw.exe
+27595 INFO: checking EXE
+27595 INFO: Building EXE because EXE-00.toc is non existent
+27595 INFO: Building EXE from EXE-00.toc
+27595 INFO: Copying bootloader EXE to D:/a/p4vasp/p4vasp/src/build/windows-update/6fa847b0-altce2rx/source/build/windows/p4vasp/p4vasp.exe
+27597 INFO: Copying icon to EXE
+27599 INFO: Copying 0 resources to EXE
+27599 INFO: Embedding manifest in EXE
+27600 INFO: Appending PKG archive to EXE
+27604 INFO: Fixing EXE headers
+27664 INFO: Building EXE from EXE-00.toc completed successfully.
+27666 INFO: checking PKG
+27666 INFO: Building PKG because PKG-01.toc is non existent
+27666 INFO: Building PKG (CArchive) p4v.pkg
+27755 INFO: Building PKG (CArchive) p4v.pkg completed successfully.
+27756 INFO: Bootloader D:/a/_temp/msys64/ucrt64/lib/python3.14/site-packages/PyInstaller/bootloader/Windows-64bit-intel/run.exe
+27756 INFO: checking EXE
+27756 INFO: Building EXE because EXE-01.toc is non existent
+27756 INFO: Building EXE from EXE-01.toc
+27757 INFO: Copying bootloader EXE to D:/a/p4vasp/p4vasp/src/build/windows-update/6fa847b0-altce2rx/source/build/windows/p4vasp/p4v.exe
+27794 INFO: Copying icon to EXE
+27796 INFO: Copying 0 resources to EXE
+27796 INFO: Embedding manifest in EXE
+27798 INFO: Appending PKG archive to EXE
+27802 INFO: Fixing EXE headers
+27858 INFO: Building EXE from EXE-01.toc completed successfully.
+27871 INFO: checking COLLECT
+27872 INFO: Building COLLECT because COLLECT-00.toc is non existent
+27872 INFO: Building COLLECT COLLECT-00.toc
+28482 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+28500 INFO: Build complete! The results are available in: D:/a/p4vasp/p4vasp/src/build/windows-update/6fa847b0-altce2rx/source/dist/windows
+Requirement already satisfied: ase==3.29.0 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (3.29.0)
+Requirement already satisfied: rdkit==2026.9.1 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (2026.9.1)
+Requirement already satisfied: pymatgen==2026.10.24 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (2026.10.24)
+Requirement already satisfied: anthropic==2.21.0 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (2.21.0)
+Requirement already satisfied: pyinstaller==6.22.3 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (6.22.3)
+Requirement already satisfied: numpy>=1.21.6 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from ase==3.29.0) (2.5.5)
+Requirement already satisfied: scipy>=1.8.1 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from ase==3.29.0) (1.18.1)
+Requirement already satisfied: matplotlib>=3.5.2 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from ase==3.29.0) (3.11.2)
+Requirement already satisfied: typing_extensions>=4.13.1 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from ase==3.29.0) (4.16.0)
+Requirement already satisfied: Pillow in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from rdkit==2026.9.1) (13.0.0)
+Requirement already satisfied: pymatgen-core>=2026.9.23 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen==2026.10.24) (2026.12.15)
+Requirement already satisfied: anyio<5,>=4.1.0 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from anthropic==2.21.0) (4.16.0)
+Requirement already satisfied: docstring-parser<1,>=0.15 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from anthropic==2.21.0) (0.18.0)
+Requirement already satisfied: httpx2<3,>=2.0.0 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from anthropic==2.21.0) (2.18.1)
+Requirement already satisfied: jiter<1,>=0.4.0 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from anthropic==2.21.0) (0.19.0)
+Requirement already satisfied: opentelemetry-api<2,>=1.1.0 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from anthropic==2.21.0) (1.46.1)
+Requirement already satisfied: pydantic<3,>=1.10.0 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from anthropic==2.21.0) (2.14.4)
+Requirement already satisfied: sniffio<2,>=1 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from anthropic==2.21.0) (1.3.1)
+Requirement already satisfied: altgraph in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pyinstaller==6.22.3) (0.17.5)
+Requirement already satisfied: packaging>=22.0 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pyinstaller==6.22.3) (26.4)
+Requirement already satisfied: pefile>=2022.5.30 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pyinstaller==6.22.3) (2024.8.26)
+Requirement already satisfied: pyinstaller-hooks-contrib>=2026.7 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pyinstaller==6.22.3) (2026.11)
+Requirement already satisfied: pywin32-ctypes>=0.2.1 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pyinstaller==6.22.3) (0.2.3)
+Requirement already satisfied: setuptools>=42.0.0 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pyinstaller==6.22.3) (84.2.1)
+Requirement already satisfied: idna>=2.8 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from anyio<5,>=4.1.0->anthropic==2.21.0) (3.22)
+Requirement already satisfied: httpcore2==2.18.1 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from httpx2<3,>=2.0.0->anthropic==2.21.0) (2.18.1)
+Requirement already satisfied: truststore>=0.10 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from httpx2<3,>=2.0.0->anthropic==2.21.0) (0.10.5)
+Requirement already satisfied: h11>=0.16 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from httpcore2==2.18.1->httpx2<3,>=2.0.0->anthropic==2.21.0) (0.16.0)
+Requirement already satisfied: annotated-types>=0.6.0 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pydantic<3,>=1.10.0->anthropic==2.21.0) (0.8.0)
+Requirement already satisfied: pydantic-core==2.50.5 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pydantic<3,>=1.10.0->anthropic==2.21.0) (2.50.5)
+Requirement already satisfied: typing-inspection>=0.4.4 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pydantic<3,>=1.10.0->anthropic==2.21.0) (0.4.5)
+Requirement already satisfied: contourpy>=1.0.1 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from matplotlib>=3.5.2->ase==3.29.0) (1.4.0)
+Requirement already satisfied: cycler>=0.10 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from matplotlib>=3.5.2->ase==3.29.0) (0.12.1)
+Requirement already satisfied: fonttools>=4.28.2 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from matplotlib>=3.5.2->ase==3.29.0) (4.69.1)
+Requirement already satisfied: kiwisolver>=1.3.1 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from matplotlib>=3.5.2->ase==3.29.0) (1.5.1)
+Requirement already satisfied: pyparsing>=3 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from matplotlib>=3.5.2->ase==3.29.0) (3.3.3)
+Requirement already satisfied: python-dateutil>=2.7 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from matplotlib>=3.5.2->ase==3.29.0) (4.0.0)
+Requirement already satisfied: bibtexparser>=2 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (2.1.0)
+Requirement already satisfied: joblib>=1.3.2 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (1.6.0)
+Requirement already satisfied: lxml>=6.1.0 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (6.2.1)
+Requirement already satisfied: monty>=2026.7.16 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (2026.10.21)
+Requirement already satisfied: networkx>=2.7 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (3.7)
+Requirement already satisfied: orjson<4,>=3.10 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (3.13.0)
+Requirement already satisfied: palettable>=3.3.3 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (3.3.3)
+Requirement already satisfied: pandas>=2 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (3.1.2)
+Requirement already satisfied: plotly>=5.0 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (7.2.0)
+Requirement already satisfied: requests>=2.32.5 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (2.34.2)
+Requirement already satisfied: spglib>=2.5 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (2.8.0)
+Requirement already satisfied: sympy>=1.3 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (1.14.0)
+Requirement already satisfied: tabulate>=0.9.0 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (0.10.0)
+Requirement already satisfied: tqdm>=4.67.3 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (4.70.1)
+Requirement already satisfied: uncertainties>=3.1 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (3.2.3)
+Requirement already satisfied: pylatexenc~=2.10 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from bibtexparser>=2->pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (2.11)
+Requirement already satisfied: cloudpickle>=3.0 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from joblib>=1.3.2->pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (3.1.3)
+Requirement already satisfied: ruamel.yaml in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from monty>=2026.7.16->pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (0.19.1)
+Requirement already satisfied: tzdata in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from pandas>=2->pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (2026.6)
+Requirement already satisfied: narwhals>=1.15.1 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from plotly>=5.0->pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (2.31.0)
+Requirement already satisfied: charset_normalizer<4,>=2 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from requests>=2.32.5->pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (3.5.3)
+Requirement already satisfied: urllib3<3,>=1.26 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from requests>=2.32.5->pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (2.8.1)
+Requirement already satisfied: certifi>=2023.5.7 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from requests>=2.32.5->pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (2026.11.20)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from sympy>=1.3->pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (1.3.0)
+Requirement already satisfied: colorama in C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages (from tqdm>=4.67.3->pymatgen-core>=2026.9.23->pymatgen==2026.10.24) (0.4.6)
+Model build environment: 3.29.0 2026.09.1 6.22.3
+124 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+124 INFO: Python: 3.13.17
+145 INFO: Platform: Windows-2025Server-10.0.26100-SP0
+145 INFO: Python environment: C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17
+1675 WARNING: Failed to collect submodules for 'anthropic._vendor.httpx_aiohttp' because importing 'anthropic._vendor.httpx_aiohttp' raised: ModuleNotFoundError: No module named 'aiohttp'
+3410 INFO: Module search paths (PYTHONPATH):
+['C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\python313.zip',
+ 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17',
+ 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages',
+ 'D:\\a\\p4vasp\\p4vasp\\src\\build\\windows-update\\6fa847b0-altce2rx\\source\\install\\windows',
+ 'D:\\a\\p4vasp\\p4vasp\\src\\build\\windows-update\\6fa847b0-altce2rx\\source\\lib',
+ 'D:\\a\\p4vasp\\p4vasp\\src\\build\\windows-update\\6fa847b0-altce2rx\\source\\bin']
+3722 INFO: Appending 'binaries' from .spec
+3724 INFO: Appending 'datas' from .spec
+3742 INFO: checking Analysis
+3742 INFO: Building Analysis because Analysis-00.toc is non existent
+3742 INFO: Looking for Python shared library...
+3742 INFO: Using Python shared library: C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\python313.dll
+3742 INFO: Running Analysis Analysis-00.toc
+3742 INFO: Target bytecode optimization level: 0
+3742 INFO: Initializing module dependency graph...
+3743 INFO: Initializing module graph hook caches...
+3755 INFO: Analyzing modules for base_library.zip ...
+4420 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+4433 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+4962 INFO: Processing standard module hook 'hook-math.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+5669 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+6465 INFO: Caching module dependency graph...
+6493 INFO: Analyzing D:\a\p4vasp\p4vasp\src\build\windows-update\6fa847b0-altce2rx\source\install\windows\model_worker.py
+6523 INFO: Processing standard module hook 'hook-numpy.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+6800 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+6801 INFO: SetuptoolsInfo: initializing cached setuptools info...
+7399 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+7499 INFO: Processing standard module hook 'hook-xml.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+7664 INFO: Processing standard module hook 'hook-sysconfig.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+7667 INFO: Processing standard module hook 'hook-_ctypes.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+8184 INFO: Processing standard module hook 'hook-platform.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+8469 INFO: Processing standard module hook 'hook-webbrowser.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+9182 INFO: Processing standard module hook 'hook-difflib.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+9684 INFO: Processing standard module hook 'hook-charset_normalizer.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+10536 INFO: Processing standard module hook 'hook-scipy.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+11055 INFO: Processing standard module hook 'hook-scipy.special._ufuncs.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+11477 INFO: Processing standard module hook 'hook-scipy.linalg.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+13357 INFO: Processing standard module hook 'hook-scipy.spatial._ckdtree.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+13941 INFO: Processing standard module hook 'hook-scipy.spatial.transform.rotation.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+14453 INFO: Processing standard module hook 'hook-scipy.stats._stats.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+14985 INFO: Processing standard module hook 'hook-scipy.sparse.csgraph.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+15744 INFO: Processing standard module hook 'hook-scipy.special._ellip_harm_2.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+16824 INFO: Processing standard module hook 'hook-sqlite3.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+17175 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+27315 INFO: Processing standard module hook 'hook-PIL.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+27410 INFO: Processing standard module hook 'hook-PIL.Image.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+27850 INFO: Processing standard module hook 'hook-PIL.ImageFilter.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+28997 INFO: Processing standard module hook 'hook-xml.dom.domreg.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+29223 INFO: Processing standard module hook 'hook-lxml.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+29475 INFO: Processing standard module hook 'hook-lxml.etree.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+30617 INFO: Processing standard module hook 'hook-pydantic.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+31346 INFO: Processing standard module hook 'hook-zoneinfo.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+32236 INFO: Processing standard module hook 'hook-urllib3.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+32331 INFO: Processing pre-safe-import-module hook 'hook-backports.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+32331 INFO: Setuptools: 'backports' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.backports'!
+32337 INFO: Processing standard module hook 'hook-setuptools.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+32348 INFO: Processing pre-safe-import-module hook 'hook-distutils.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+32375 INFO: Processing pre-safe-import-module hook 'hook-jaraco.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+32375 INFO: Setuptools: 'jaraco' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.jaraco'!
+32409 INFO: Processing pre-safe-import-module hook 'hook-more_itertools.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+32410 INFO: Setuptools: 'more_itertools' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.more_itertools'!
+32566 INFO: Processing standard module hook 'hook-_osx_support.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+32580 INFO: Processing pre-safe-import-module hook 'hook-packaging.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+32862 INFO: Processing standard module hook 'hook-setuptools._vendor.jaraco.text.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+32863 INFO: Processing pre-safe-import-module hook 'hook-importlib_resources.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+33336 INFO: Processing pre-safe-import-module hook 'hook-tomli.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+33336 INFO: Setuptools: 'tomli' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.tomli'!
+34019 INFO: Processing pre-safe-import-module hook 'hook-wheel.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+34020 INFO: Setuptools: 'wheel' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.wheel'!
+34398 INFO: Processing standard module hook 'hook-certifi.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+34485 INFO: Processing standard module hook 'hook-anyio.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+35548 INFO: Processing standard module hook 'hook-opentelemetry.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+41571 INFO: Processing pre-safe-import-module hook 'hook-gi.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+41804 INFO: Processing standard module hook 'hook-ruamel.yaml.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+42323 INFO: Processing standard module hook 'hook-pandas.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+44590 INFO: Processing standard module hook 'hook-pandas.io.formats.style.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+46996 INFO: Processing standard module hook 'hook-pandas.plotting.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+47419 INFO: Processing standard module hook 'hook-dateutil.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+48914 INFO: Processing standard module hook 'hook-pandas.io.clipboard.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+49309 INFO: Processing standard module hook 'hook-orjson.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+49506 INFO: Processing standard module hook 'hook-plotly.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+50501 INFO: Processing standard module hook 'hook-narwhals.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+61850 INFO: Processing standard module hook 'hook-scipy.io.matlab.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+63157 INFO: Processing standard module hook 'hook-cloudpickle.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+64492 INFO: Analyzing hidden import 'ase.io.extxyz'
+64519 INFO: Analyzing hidden import 'ase.io.cif'
+64552 INFO: Analyzing hidden import 'ase.io.proteindatabank'
+64622 INFO: Analyzing hidden import 'ase.io.mol'
+64626 INFO: Analyzing hidden import 'ase.io.xsf'
+64636 INFO: Analyzing hidden import 'ase.io.xyz'
+64638 INFO: Analyzing hidden import 'anthropic.lib.sessions'
+64643 INFO: Analyzing hidden import 'anthropic.lib.tools._toolsets._base'
+64661 INFO: Analyzing hidden import 'anthropic.lib.tools._toolsets._browser'
+64723 INFO: Analyzing hidden import 'anthropic.lib.tools._toolsets._computer'
+64740 INFO: Analyzing hidden import 'anthropic.lib.tools._toolsets._security'
+64748 INFO: Analyzing hidden import 'anthropic.lib.tools.mcp'
+64758 INFO: Analyzing hidden import 'anthropic.tools'
+64761 INFO: Analyzing hidden import 'anthropic.types.beta.agents'
+64765 INFO: Analyzing hidden import 'anthropic.types.beta.organization.analytics.apps'
+64766 INFO: Analyzing hidden import 'anthropic.types.beta.organization.analytics.apps.chat'
+64770 INFO: Analyzing hidden import 'anthropic.types.beta.sessions.threads'
+64773 INFO: Analyzing hidden import 'anthropic.types.organization.analytics'
+64781 INFO: Analyzing hidden import 'anthropic.types.organization.analytics.apps'
+64781 INFO: Analyzing hidden import 'anthropic.types.organization.analytics.apps.chat'
+64785 INFO: Processing module hooks (post-graph stage)...
+65092 INFO: Processing standard module hook 'hook-lxml.isoschematron.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+65257 WARNING: Hidden import "jinja2" not found!
+65861 INFO: Processing standard module hook 'hook-PIL.SpiderImagePlugin.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks'
+65915 WARNING: Hidden import "scipy.special._cdflib" not found!
+66093 INFO: Processing standard module hook 'hook-lxml.objectify.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+66094 INFO: Processing standard module hook 'hook-tzdata.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+66505 INFO: Performing binary vs. data reclassification (1324 entries)
+66602 INFO: Looking for ctypes DLLs
+66775 INFO: Analyzing run-time hooks ...
+66808 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+66811 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+66813 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+66816 INFO: Including run-time hook 'pyi_rth_setuptools.py' from 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+66937 INFO: Creating base_library.zip...
+66963 INFO: Looking for dynamic libraries
+C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages\pymatgen\io\abinit\__init__.py:5: UserWarning: Can't import netCDF4. Some features will be disabled unless you pip install netCDF4.
+  from .netcdf import (
+72870 INFO: Extra DLL search directories (AddDllDirectory): ['C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\scipy.libs', 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\numpy.libs', 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\spglib.libs', 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\pandas.libs', 'C:\\Users\\runneradmin\\AppData\\Local\\p4vasp-build\\python-3.13.17\\Lib\\site-packages\\rdkit.libs']
+72870 INFO: Extra DLL search directories (PATH): []
+74771 INFO: Warnings written to D:\a\p4vasp\p4vasp\src\build\windows-update\6fa847b0-altce2rx\source\build\windows\model-worker\model_worker\warn-model_worker.txt
+75372 INFO: Graph cross-reference written to D:\a\p4vasp\p4vasp\src\build\windows-update\6fa847b0-altce2rx\source\build\windows\model-worker\model_worker\xref-model_worker.html
+75576 INFO: checking PYZ
+75576 INFO: Building PYZ because PYZ-00.toc is non existent
+75576 INFO: Building PYZ (ZlibArchive) D:\a\p4vasp\p4vasp\src\build\windows-update\6fa847b0-altce2rx\source\build\windows\model-worker\model_worker\PYZ-00.pyz
+79470 INFO: Building PYZ (ZlibArchive) D:\a\p4vasp\p4vasp\src\build\windows-update\6fa847b0-altce2rx\source\build\windows\model-worker\model_worker\PYZ-00.pyz completed successfully.
+79615 INFO: checking PKG
+79615 INFO: Building PKG because PKG-00.toc is non existent
+79615 INFO: Building PKG (CArchive) p4vasp-model-worker.pkg
+79648 INFO: Building PKG (CArchive) p4vasp-model-worker.pkg completed successfully.
+79649 INFO: Bootloader C:\Users\runneradmin\AppData\Local\p4vasp-build\python-3.13.17\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\run.exe
+79649 INFO: checking EXE
+79649 INFO: Building EXE because EXE-00.toc is non existent
+79649 INFO: Building EXE from EXE-00.toc
+79649 INFO: Copying bootloader EXE to D:\a\p4vasp\p4vasp\src\build\windows-update\6fa847b0-altce2rx\source\build\windows\model-worker\model_worker\p4vasp-model-worker.exe
+79651 INFO: Copying icon to EXE
+79653 INFO: Copying 0 resources to EXE
+79653 INFO: Embedding manifest in EXE
+79655 INFO: Appending PKG archive to EXE
+79673 INFO: Fixing EXE headers
+79957 INFO: Building EXE from EXE-00.toc completed successfully.
+79969 INFO: checking COLLECT
+79969 INFO: Building COLLECT because COLLECT-00.toc is non existent
+79969 INFO: Building COLLECT COLLECT-00.toc
+80810 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+80835 INFO: Build complete! The results are available in: D:\a\p4vasp\p4vasp\src\build\windows-update\6fa847b0-altce2rx\source\dist\windows-model
