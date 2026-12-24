@@ -30,7 +30,10 @@ def choose_png(view):
 
 
 def style_tool(tools, view):
-    button = Gtk.MenuButton(label=tr('Style'))
+    from p4vasp.gtk3.icons import Icon, VIEW_ICON_SIZE
+    button = Gtk.MenuButton()
+    button.add(Icon('style', VIEW_ICON_SIZE))
+    button.get_accessible().set_name(tr('Style'))
     button.set_relief(Gtk.ReliefStyle.NONE)
     popover = Gtk.Popover()
     button.set_popover(popover)
@@ -82,7 +85,7 @@ def style_tool(tools, view):
             spin_button.get_parent().set_visible(key == 'custom')
         material.set_visible(key == 'custom')
         faces.get_parent().set_visible(key == 'polyhedra')
-        button.set_tooltip_text(tr(STYLES[key][0]))
+        button.set_tooltip_text(tr('Style') + ' · ' + tr(STYLES[key][0]))
         if reset_bonds:
             tools.bond_toggle.set_active(visible)
         return values

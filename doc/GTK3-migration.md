@@ -30,10 +30,10 @@ the existing custom controls to nonhomogeneous ToolItems. Rows have
 `show_arrow=False`; a small Toolbar width-request override allows the window to
 shrink below the unwrapped row width. The idle layout measures each item and
 repartitions controls in order into as many rows as needed. Empty rows stay
-hidden across show_all; each axis rotation pair remains a single item.
+hidden across show_all; the Rotate menu stays together as one item.
 This applies to startup preview, Show, Measure and hosted Control/Build.
 
-`testMeasureGtk.py` checks all 20 mapped items and row-relative bounds at one,
+`testMeasureGtk.py` checks all 15 mapped items and row-relative bounds at one,
 two and three rows and a narrower split, with no arrow policy. Screenshots use
 GTK widget drawing and cover the three normal layouts. It also checks
 returning to a single row and existing editing/navigation. The POTCAR toolbar
@@ -1081,8 +1081,8 @@ translates at the existing worker and saved-line boundaries so stored
 projections, CLI calls and analysis exports keep their original meaning.
 
 The hosted model reuses the view actions from `swincontrol.glade` above the
-canvas. Front and Bottom are the remaining fixed-view presets. The toolbar uses one row when all buttons fit and greedily wraps into two, three or more rows as
-the model pane narrows. Overflow arrows are disabled; all controls remain directly visible. Each axis rotation pair stays together. Show,
+canvas. Front and Bottom are the remaining fixed-view presets. The toolbar uses one row when all buttons fit and wraps by function into two, three or more rows as
+the model pane narrows. Overflow arrows are disabled; all controls remain directly visible. Rotate opens one axis and step menu. Show,
 Control, and Build use the same view buttons. Control keeps panel-specific
 pin, docking, and animation actions on the right. Perspective and orthographic projection share the structure canvas and camera.
 PNG recipes retain the in-window focal distance and pan.
@@ -1099,14 +1099,14 @@ The bond toggle applies to the shared Cairo view and
 its dedicated OpenGL handoff. An embedded viewer carries its state into Show.
 The shared Sphere slider covers 1×–3× and maps to the same radius factor as
 Control. The toolbar readout tracks the actual value, including values chosen
-with the wider Control slider. Since 2026-12-08 the toolbar shows only a compact
-"●" button: click opens the slider in a popover, scrolling over it steps by
-0.1× and shows the size on the button for about a second, and the tooltip
-gives the current size. Axis rotation buttons read "− X +" (−15° / +15°).
-The buttons on either side of X, Y and Z step the Cairo camera by +15° on the
-left and −15° on the right around the corresponding world axis through the
-mass-weighted center of the displayed structure and its replicas.
-They compensate camera pan to preserve that point on screen and are disabled
+with the wider Control slider. Clicking the sphere opens its slider.
+Scrolling over the sphere steps by 0.1× and briefly replaces the icon with
+the size, keeping adjacent buttons in place. The tooltip gives the current size. In Rotate, choose X, Y or Z, then type or adjust
+Step (°) from 0.1 to 360.0 in tenths of a degree. Each view starts at 15°.
+Use the counterclockwise or clockwise arrow repeatedly. The selection stays in the
+panel until changed. Only those two buttons move the camera. The matching
+world axis passes through the mass-weighted center of the displayed structure
+and its replicas. Camera pan keeps that point fixed on screen. Rotate is disabled
 while the dedicated OpenGL renderer is active.
 
 The startup viewer and the separate `Structure → Window` viewer also show these
@@ -1276,3 +1276,27 @@ layout keeps its native appearance. Run the focused checks with the GTK3
 environment and PYTHONPATH=lib:test using
 `python -m unittest testFileRowsGtk`. Check the main dialog and a compact
 dialog again when changing the packaged GTK version.
+
+## Structure view toolbar (1.24.0)
+
+The 14 icon buttons share a 24-pixel drawing grid and a GTK size group.
+POTCAR keeps its text label. The toolbar wraps between groups when space allows. Sphere size, Style,
+Bonds and Background form the first group, followed by the cell controls,
+view directions and Rotate, Home and zoom, then capture and POTCAR.
+In Show and structure previews, use the ball-and-stick dropdown beside the sphere
+control for Style. The cube beside Cell replication toggles the unit cell without changing
+zoom or pan. Use the paint palette for Background color. Reset immediately
+restores the theme background and cell lines. Cancel leaves the colors alone.
+Zoom 1:1, Orthographic, Perspective and Center cell around origin are absent
+from this toolbar. Move atoms to unit cell and the camera controls remain.
+
+Wheel steps use a factor of 1.04. Smooth scroll preserves fractional motion
+and limits each event to two steps in either direction. Horizontal right-drag
+uses a log zoom change of 0.002 per pixel. Toolbar zoom buttons are unchanged.
+The separate native OpenGL viewer has its own navigation.
+Use the circular arrow beside the view presets to open Rotate, choose an axis, set the
+step if needed and click a direction arrow. The panel stays open for repeated
+turns. Click outside it or press Escape to close it.
+
+With the GTK3 environment, run `python test/testStructureStylesGtk.py` and
+`python -m unittest testModeViewNavigation` with PYTHONPATH=lib:test.

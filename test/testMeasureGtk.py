@@ -158,7 +158,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     assert viewer.view.show_bonds
     startup_bonds.set_active(False)
     assert not viewer.view.show_bonds
-    tool(viewer.view_tools,'persp_button').emit('clicked')
+    viewer.navigator.setPerspective(1)
     assert viewer.view.perspective and frame.embedded_applet is frame.model_owner
     frame.xml.get_widget('astart p4vasp.applet.StructureWindowApplet.StructureWindowApplet').emit('clicked')
     pump(lambda: frame.embedded_applet is frame.model_owner and frame.model_owner is not None)
@@ -175,7 +175,8 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         frame.xml.get_widget('astart p4vasp.applet.'+applet+'.'+applet).emit('clicked')
         pump()
 
-    tool(viewer.view_tools, 'rotate_y_tool').get_child().get_children()[0].emit('clicked')
+    viewer.view_tools.rotation_axes[1].set_active(True)
+    viewer.view_tools.rotation_actions[0].clicked()
     viewer.view.pan=(27.,-14.,0.)
     viewer.view.zoom=1.7
     selection().setSelection([0,1]);selection().notify(None)
@@ -194,7 +195,8 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     assert not viewer.view.emit('key-press-event',delete)
     selection().setSelection([0,1,2,3]);selection().notify(None)
     before_stepping = measure.model_view.rotation
-    tool(measure.view_tools, 'rotate_z_tool').get_child().get_children()[-1].emit('clicked')
+    measure.view_tools.rotation_axes[2].set_active(True)
+    measure.view_tools.rotation_actions[1].clicked()
     assert measure.model_view.rotation != before_stepping
     measure_bonds = tool(measure.view_tools, 'bonds_button')
     measure_bonds.set_active(False)
@@ -239,20 +241,17 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         image.write_to_png('/tmp/p4vasp-view-tools-'+layout+'.png')
 
     window.resize(1400,650)
-    pump(lambda: first_row.get_n_items()==21 and not second_row.get_mapped()
+    pump(lambda: first_row.get_n_items()==15 and not second_row.get_mapped()
          and tool(viewer.view_tools,'foto_button').get_mapped())
     save_wrap_screenshot('one-row')
     window.resize(720,650)
-    pump(lambda: second_row.get_mapped()
-         and second_row.get_allocated_height()>20
-         and tool(viewer.view_tools,'foto_button').get_mapped())
-    assert all(button.get_mapped() for group in viewer.view_tools.axis_rotations
-               for button in group.get_child().get_children())
-    save_wrap_screenshot('two-rows')
+    pump(lambda: tool(viewer.view_tools,'foto_button').get_mapped())
+    assert viewer.view_tools.rotation_button.get_mapped()
+    save_wrap_screenshot('medium')
     def all_tools_fit():
         rows=viewer.view_tools.get_children()
         items=[item for row in rows for item in row.get_children()]
-        return len(items)==21 and all(not row.get_show_arrow() for row in rows) and all(
+        return len(items)==15 and all(not row.get_show_arrow() for row in rows) and all(
             item.get_mapped() and item.translate_coordinates(item.get_parent(),0,0)[0]>=0 and
             item.translate_coordinates(item.get_parent(),0,0)[0]+item.get_allocated_width()<=item.get_parent().get_allocated_width()
             for item in items)
@@ -260,15 +259,14 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     window.resize(1000,750)
     click('StructureWindowControlApplet')
     viewer.widget.get_parent().set_position(420)
-    pump(lambda: len([row for row in viewer.view_tools.get_children() if row.get_mapped()])==3 and all_tools_fit())
-    assert all(button.get_mapped() for group in viewer.view_tools.axis_rotations
-               for button in group.get_child().get_children())
-    save_wrap_screenshot('three-rows')
+    pump(lambda: len([row for row in viewer.view_tools.get_children() if row.get_mapped()])>=2 and all_tools_fit())
+    assert viewer.view_tools.rotation_button.get_mapped()
+    save_wrap_screenshot('wrapped')
     viewer.widget.get_parent().set_position(250)
     pump(lambda: len([row for row in viewer.view_tools.get_children() if row.get_mapped()])>=3 and all_tools_fit())
     click('StructureWindowApplet')
     window.resize(1400,650)
-    pump(lambda: first_row.get_n_items()==21 and not second_row.get_mapped())
+    pump(lambda: first_row.get_n_items()==15 and not second_row.get_mapped())
     window.resize(900,650)
     pump()
     tool(viewer.view_tools,'front_button').emit('clicked')
@@ -293,7 +291,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
         if isinstance(sidebar,StructureWindowControlApplet):
             scale = viewer.view_tools.sphere_scale
             sphere_button = viewer.view_tools.sphere_button
-            assert sphere_button.get_mapped() and not scale.get_mapped()  # compact "● 2.0×" button
+            assert sphere_button.get_mapped() and not scale.get_mapped()  # sphere size
             sphere_button.set_active(True); pump(lambda: scale.get_mapped())
             assert scale.get_mapped()
             assert scale.get_adjustment().get_lower() == 1. and scale.get_adjustment().get_upper() == 3.
@@ -304,12 +302,12 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
             assert any(isinstance(w, Gtk.Label) and w.get_text() == '0.5×' for w in scale.get_parent().get_children())
             sidebar.sss_adj.set_value(2.4)
             assert scale.get_value() == 2.4 and viewer.view.radius_factor == 1.2
-            assert sphere_button.get_child().get_text() == '●' and '2.4×' in sphere_button.get_tooltip_text()
+            assert sphere_button.get_child().get_visible_child_name() == 'sphere' and '2.4×' in sphere_button.get_tooltip_text()
             up = Gdk.Event.new(Gdk.EventType.SCROLL); up.scroll.direction = Gdk.ScrollDirection.UP
             sphere_button.emit('scroll-event', up)
-            assert scale.get_value() == 2.5 and sphere_button.get_child().get_text() == '● 2.5×'  # shown while scrolling
-            pump(lambda: sphere_button.get_child().get_text() == '●')
-            assert sphere_button.get_child().get_text() == '●'
+            assert scale.get_value() == 2.5 and sphere_button.get_child().get_visible_child().get_text() == '2.5×'  # shown while scrolling
+            pump(lambda: sphere_button.get_child().get_visible_child_name() == 'sphere')
+            assert sphere_button.get_child().get_visible_child_name() == 'sphere'
             sphere_button.set_active(False); pump()
             # Cell replication and arrows on the toolbar, in step with Control (user request 2026-12-15).
             tools = viewer.view_tools
@@ -340,14 +338,14 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
             assert sidebar.xml.get_widget('toolbar2').get_parent() is None
             tool(viewer.view_tools,'bottom_button').emit('clicked')  # Bottom
             assert viewer.view.rotation!=rotation
-            tool(viewer.view_tools,'persp_button').emit('clicked')  # Perspective
+            viewer.navigator.setPerspective(1)  # Perspective
             assert not viewer._legacy_visible and viewer.view.perspective and first_row.get_visible()
             assert viewer.view.get_mapped() and frame.embedded_applet is sidebar
             window.check_resize()
             shot = cairo.ImageSurface(cairo.FORMAT_ARGB32, window.get_allocated_width(), window.get_allocated_height())
             window.draw(cairo.Context(shot))
             shot.write_to_png('/tmp/p4vasp-embedded-perspective.png')
-            tool(viewer.view_tools,'ortho_button').emit('clicked')  # Orthographic
+            viewer.navigator.setPerspective(0)  # Orthographic
             assert owner.swin is viewer and viewer.view.get_visible() and not viewer.view.perspective
             rotation=viewer.view.rotation
         else:

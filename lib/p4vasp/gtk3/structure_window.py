@@ -149,7 +149,7 @@ class PreviewViewControls:
         self.redraw()
 
     def showCell(self,value):
-        self.view.set_cell_visible(value)
+        self.view.set_cell_visible(value, refit=False)
 
     def showBonds(self, value):
         self.view.set_bonds_visible(value)
@@ -308,7 +308,7 @@ class CairoStructureWindow:
 
     def getRadiusFactor(self):return self._radius_factor
     def showCell(self,value):
-        self.structure_drawer.showcellflag=bool(value);self.view.set_cell_visible(value)
+        self.structure_drawer.showcellflag=bool(value);self.view.set_cell_visible(value, refit=False)
         if self._legacy_visible:self._legacy.showCell(value)
     def showBonds(self, value):
         self.view.set_bonds_visible(value)
@@ -386,8 +386,7 @@ class CairoStructureWindow:
         self.view.set_no_show_all(True)
         self.view.hide()
         self._legacy_visible=True;self.owner.swin=self._legacy
-        for button in self.view_tools.axis_rotations:
-            button.set_sensitive(False)
+        self.view_tools.rotation_button.set_sensitive(False)
         from p4vasp import msg
         msg().status('Volume rendering uses the dedicated OpenGL window.')
         return self._legacy
@@ -403,8 +402,7 @@ class CairoStructureWindow:
             camera=([[legacy.navigator.getRotMatElement(i,j) for j in range(4)] for i in range(4)],legacy.navigator.getZoom())
             legacy.win.hide()
         self._legacy_visible=False;self.owner.swin=self
-        for button in self.view_tools.axis_rotations:
-            button.set_sensitive(True)
+        self.view_tools.rotation_button.set_sensitive(True)
         self.view.set_no_show_all(False)
         self.widget.show_all();self.owner.updateSeq()
         if camera and self.view.data:

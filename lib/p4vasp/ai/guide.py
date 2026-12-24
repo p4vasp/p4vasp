@@ -28,7 +28,7 @@ TOPICS = {
         'Click Show to see the structure. Drag with the left mouse button to rotate, the middle button to pan, or scroll to zoom.'),
     'style': (
         'Change the structure style',
-        'Open a structure and click Show → Style beside the sphere control.',
+        'Open a structure and click Show → Style (the ball-and-stick icon beside the sphere control).',
         'Choose Ball and Stick for bonds, Space Filling for packing or Wireframe for a lighter view. Classic restores the original look.',
         'Polyhedra highlights compatible tetrahedral and octahedral shells. Custom adjusts sphere size, bond width and finish. New views remember the style.'),
     'size': (

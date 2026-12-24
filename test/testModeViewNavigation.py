@@ -91,7 +91,7 @@ class NavigationTest(unittest.TestCase):
 
     def test_right_horizontal_zoom_vertical_no_zoom_and_cancel(self):
         self.drag((100,100),(200,150),button=3)
-        self.assertAlmostEqual(self.view.zoom,math.exp(.5))
+        self.assertAlmostEqual(self.view.zoom,math.exp(.2))
         zoom=self.view.zoom
         self.drag((100,100),(100,200),button=3)
         self.assertAlmostEqual(self.view.zoom,zoom)
@@ -131,11 +131,19 @@ class NavigationTest(unittest.TestCase):
     def test_scroll_directions_and_actual_panned_rotated_drawing(self):
         event=Gdk.Event.new(Gdk.EventType.SCROLL);event.window=self.view.get_window()
         event.direction=Gdk.ScrollDirection.UP
-        self.view.emit('scroll-event',event);self.assertAlmostEqual(self.view.zoom,1.12)
+        self.view.emit('scroll-event',event);self.assertAlmostEqual(self.view.zoom,1.04)
         event.direction=Gdk.ScrollDirection.LEFT
-        self.view.emit('scroll-event',event);self.assertAlmostEqual(self.view.zoom,1.12)
+        self.view.emit('scroll-event',event);self.assertAlmostEqual(self.view.zoom,1.04)
         event.direction=Gdk.ScrollDirection.SMOOTH;event.delta_x=0.;event.delta_y=2.
-        self.view.emit('scroll-event',event);self.assertAlmostEqual(self.view.zoom,1/1.12)
+        self.view.emit('scroll-event',event);self.assertAlmostEqual(self.view.zoom,1/1.04)
+        event.delta_y=-50.
+        self.view.emit('scroll-event',event);self.assertAlmostEqual(self.view.zoom,1.04)
+        event.delta_y=.5
+        self.view.emit('scroll-event',event);self.assertAlmostEqual(self.view.zoom,math.sqrt(1.04))
+        event.delta_y=-.5
+        self.view.emit('scroll-event',event);self.assertAlmostEqual(self.view.zoom,1.04)
+        event.direction=Gdk.ScrollDirection.DOWN
+        self.view.emit('scroll-event',event);self.assertAlmostEqual(self.view.zoom,1.)
         self.drag((100,100),(140,120));self.drag((100,100),(130,115),button=2)
         self.view.queue_draw()
         import time

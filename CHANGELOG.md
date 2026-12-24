@@ -30,6 +30,17 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.24.0] - 2026-12-23
+
+- Rotate combines X, Y and Z in one panel. Choose an axis and adjust the step (15° by default), then use the curved arrows to rotate the view.
+- The palette opens Background color. Reset restores the theme background and cell lines. The ball-and-stick icon opens Style.
+- The toolbar groups related controls and uses equal-sized icons. One cell toggle keeps the camera fixed. Removed Zoom 1:1, Orthographic, Perspective and Center cell around origin from the structure toolbar.
+- Slower wheel, touchpad and right-drag zoom. Large touchpad deltas are capped per event.
+- 旋转面板合并了 X、Y、Z 三个方向。选择旋转轴并设置角度步长（默认 15°），再点击弧形箭头旋转视图。
+- 点击调色板可选择背景颜色，点击重置可恢复当前主题的背景和晶胞线条。点击球棍模型图标可选择显示样式。
+- 统一图标大小并按外观、晶胞和视角分组排列工具，用一个按钮切换晶胞显示，保持视角和缩放不变。移除 1:1 缩放、正交投影、透视投影和晶胞居中四个工具栏按钮。
+- 降低鼠标滚轮、触控板和鼠标右键拖动的缩放速度，限制单次触控板事件的缩放幅度。
+
 ## [1.23.2] - 2026-12-23
 
 - File → Open now groups folders first when sorting by name. Bold gold folders and blue document icons distinguish the two kinds of entry in the main and compact file browsers.

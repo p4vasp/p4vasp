@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-23 • 1.24.0 (GTK3) groups structure icons, adds adjustable rotation and color reset, and slows zoom. User lifted the release hold. [Implementation, macOS checks and pending interactive checks](update_history/update_2026_12_23.md#1240-structure-toolbar).
+
 2026-12-23 • 1.23.2 (GTK3) distinguishes folders and files in Open and compact dialogs. Check gtk3/file_rows.py against packaged GTK when upgrading. [Tests and limits](update_history/update_2026_12_23.md#1232-file-and-folder-rows).
 
 2026-12-23 • 1.23.1 (GTK3) fixes POSCAR scaling, run checks, lightweight XML memory usage and native shutdown. Rebuild the native extension on source installs. [macOS evidence and remaining platform checks](update_history/update_2026_12_23.md#1231-stability-review) · [Review checklist](../doc/stability-review.md).

@@ -1081,6 +1081,8 @@
   "Short contacts (check before running):": "近すぎる原子（計算前に確認）:",
   "Show": "表示",
   "Show (old)": "表示（旧）",
+  "Step (°)": "刻み幅 (°)",
+  "Reset": "リセット",
   "Show Cell": "セルを表示",
   "Show a single cell again": "単一のセルに戻す",
   "Show bonds": "結合を表示",

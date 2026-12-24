@@ -14,6 +14,7 @@ import math
 from p4vasp.gtk3 import Gtk
 
 TAU = 2 * math.pi
+VIEW_ICON_SIZE = 24
 
 
 def colors():
@@ -262,11 +263,64 @@ def draw_hide_cell(cr, c):
     cr.set_line_width(2.2); _line(cr, (3, 21), (21, 3)); _stroke(cr, c['warm']); cr.set_line_width(1.8)
 
 
+def draw_sphere_size(cr, c):
+    """Use the same vector grid as the model and bond controls."""
+    _dot(cr, 12, 12, 9.2, c['ink'])
+    _dot(cr, 12, 12, 7.5, c['accent'])
+    _dot(cr, 9.5, 9.5, 2.5, (1., 1., 1., .85))
+
+
+def draw_turn_right(cr, c):
+    cr.set_line_width(2.2)
+    cr.arc(12, 12, 8.5, .1, 5.65)
+    _stroke(cr, c['ink'])
+    _line(cr, (12.8, 7), (19, 7), (19, 1.5))
+    _stroke(cr, c['ink'])
+
+
+def draw_turn_left(cr, c):
+    cr.save()
+    cr.translate(24, 0)
+    cr.scale(-1, 1)
+    draw_turn_right(cr, c)
+    cr.restore()
+
+
+def draw_rotate(cr, c):
+    draw_turn_right(cr, c)
+    _dot(cr, 12, 12, 3.3, c['accent'])
+
+
+def draw_style(cr, c):
+    """A three-atom model with a small menu chevron."""
+    cr.set_line_width(2.4)
+    _line(cr, (3.8, 18), (10, 8), (16.2, 18))
+    _stroke(cr, c['ink'])
+    for x in (3.8, 16.2):
+        _dot(cr, x, 18, 3.4, c['ink'])
+        _dot(cr, x, 18, 1.8, (1., 1., 1.))
+    _dot(cr, 10, 8, 5.1, c['accent'])
+    _dot(cr, 8.4, 6.4, 1.4, (1., 1., 1., .9))
+    cr.set_line_width(1.8)
+    _line(cr, (17.5, 6.5), (20, 9), (22.5, 6.5))
+    _stroke(cr, c['ink'])
+
+
 def draw_background(cr, c):
-    _rounded(cr, 3.5, 3.5, 17, 17, 3.5); _stroke(cr, c['ink'])
-    cr.save(); _rounded(cr, 3.5, 3.5, 17, 17, 3.5); cr.clip()
-    _line(cr, (3.5, 20.5), (20.5, 3.5), (20.5, 20.5)); cr.close_path(); _fill(cr, c['ink']); cr.restore()
-    _dot(cr, 12, 12, 3.4, c['accent'])
+    """Painter's palette with a thumb notch and four contrasting pigments."""
+    cr.move_to(12, 2)
+    cr.curve_to(5.8, 2, 2, 6.2, 2, 12)
+    cr.curve_to(2, 18, 6.7, 22, 12, 22)
+    cr.curve_to(17, 22, 11, 16, 16.5, 15.5)
+    cr.curve_to(20.5, 15.5, 22, 14, 22, 11)
+    cr.curve_to(22, 6, 17, 2, 12, 2)
+    cr.close_path()
+    cr.set_source_rgba(*c['soft'])
+    cr.fill_preserve()
+    _stroke(cr, c['ink'])
+    for x, y, color in ((7, 14.5, (.12, .68, .52)), (7, 9, c['accent']),
+                        (12, 6.5, (.94, .32, .38)), (17, 9, c['warm'])):
+        _dot(cr, x, y, 1.85, color)
 
 
 def draw_camera(cr, c):

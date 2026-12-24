@@ -7,7 +7,7 @@ import math
 import time
 import cairo
 from p4vasp.gtk3 import Gtk, Gdk
-from gi.repository import GLib
+from gi.repository import GLib, GObject
 from p4vasp.periodic_preview import geometry, bonds
 import gi
 gi.require_version('PangoCairo', '1.0')
@@ -33,6 +33,8 @@ def _show_rotation(x, y, z=0.):
 
 
 class ModeView(Gtk.DrawingArea):
+    show_cell = GObject.Property(type=bool, default=True)
+
     def __init__(self):
         super().__init__()
         self.set_size_request(250,230)
@@ -41,7 +43,7 @@ class ModeView(Gtk.DrawingArea):
         self.radius_factor=RADIUS_FACTOR;self.bond_factor=BOND_FACTOR;self.bond_color=BOND_COLOR;self.bond_radius=BOND_RADIUS
         self.repeat_limit=5;self.centered_images=False;self.wrap_positions=True
         self.perspective=False
-        self.repeats=(1,1,1);self.show_cell=True;self.show_bonds=True;self.indices=[];self.offsets=[];self.cell_edges=[]
+        self.repeats=(1,1,1);self.show_bonds=True;self.indices=[];self.offsets=[];self.cell_edges=[]
         self.rotation=_multiply(_show_rotation(.3,0),_show_rotation(0,-.4))
         self.pan=(0.,0.,0.);self.zoom=1.;self.default_zoom=1.;self.drag=None
         # Mouse and keyboard help is on the sidebar Help page, not a tooltip over
@@ -81,9 +83,9 @@ class ModeView(Gtk.DrawingArea):
     def display_positions(self):
         return [[self.positions[i][j]+offset[j] for j in range(3)] for i,offset in zip(self.indices,self.offsets)]
 
-    def set_cell_visible(self,visible):
+    def set_cell_visible(self,visible,*,refit=True):
         self.show_cell=bool(visible)
-        if self.data:self.fit()
+        if refit and self.data:self.fit()
         self.queue_draw()
 
     def set_bonds_visible(self, visible):
@@ -121,7 +123,7 @@ class ModeView(Gtk.DrawingArea):
             factor=625./max(1,self.get_allocated_width())
             self.pan=(pan[0]+factor*dx,pan[1]-factor*dy,pan[2])
         else:
-            self.zoom=math.exp(max(math.log(.1),min(math.log(10.),math.log(zoom)+.005*dx)))
+            self.zoom=math.exp(max(math.log(.1),min(math.log(10.),math.log(zoom)+.002*dx)))
         self.queue_draw();return True
 
     def release(self,widget,event):
@@ -139,8 +141,10 @@ class ModeView(Gtk.DrawingArea):
         elif event.direction==Gdk.ScrollDirection.SMOOTH:
             success,dx,amount=event.get_scroll_deltas()
             if not success or not amount:return False
+            # Trackpads can deliver a whole gesture in one event.
+            amount=max(-2.,min(2.,amount))
         else:return False
-        self.zoom=math.exp(max(math.log(.1),min(math.log(10.),math.log(self.zoom)-amount*math.log(1.12))))
+        self.zoom=math.exp(max(math.log(.1),min(math.log(10.),math.log(self.zoom)-amount*math.log(1.04))))
         self.settle_soon();self.queue_draw();return True
 
     def projection_scale(self):

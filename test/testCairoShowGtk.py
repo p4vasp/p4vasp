@@ -94,12 +94,11 @@ with tempfile.TemporaryDirectory() as directory:
                   for i in range(3))
     geometry_before = source.toString()
     zoom_before = window.view.zoom
-    for axis, group in enumerate(window.view_tools.axis_rotations):
-        reverse, label, forward = group.get_child().get_children()  # − X +
-        assert label.get_text() == 'XYZ'[axis]
-        assert (reverse.get_label(), forward.get_label()) == ('−', '+')
-        assert reverse.get_name().endswith('_reverse_button') and forward.get_name().endswith('_forward_button')
-        assert forward.get_mapped() and reverse.get_mapped()
+    assert window.view_tools.rotation_button.get_mapped()
+    reverse, forward = window.view_tools.rotation_actions
+    assert [b.get_child().icon_name for b in (reverse, forward)] == ['turn_left', 'turn_right']
+    for axis, choice in enumerate(window.view_tools.rotation_axes):
+        choice.set_active(True)
         start = window.view.rotation
         screen = window.view.project(pivot)[:2]
         forward.emit('clicked')
@@ -117,14 +116,6 @@ with tempfile.TemporaryDirectory() as directory:
                    for row, expected in zip(window.view.rotation, start) for a, b in zip(row, expected))
         assert all(math.isclose(a, b, abs_tol=1e-9)
                    for a, b in zip(screen, window.view.project(pivot)[:2]))
-        proxy = group.retrieve_proxy_menu_item()
-        assert proxy is not None
-        reverse_menu = proxy.get_submenu().get_children()[0]  # menu follows the buttons: −15°, +15°
-        assert '-15°' in reverse_menu.get_label()
-        reverse_menu.activate()
-        forward.emit('clicked')
-        assert all(math.isclose(a, b, abs_tol=1e-12)
-                   for row, expected in zip(window.view.rotation, start) for a, b in zip(row, expected))
     # Existing Control actions now drive Cairo.
     import cp4vasp
     oracle=cp4vasp.VisNavDrawer()
@@ -187,7 +178,7 @@ with tempfile.TemporaryDirectory() as directory:
     control.on_persp_button_clicked_handler(None)
     pump()
     assert owner.swin is window and window._legacy is None and window.view.get_mapped()
-    assert all(button.get_sensitive() for button in window.view_tools.axis_rotations)
+    assert window.view_tools.rotation_button.get_sensitive()
     assert window.view.atom_screen_radius(0, 1.) > window.view.atom_screen_radius(0, -1.)
     assert [window.view.project(point) for point in points] != orthographic
     from p4vasp.render_cli import perspective_factor
@@ -208,7 +199,7 @@ with tempfile.TemporaryDirectory() as directory:
     assert owner.swin is window._legacy and owner.swin.chgcar is not None
     window.view_tools.sphere_scale.set_value(3.)
     assert window._legacy.getRadiusFactor() == 1.5
-    assert not any(button.get_sensitive() for button in window.view_tools.axis_rotations)
+    assert not window.view_tools.rotation_button.get_sensitive()
     bond_toggle.set_active(False)
     assert window._legacy.structure_drawer.getBondFactor() == 0.
     owner.swin.setIsosurfaceLevel(.3);owner.swin.win.redraw();pump()
@@ -216,7 +207,7 @@ with tempfile.TemporaryDirectory() as directory:
     assert owner.swin is window and window.chgcar is None and window.widget.get_visible()
     assert not window.view.show_bonds
     bond_toggle.set_active(True)
-    assert all(button.get_sensitive() for button in window.view_tools.axis_rotations)
+    assert window.view_tools.rotation_button.get_sensitive()
     # Closing/reopening removes the GTK window and preserves the main application.
     owner.system.add('STRUCTURE_SEQUENCE_L',[Structure(source),Structure(source)])
     owner.setSequenceType(owner.UNDEFINED_SEQUENCE);control.on_play_clicked_handler(None)

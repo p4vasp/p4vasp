@@ -52,17 +52,17 @@ class SubtrSequence:
 class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     menupath=["Structure","Control"]
     VIEW_TOOLS = (
-        ('sphere_size_tool','style_tool','cell_repeat_tool','front_button',
-         'bottom_button','ortho_button','persp_button',
-         'home_button','zoom_in_button','zoom_out_button'),
-        ('rotate_x_tool','rotate_y_tool','rotate_z_tool','zoom_11_button','cuc_button',
-         'tuc_button','showcell_button','hidecell_button','bonds_button','background_button','foto_button','potcar_button'),
+        ('sphere_size_tool', 'style_tool', 'bonds_button', 'background_button'),
+        ('cell_button', 'cell_repeat_tool', 'tuc_button'),
+        ('front_button', 'bottom_button', 'rotate_tool'),
+        ('home_button', 'zoom_in_button', 'zoom_out_button'),
+        ('foto_button', 'potcar_button'),
     )
 
     @classmethod
     def createViewTools(cls,owner,*,preview=False,promote=None,canvas_window=None):
         """Reuse the existing Glade icons and Control callbacks beside a model."""
-        from gi.repository import GdkPixbuf
+        from p4vasp.gtk3.icons import Icon, TOOLBAR, VIEW_ICON_SIZE, fit_pixbuf, replace_icon
         from p4vasp.util import loadGlade
         controller=cls()
         if not preview and canvas_window is None:
@@ -70,7 +70,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         controller.model_owner=owner
         if preview:
             controller.swin=lambda:owner.swin
-        window_tools=('cuc_button','tuc_button','foto_button')
+        window_tools=('tuc_button','foto_button')
 
         def open_show_action(widget,handler):
             full_owner=promote()
@@ -97,21 +97,93 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
             return row
         first=add_row();add_row();add_row()
         buttons=[]
-        tools.axis_rotations = []
-        rotation_style = gtk.Gtk.CssProvider()
-        rotation_style.load_from_data(b'button { min-width: 18px; padding: 3px; }')
+        def toggle_cell(button):
+            from p4vasp.i18n import tr
+            window = owner.swin if preview else canvas_window
+            visible = button.get_active()
+            label = tr('Hide Cell' if visible else 'Show Cell')
+            button.set_tooltip_text(label)
+            button.get_accessible().set_name(label)
+            if window.view.show_cell != visible:
+                window.showCell(visible)
+
         def toggle_bonds(button):
             window = owner.swin if preview else canvas_window
             visible = button.get_active()
             button.set_tooltip_text('Hide bonds' if visible else 'Show bonds')
             window.showBonds(visible)
 
-        def rotate_axis(button, axis, degrees):
-            window = owner.swin if preview else owner._cairo_window
-            try:
-                window.view.rotate_about_mass_center(axis, degrees)
-            except ValueError as error:
-                msg().status(str(error))
+        def rotation_tool():
+            from p4vasp.i18n import tr
+            Gtk = gtk.Gtk
+            view = (owner.swin if preview else canvas_window).view
+            button = Gtk.MenuButton(relief=Gtk.ReliefStyle.NONE)
+            button.add(Icon('rotate', VIEW_ICON_SIZE))
+            button.set_tooltip_text(tr('Rotate'))
+            button.get_accessible().set_name(tr('Rotate'))
+            popover = Gtk.Popover()
+            button.set_popover(popover)
+            panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=9, margin=12)
+            popover.add(panel)
+            panel.pack_start(Gtk.Label(label=tr('Rotate'), xalign=0), False, False, 0)
+            axes = Gtk.Box(homogeneous=True)
+            axes.get_style_context().add_class('linked')
+            choices = []
+            for label in 'XYZ':
+                choice = Gtk.RadioButton.new_with_label_from_widget(choices[0] if choices else None, label)
+                choice.set_mode(False)
+                axes.pack_start(choice, True, True, 0)
+                choices.append(choice)
+            panel.pack_start(axes, False, False, 0)
+            row = Gtk.Box(spacing=10)
+            step = Gtk.SpinButton.new_with_range(.1, 360., 1.)
+            step.set_digits(1)
+            step.set_value(15.)
+            step.set_numeric(True)
+            step.set_update_policy(Gtk.SpinButtonUpdatePolicy.IF_VALID)
+            step.get_accessible().set_name(tr('Step (°)'))
+            row.pack_start(Gtk.Label(label=tr('Step (°)'), xalign=0), True, True, 0)
+            row.pack_start(step, False, False, 0)
+            panel.pack_start(row, False, False, 0)
+            actions = Gtk.Box(spacing=6, homogeneous=True)
+            reverse, forward = Gtk.Button(), Gtk.Button()
+
+            def selected_axis():
+                return next(i for i, choice in enumerate(choices) if choice.get_active())
+
+            def update_hints(*_):
+                label = tr('Rotate ' + 'XYZ'[selected_axis()])
+                for action, sign in ((reverse, '−'), (forward, '+')):
+                    hint = f'{label} · {sign}{step.get_value():g}°'
+                    action.set_tooltip_text(hint)
+                    action.get_accessible().set_name(hint)
+
+            def rotate(widget, sign):
+                step.update()
+                axis = selected_axis()
+                try:
+                    view.rotate_about_mass_center(axis, sign * step.get_value())
+                except ValueError as error:
+                    msg().status(str(error))
+
+            for choice in choices:
+                choice.connect('toggled', lambda radio: update_hints() if radio.get_active() else None)
+            step.connect('value-changed', update_hints)
+            update_hints()
+            for action, sign in ((reverse, -1), (forward, 1)):
+                action.add(Icon('turn_left' if sign < 0 else 'turn_right', VIEW_ICON_SIZE))
+                action.connect('clicked', rotate, sign)
+                actions.pack_start(action, True, True, 0)
+            panel.pack_start(actions, False, False, 0)
+            panel.show_all()
+            tools.rotation_button = button
+            tools.rotation_axes = choices
+            tools.rotation_step = step
+            tools.rotation_actions = (reverse, forward)
+            item = Gtk.ToolItem()
+            item.set_name('rotate_tool')
+            item.add(button)
+            return item
 
         def current_window():
             return owner.swin if preview else owner._cairo_window
@@ -164,9 +236,8 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
 
         def repeat_tool(name):
             """Cell replication (Control › Cell replication) as a toolbar button with a popover."""
-            from p4vasp.gtk3.icons import Icon
             button = gtk.Gtk.MenuButton(relief=gtk.Gtk.ReliefStyle.NONE)
-            button.set_name('cell_repeat_button'); button.add(Icon('repeat_cell', 20))
+            button.set_name('cell_repeat_button'); button.add(Icon('repeat_cell', VIEW_ICON_SIZE))
             button.set_tooltip_text('Cell replication: repeat the cell along a, b and c')
             button.get_accessible().set_name('Cell replication')
             popover = gtk.Gtk.Popover(); grid = gtk.Gtk.Grid(column_spacing=6, row_spacing=6, margin=8)
@@ -203,7 +274,9 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
             tools.sync_multiple = sync_multiple
             return item
 
+        sections = []
         for names in cls.VIEW_TOOLS:
+            start = len(buttons)
             for name in names:
                 if name == 'style_tool':
                     from p4vasp.gtk3.style_picker import style_tool
@@ -233,19 +306,22 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                     size_label = gtk.Gtk.Label(label=f'{initial_size:.1f}×', width_chars=4)
                     scale.set_tooltip_text('Sphere size · 1×–3×. Control offers an extended range.')
                     scale.get_accessible().set_name('Sphere size')
-                    # Compact toolbar button "●"; click opens the slider, the wheel steps by 0.1 and
-                    # shows the size on the button for a moment.
+                    # Swap the sphere for a brief size readout without shifting adjacent tools.
                     sphere_button = gtk.Gtk.MenuButton(relief=gtk.Gtk.ReliefStyle.NONE)
                     sphere_button.set_name('sphere_size_button')
-                    button_label = gtk.Gtk.Label(label='●')
-                    sphere_button.add(button_label)
+                    indicator = gtk.Gtk.Stack()
+                    indicator.add_named(Icon('sphere_size', VIEW_ICON_SIZE), 'sphere')
+                    button_label = gtk.Gtk.Label()
+                    button_label.set_markup('<small>1.0×</small>')
+                    indicator.add_named(button_label, 'size')
+                    sphere_button.add(indicator)
                     sphere_button.get_accessible().set_name('Sphere size')
                     sphere_button.add_events(gtk.Gdk.EventMask.SCROLL_MASK | gtk.Gdk.EventMask.SMOOTH_SCROLL_MASK)
                     flash = {'timer': None}
 
                     def hide_flash():
                         flash['timer'] = None
-                        button_label.set_text('●')
+                        indicator.set_visible_child_name('sphere')
                         return False
 
                     def show_size(multiplier, flash_button=False):
@@ -253,7 +329,8 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                         sphere_button.set_tooltip_text(f'Sphere size {multiplier:.1f}× · click for the slider, or scroll here' if preview
                                                        else f'Sphere size {multiplier:.1f}× · click for sphere and arrow settings, or scroll here')
                         if flash_button:
-                            button_label.set_text(f'● {multiplier:.1f}×')
+                            button_label.set_markup(f'<small>{multiplier:.1f}×</small>')
+                            indicator.set_visible_child_name('size')
                             if flash['timer']: gtk.GLib.source_remove(flash['timer'])
                             flash['timer'] = gtk.GLib.timeout_add(1200, hide_flash)
 
@@ -315,42 +392,25 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                     item = repeat_tool(name)
                     first.insert(item, -1); buttons.append(item)
                     continue
-                if name.startswith('rotate_'):
-                    axis_name = name[7]
-                    axis = 'xyz'.index(axis_name)
-                    label = axis_name.upper()
-                    item = gtk.Gtk.ToolItem()
-                    item.set_name(name)
-                    pair = gtk.Gtk.Box(spacing=2, margin_start=2, margin_end=2)
-                    overflow = gtk.Gtk.MenuItem(label=f'Rotate {label}')
-                    submenu = gtk.Gtk.Menu()
-                    overflow.set_submenu(submenu)
-                    for index, (arrow, degrees) in enumerate((('−', -15), ('+', 15))):  # − X +
-                        description = f'Rotate {label} by {degrees:+d}° about the center of mass'
-                        button = gtk.Gtk.Button(label=arrow, relief=gtk.Gtk.ReliefStyle.NONE)
-                        button.get_style_context().add_provider(
-                            rotation_style, gtk.Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-                        direction = 'forward' if degrees > 0 else 'reverse'
-                        button.set_name(f'rotate_{axis_name}_{direction}_button')
-                        button.set_tooltip_text(description)
-                        button.get_accessible().set_name(description)
-                        button.connect('clicked', rotate_axis, axis, degrees)
-                        pair.pack_start(button, False, False, 0)
-                        if index == 0:
-                            pair.pack_start(gtk.Gtk.Label(label=label), False, False, 0)
-                        menu_action = gtk.Gtk.MenuItem(label=description)
-                        menu_action.connect('activate', rotate_axis, axis, degrees)
-                        submenu.append(menu_action)
-                    submenu.show_all()
-                    item.set_proxy_menu_item(name, overflow)
-                    item.add(pair)
-                    tools.axis_rotations.append(item)
+                if name == 'rotate_tool':
+                    item = rotation_tool()
                     first.insert(item, -1)
                     buttons.append(item)
                     continue
+                if name == 'cell_button':
+                    from gi.repository import GObject
+                    view = (owner.swin if preview else canvas_window).view
+                    item = gtk.Gtk.ToggleToolButton(label='Show Cell', icon_widget=Icon('show_cell', VIEW_ICON_SIZE))
+                    item.set_name(name)
+                    view.bind_property('show-cell', item, 'active', GObject.BindingFlags.SYNC_CREATE)
+                    toggle_cell(item)
+                    item.connect('toggled', toggle_cell)
+                    first.insert(item, -1)
+                    buttons.append(item)
+                    tools.cell_toggle = item
+                    continue
                 if name == 'bonds_button':
-                    from p4vasp.gtk3.icons import Icon
-                    item = gtk.Gtk.ToggleToolButton(label='Show bonds', icon_widget=Icon('bonds', 20))
+                    item = gtk.Gtk.ToggleToolButton(label='Show bonds', icon_widget=Icon('bonds', VIEW_ICON_SIZE))
                     item.set_name(name)
                     # Bonds are hidden by default (user request 2026-12-16).
                     item.set_tooltip_text('Show bonds')
@@ -367,14 +427,13 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                     continue
                 source=next(source for source in sources if source.get_widget(name) is not None)
                 item=source.get_widget(name)
-                from p4vasp.gtk3.icons import TOOLBAR,replace_icon
-                image=None if replace_icon(item,TOOLBAR.get(name,''),20) else item.get_icon_widget()
-                pixbuf=image.get_pixbuf() if image is not None else None
-                if pixbuf and max(pixbuf.get_width(),pixbuf.get_height())>22:
-                    width,height=pixbuf.get_width(),pixbuf.get_height()
-                    icon_scale=22/max(width,height)
-                    image.set_from_pixbuf(pixbuf.scale_simple(round(width*icon_scale),round(height*icon_scale),
-                                                              GdkPixbuf.InterpType.BILINEAR))
+                if name == 'background_button':
+                    item.set_icon_widget(Icon('background', VIEW_ICON_SIZE))
+                    item.get_icon_widget().show()
+                elif not replace_icon(item, TOOLBAR.get(name, ''), VIEW_ICON_SIZE):
+                    image = item.get_icon_widget()
+                    if image is not None and image.get_pixbuf() is not None:
+                        image.set_from_pixbuf(fit_pixbuf(image.get_pixbuf(), VIEW_ICON_SIZE))
                 item.get_parent().remove(item)
                 first.insert(item,-1)
                 buttons.append(item)
@@ -385,8 +444,18 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                 else:
                     source.signal_connect(signal,getattr(controller,handler))
 
+            sections.append(buttons[start:])
+
         tools.apply_style()
-        for item in buttons:item.set_homogeneous(False)
+        icon_buttons = gtk.Gtk.SizeGroup(mode=gtk.Gtk.SizeGroupMode.BOTH)
+        icon_spacing = gtk.Gtk.CssProvider()
+        icon_spacing.load_from_data(b'button { min-width: 24px; min-height: 24px; padding: 6px; }')
+        for item in buttons:
+            item.set_homogeneous(False)
+            if item.get_name() != 'potcar_button':
+                button = item.get_child()
+                button.get_style_context().add_provider(icon_spacing, gtk.Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+                icon_buttons.add_widget(button)
 
         wrap_pending=False
 
@@ -398,12 +467,25 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
             padding=first.get_style_context().get_padding(first.get_state_flags())
             border=first.get_style_context().get_border(first.get_state_flags())
             available=max(1,tools.get_allocated_width()-padding.left-padding.right-border.left-border.right-2)
-            groups=[[]]; used=0
-            for item in buttons:
-                width=item.get_preferred_width()[1]
-                if groups[-1] and used+width>available:
-                    groups.append([]); used=0
-                groups[-1].append(item); used+=width
+            # Keep related actions together. Split a section only if it
+            # cannot fit on an empty row, even without the inter-group gap.
+            groups = [[]]
+            used = 0
+            for section in sections:
+                widths = [item.get_preferred_width()[1] - item.get_margin_start() for item in section]
+                gap = 12 if used else 0
+                if used and used + gap + sum(widths) > available:
+                    groups.append([])
+                    used = gap = 0
+                for item, width in zip(section, widths):
+                    if used and used + gap + width > available:
+                        groups.append([])
+                        used = gap = 0
+                    if item.get_margin_start() != gap:
+                        item.set_margin_start(gap)
+                    groups[-1].append(item)
+                    used += width + gap
+                    gap = 0
             while len(rows)<len(groups):add_row()
             if any(row.get_children()!=(groups[i] if i<len(groups) else []) for i,row in enumerate(rows)):
                 for item in buttons:item.get_parent().remove(item)
@@ -1206,6 +1288,9 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         parent = toplevel if isinstance(toplevel, gtk.Gtk.Window) else None
         dialog = gtk.Gtk.ColorChooserDialog(title='Structure background color', transient_for=parent,
                                            modal=True, destroy_with_parent=True)
+        from p4vasp.i18n import tr
+        from p4vasp.gtk3.mode_view import ModeView
+        dialog.add_button(tr('Reset'), gtk.Gtk.ResponseType.APPLY)
         dialog.set_use_alpha(False)
         rgba = gtk.Gdk.RGBA()
         rgba.red, rgba.green, rgba.blue = window.getBackground()
@@ -1213,7 +1298,10 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         dialog.set_rgba(rgba)
 
         def apply_color(chooser, response):
-            if response == gtk.Gtk.ResponseType.OK:
+            if response == gtk.Gtk.ResponseType.APPLY:
+                window.setBackground(*ModeView.DEFAULT_BACKGROUND)
+                window.setCellColor(*ModeView.DEFAULT_CELL_COLOR)
+            elif response == gtk.Gtk.ResponseType.OK:
                 rgba = chooser.get_rgba()
                 rgb = (rgba.red, rgba.green, rgba.blue)
                 window.setBackground(*rgb)
