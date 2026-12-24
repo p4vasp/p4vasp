@@ -40,6 +40,27 @@ class Movement(unittest.TestCase):
                     restored=Structure();restored.read(StringIO(output.getvalue()))
                     self.assertEqual([list(v) for v in restored.selective],flags)
 
+    def test_skew_cell_scales_cartesian_components(self):
+        from p4vasp.Structure import physical_geometry
+        from p4vasp.cStructure import Structure as Native
+        expected_cell = [[6.,0.,0.], [2.,12.,0.], [0.,3.,20.]]
+        for mode, expected in [('Cartesian', [.2,.6,1.2]), ('Direct', [1.,3.3,6.])]:
+            source = self.structure(mode, '2 3 4')
+            for cls in (Structure, Native):
+                with self.subTest(mode=mode, backend=cls.__module__):
+                    obj = cls(cls(source))
+                    obj.correctScaling()
+                    obj.correctScaling()  # already normalized
+                    self.assertEqual(bool(obj.isDirect()), mode == 'Direct')
+                    self.assertEqual([list(v) for v in obj.basis], expected_cell)
+                    obj.setCarthesian()
+                    for actual, wanted in zip(obj[0], expected):
+                        self.assertAlmostEqual(actual, wanted)
+            move_selected(source, [0], (0,1,0), step=.25)
+            after, cell = physical_geometry(source)
+            self.assertEqual(cell, expected_cell)
+            self.assertAlmostEqual(after[0][1], expected[1]+.25)
+
     def test_no_selection_or_stale_index_does_not_change_structure(self):
         s=self.structure();before=self.physical(s)
         self.assertFalse(move_selected(s,[],(1,0,0)))

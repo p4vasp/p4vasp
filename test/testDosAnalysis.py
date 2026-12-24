@@ -7,6 +7,7 @@ import math
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from dos_projected_fixtures import projected_calculation
@@ -201,7 +202,7 @@ class DosAnalysisTest(unittest.TestCase):
 
     def test_worker_protocol_and_exclusive_metadata_export(self):
         env=dict(os.environ);env.pop('PYTHONPATH',None)
-        process=subprocess.run([str(ROOT/'.venv-science/bin/python'),str(ROOT/'lib/p4vasp/dos_analysis.py')],
+        process=subprocess.run([sys.executable,str(ROOT/'lib/p4vasp/dos_analysis.py')],
             input=json.dumps(dict(path=str(self.folder/'DOSCAR'),atoms=[1],spin='up')),
             text=True,capture_output=True,env=env,timeout=30)
         self.assertEqual(process.returncode,0,process.stderr)

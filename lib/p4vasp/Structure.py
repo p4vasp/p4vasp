@@ -643,8 +643,7 @@ class Structure(ToXMLHelper,Parseable,ToString):
   *Structure* can be treated as an array containing vectors ( *Vector* )
   with coordinates.
 
-  Limitations:
-  the scaling factors in POSCAR file are not implemented yet correctly.
+  Use correctScaling() to normalize a POSCAR before working in angstroms.
     """
     def __init__(self,elem=None):
         """Create *Structure* .
@@ -1082,17 +1081,13 @@ class Structure(ToXMLHelper,Parseable,ToString):
     If in Cartesian coordinates, the positions are transformed in the same way.
         """
 
-        flag=self.isCartesian()
-
-        self.setDirect()
-        self.basis[0]=Vector(self.basis[0][0]*x,self.basis[0][1]*y,self.basis[0][2]*z)
-        self.basis[1]=Vector(self.basis[1][0]*x,self.basis[1][1]*y,self.basis[1][2]*z)
-        self.basis[2]=Vector(self.basis[2][0]*x,self.basis[2][1]*y,self.basis[2][2]*z)
-
-
-        if (self.isCartesian()):
-            for i in range(0,len(self)):
-                self[i] = Vector(x*self[i][0],y*self[i][1],z*self[i][2])
+        factors = (x, y, z)
+        for i, vector in enumerate(self.basis):
+            self.basis[i] = Vector([v*f for v,f in zip(vector, factors)])
+        if self.isCartesian():
+            for i, point in enumerate(self):
+                self[i] = Vector([v*f for v,f in zip(point, factors)])
+        self.updateRecipBasis()
 
     def scaleBasis(self,x,y,z):
         """Changes the size of the system.
@@ -1563,41 +1558,14 @@ class Structure(ToXMLHelper,Parseable,ToString):
         return ns
 
     def correctScaling(self):
-        flag=self.isCartesian()
-        scaling=self.scaling
-        if len(scaling)==1:
-            if scaling[0]!=1.0:
-                self.setDirect()
-                if scaling[0]>0:
-                    s=scaling[0]
-                else:
-                    V0=abs(self.basis[0].cross(self.basis[1])*self.basis[2])
-                    s=pow(abs(scaling[0])/V0,1.0/3.0)
-                self.basis[0]=s*self.basis[0]
-                self.basis[1]=s*self.basis[1]
-                self.basis[2]=s*self.basis[2]
-
-                self.scaling=[1.0]
-                self.updateRecipBasis()
-                if flag:
-                    self.setCartesian()
-        elif len(scaling)==3:
-            self.setDirect()
-            self.basis[0]=scaling[0]*self.basis[0]
-            self.basis[1]=scaling[1]*self.basis[1]
-            self.basis[2]=scaling[2]*self.basis[2]
-            self.scaling=[1.0]
-            self.updateRecipBasis()
-            if flag:
-                setCartesian()
-        else:
-            raise RuntimeError("Bad Structure.scaling: %s"%str(scaling))
+        """Normalize physical lengths while preserving the coordinate mode."""
+        if list(self.scaling) == [1.0]:
+            return
+        self.scale(*_scale_factors(self))
+        self.scaling = [1.0]
 
 
-def physical_geometry(source):
-    """Return positions and cell in Cartesian angstrom, applying POSCAR scaling."""
-    structure = Structure(source)
-    structure.setCarthesian()
+def _scale_factors(structure):
     scale = list(structure.scaling)
     if len(scale) == 1 and math.isfinite(scale[0]) and scale[0] != 0:
         factor = scale[0]
@@ -1609,6 +1577,14 @@ def physical_geometry(source):
         scale = [factor] * 3
     if len(scale) != 3 or any(not math.isfinite(value) or value <= 0 for value in scale):
         raise ValueError("Invalid POSCAR scale.")
+    return scale
+
+
+def physical_geometry(source):
+    """Return positions and cell in Cartesian angstrom, applying POSCAR scaling."""
+    structure = Structure(source)
+    structure.setCarthesian()
+    scale = _scale_factors(structure)
     positions = [[value * factor for value, factor in zip(point, scale)] for point in structure]
     cell = [[value * factor for value, factor in zip(vector, scale)] for vector in structure.basis]
     return positions, cell

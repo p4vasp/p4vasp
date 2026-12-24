@@ -33,6 +33,14 @@ def science_has(module):
 
 
 class Reader(unittest.TestCase):
+    def test_skip_projection_contents(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'vasprun.xml'
+            path.write_text('<modeling><calculation><i name="efermi">2</i>'
+                            '<projected><i name="efermi">99</i></projected>'
+                            '</calculation></modeling>')
+            self.assertEqual(vasprun_light.read(path)['efermi'], 2)
+
     def test_vasprun_light_and_band_edges(self):
         with tempfile.TemporaryDirectory() as tmp:
             data = vasprun_light.read(fx.write_vasprun(tmp))
@@ -113,10 +121,10 @@ class Tools(Base):
             name = '%s.png' % plot
             data = self.call('export_plot_png', {'plot': plot, 'source': source, 'output': name},
                              lambda tool, arguments: asked.append(arguments['output']) or True)
-            image = cairo.ImageSurface.create_from_png(str(self.folder/name))
+            image = cairo.ImageSurface.create_from_png(str(self.folder/'p4vasp_ai'/name))
             self.assertEqual((image.get_width(), image.get_height()), (1000, 700))
-            self.assertEqual(data['files'], [str((self.folder/name).resolve())])
-        self.assertEqual(asked, ['dos.png', 'bands.png', 'convergence.png', 'workfunction.png'])
+            self.assertEqual(data['files'], [str((self.folder/'p4vasp_ai'/name).resolve())])
+        self.assertEqual(asked, ['p4vasp_ai/%s.png' % plot for plot in ('dos', 'bands', 'convergence', 'workfunction')])
         self.assertEqual(self.box.describe('export_plot_png', {'plot': 'dos', 'source': 'run', 'output': 'x.png',
                                                                'emin': -5, 'orbitals': 'd'}),
                          'p4v analyze plot dos run -o x.png --emin -5 --orbitals d')
@@ -126,7 +134,7 @@ class Tools(Base):
         self.assertTrue(error and 'already exists' in text, text)
         text, error = self.box.call('export_plot_png', {'plot': 'dos', 'source': 'run', 'output': 'no.png'}, lambda *a: False)
         self.assertFalse(error)
-        self.assertFalse((self.folder/'no.png').exists())
+        self.assertFalse((self.folder/'p4vasp_ai'/'no.png').exists())
         text, error = self.box.call('export_plot_png', {'plot': 'dos', 'source': '../x', 'output': 'o.png'}, YES)
         self.assertTrue(error and 'outside' in text, text)
         text, error = self.box.call('export_plot_png', {'plot': 'dos', 'source': 'run', 'output': 'o.txt'}, YES)

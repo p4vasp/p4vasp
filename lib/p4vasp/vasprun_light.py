@@ -25,19 +25,33 @@ def _sets(array):
 
 
 def read(path):
+    with open(path, 'rb') as stream:
+        return _read(stream)
+
+
+def _read(stream):
     data = dict(efermi=None, ispin=1, species=[], rec_basis=None, kpoints=[], weights=[], energies=[], forces=[],
                 selective=None, eigenvalues=None, dos=None, nions=None)
     stack = []
-    for event, elem in ET.iterparse(str(path), events=('start', 'end')):
+    projected = None
+    for event, elem in ET.iterparse(stream, events=('start', 'end')):
         if event == 'start':
             stack.append(elem)
+            if elem.tag == 'projected' and projected is None:
+                projected = elem
             continue
         stack.pop()
+        if projected is not None:
+            # Release skipped rows as they close, even inside a very large set.
+            if elem is projected:
+                projected = None
+            else:
+                stack[-1].remove(elem)
+            elem.clear()
+            continue
         tag, name = elem.tag, elem.get('name')
         parent = stack[-1].tag if stack else None
-        if tag == 'projected':
-            elem.clear()
-        elif tag == 'i' and name == 'efermi':
+        if tag == 'i' and name == 'efermi':
             data['efermi'] = float(elem.text)
         elif tag == 'i' and name == 'ISPIN' and any(e.tag == 'parameters' for e in stack):
             data['ispin'] = int(float(elem.text))

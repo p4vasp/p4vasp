@@ -9,6 +9,7 @@ force of the last step against EDIFFG, VASP error messages found in OUTCAR and t
 output logs (each with a short hint), and, for an NEB folder, one line per image.
 """
 import fnmatch
+import math
 import os
 from pathlib import Path
 import re
@@ -71,6 +72,7 @@ KNOWN_ERRORS = (
      'VASP crashed. Often memory or stack size: run "ulimit -s unlimited" in the job script, check NCORE/KPAR.'),
 )
 # Job output logs to scan beside OUTCAR (stdout and stderr of the queue system).
+HAS_MESSAGE = re.compile('|'.join(re.escape(pattern) for pattern, _, _ in KNOWN_ERRORS))
 LOG_PATTERNS = ('vasp.out', 'vasp.log', 'out', 'OUTPUT', 'stdout', 'stderr', 'log', '*.out', '*.log',
                 '*.err', 'slurm-*', '*.o[0-9]*', '*.e[0-9]*')
 LOG_MAX_BYTES = 50*1024*1024
@@ -99,7 +101,8 @@ def read_incar(path):
 
 def number(value, default=None):
     try:
-        return float(str(value).split()[0].replace('d', 'e').replace('D', 'e'))
+        result = float(str(value).split()[0].replace('d', 'e').replace('D', 'e'))
+        return result if math.isfinite(result) else default
     except (TypeError, ValueError, IndexError):
         return default
 
@@ -130,41 +133,52 @@ def read_oszicar(path):
 
 
 def scan_outcar(path):
-    """finished, reached accuracy, last force block (max |F|), messages found, number of lines."""
+    """Only report a maximum from the last complete TOTAL-FORCE table."""
     found = {}
-    finished = accuracy = False
-    forces, block, in_block = None, [], False
+    finished = accuracy = in_block = False
+    forces = nions = None
     try:
         handle = path.open(encoding='utf-8', errors='replace')
     except OSError:
         return None
     with handle:
         for line in handle:
-            if in_block:
-                stripped = line.strip()
-                if stripped.startswith('----'):
-                    if block:
-                        forces, block, in_block = max(block), [], False
-                    continue
-                parts = stripped.split()
-                if len(parts) == 6:
-                    f = [number(x) for x in parts[3:]]
-                    if None not in f:
-                        block.append((f[0]**2+f[1]**2+f[2]**2)**0.5)
-                        continue
-                if block:
-                    forces, block, in_block = max(block), [], False
-                continue
             if 'TOTAL-FORCE' in line:
-                in_block, block = True, []
+                finished = accuracy = False
+                forces = None
+                in_block = True
+                count, maximum = 0, 0.0
                 continue
+            if in_block:
+                if line.lstrip().startswith('----'):
+                    if count:
+                        if nions is None or count == nions:
+                            forces = maximum
+                        in_block = False
+                    continue
+                parts = line.split()
+                if len(parts) == 6:
+                    row = [number(x) for x in parts]
+                    if None not in row:
+                        norm = math.hypot(*row[3:])
+                        if math.isfinite(norm):
+                            maximum = max(maximum, norm)
+                            count += 1
+                            continue
+                # An invalid row invalidates the whole block. Still check for messages.
+                in_block = False
+            if 'NIONS' in line:
+                match = re.search(r'\bNIONS\s*=\s*(\d+)', line)
+                if match:
+                    nions = int(match.group(1))
             if 'General timing and accounting' in line:
                 finished = True
             if 'reached required accuracy' in line:
                 accuracy = True
-            for pattern, name, _hint in KNOWN_ERRORS:
-                if pattern in line:
-                    found[name] = found.get(name, 0)+1
+            if HAS_MESSAGE.search(line):
+                for pattern, name, _hint in KNOWN_ERRORS:
+                    if pattern in line:
+                        found[name] = found.get(name, 0)+1
     return {'finished': finished, 'accuracy': accuracy, 'max_force': forces, 'messages': found}
 
 
@@ -188,18 +202,15 @@ def log_files(directory):
 
 def scan_log(path):
     found = {}
-    accuracy = False
     try:
         with path.open(encoding='utf-8', errors='replace') as handle:
             for line in handle:
-                if 'reached required accuracy' in line:
-                    accuracy = True
                 for pattern, name, _hint in KNOWN_ERRORS:
                     if pattern in line:
                         found[name] = found.get(name, 0)+1
     except OSError:
         pass
-    return found, accuracy
+    return found
 
 
 def image_folders(directory):
@@ -229,8 +240,8 @@ def summary(directory, incar):
     accuracy = bool(outcar and outcar['accuracy'])
     logs = []
     for path in log_files(directory):
-        found, reached = scan_log(path)
-        accuracy = accuracy or reached
+        # Job logs may belong to earlier runs. Use them for diagnostics only.
+        found = scan_log(path)
         if found:
             logs.append(path.name)
         for name, count in found.items():
@@ -261,7 +272,7 @@ def summary(directory, incar):
             result['max_force_note'] = 'largest force on any atom, fixed atoms included'
     result['reached_required_accuracy'] = accuracy
     if ediffg is not None and ediffg < 0 and outcar and outcar['max_force'] is not None:
-        result['force_below_EDIFFG'] = outcar['max_force'] <= abs(ediffg)
+        result['force_below_EDIFFG'] = outcar['max_force'] < abs(ediffg)
     if messages:
         hints = {name: hint for _pattern, name, hint in KNOWN_ERRORS}
         result['errors_found'] = [{'message': name, 'times': count, 'hint': hints[name]}
@@ -271,6 +282,8 @@ def summary(directory, incar):
     # A one-word verdict the model can lead with.
     if outcar is None and steps is None:
         status = 'not started (no OUTCAR or OSZICAR)'
+    elif open_count and outcar and outcar['finished']:
+        status = 'OUTCAR finished but OSZICAR has an unfinished step, convergence not confirmed'
     elif outcar is not None and outcar['finished']:
         ibrion = int(number(incar.get('IBRION'), 0 if nsw > 0 else -1))
         if nsw > 0 and ibrion in (1, 2, 3):
@@ -283,7 +296,7 @@ def summary(directory, incar):
         else:
             status = 'finished'
         if steps and steps[-1][0] >= nelm:
-            status += '; the last electronic step hit NELM (not converged)'
+            status += '; the last electronic step hit NELM (electronic convergence unconfirmed)'
     else:
         status = 'stopped or still running (OUTCAR has no final timing section)'
     result['status'] = status

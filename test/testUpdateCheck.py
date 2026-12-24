@@ -191,19 +191,24 @@ class GitUpdate(Home):
 
     def test_automatic_off(self):
         # This file lives in test/, so a window it starts never checks by itself.
-        self.assertTrue(uc.automatic_off())
         main = sys.modules['__main__']
         saved = getattr(main, '__file__', None)
+        previous = os.environ.pop('P4VASP_NO_UPDATE_CHECK', None)
         try:
+            main.__file__ = __file__
+            self.assertTrue(uc.automatic_off())
             main.__file__ = os.path.join(self.home, 'p4v.py')
-            os.environ.pop('P4VASP_NO_UPDATE_CHECK', None)
             self.assertFalse(uc.automatic_off())
             os.environ['P4VASP_NO_UPDATE_CHECK'] = '1'
             self.assertTrue(uc.automatic_off())
         finally:
             os.environ.pop('P4VASP_NO_UPDATE_CHECK', None)
+            if previous is not None:
+                os.environ['P4VASP_NO_UPDATE_CHECK'] = previous
             if saved is not None:
                 main.__file__ = saved
+            else:
+                del main.__file__
 
 
 if __name__ == '__main__':

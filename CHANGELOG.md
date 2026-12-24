@@ -30,6 +30,15 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.23.1] - 2026-12-23
+
+- Fixed native vector and matrix cleanup during Python shutdown.
+- Corrected three-factor POSCAR scaling for skew cells and Cartesian coordinates in Python and the native viewer. Source installations need to rebuild the native extension.
+- The AI run checker now ignores old job logs as proof of convergence, discards incomplete force tables and treats NELM as a limit. Large projected sections in the lightweight XML reader now use less memory.
+- 修复 Python 退出时原生向量和矩阵的清理错误。
+- 修正 Python 和原生查看器对非正交晶胞及笛卡尔坐标的 POSCAR 三因子缩放。源码安装需要重新编译原生扩展。
+- AI 计算检查不再用旧作业日志判断收敛，不使用残缺的力表，也不单凭达到 NELM 判断失败。轻量 XML 读取器跳过大型投影数据时占用更少内存。
+
 ## [1.23.0] - 2026-12-22
 
 ### Added / 新增

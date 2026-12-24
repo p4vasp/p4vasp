@@ -270,10 +270,11 @@ class Vector(p4vasp.matrix.Vector):
         "The same as *self[i]=value*"
         setVecElement3d(self.pointer,i,value)
 
-    def __del__(self):
+    # Keep the native function alive when shutdown clears module globals.
+    def __del__(self, release=deletevec3d):
         "Destroys the vector."
         if self.pointer and (not self.isref):
-            deletevec3d(self.pointer)
+            release(self.pointer)
         self.pointer=None
 
 
@@ -496,10 +497,11 @@ class Matrix(p4vasp.matrix.Matrix):
         identitymat3d(self.pointer)
         return self
 
-    def __del__(self):
+    # Keep the native function alive when shutdown clears module globals.
+    def __del__(self, release=deletemat3d):
         "Destroys the matrix."
         if self.pointer and (not self.isref):
-            deletemat3d(self.pointer)
+            release(self.pointer)
         self.pointer=None
 
     def __getitem__(self,i):

@@ -26,7 +26,7 @@ class ReplayTest(unittest.TestCase):
                              floor='250',energy='-15.2',imaginary_tolerance='0')
                 result=thermochemistry(request)
                 report,script=save_thermochemistry(root/(model+'.json'),data,result)
-                self.assertEqual(json.loads(report.read_text())['source'],str(path))
+                self.assertEqual(json.loads(report.read_text())['source'],str(path.resolve()))
                 path.unlink();(path.parent/'POSCAR').unlink()
                 env=dict(os.environ);env.pop('PYTHONPATH',None);env.pop('P4VASP_HOME',None)
                 output=root/(model+' rerun.json')

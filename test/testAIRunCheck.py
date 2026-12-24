@@ -67,6 +67,44 @@ class RunCheckTests(Folder):
         self.assertEqual(result['incar']['NELM'], '5')
         self.assertNotIn('ionic_steps_that_hit_NELM', result)
 
+    def test_stale_job_log_cannot_confirm_relaxation(self):
+        (self.folder/'OUTCAR').write_text(outcar([.5], accuracy=False))
+        (self.folder/'slurm-old.out').write_text('reached required accuracy')
+        result = run_check.check(self.folder)
+        self.assertFalse(result['reached_required_accuracy'])
+        self.assertIn('not confirmed', result['status'])
+
+    def test_invalid_last_force_table_never_reuses_an_earlier_step(self):
+        prefix = outcar([.01], finished=False, accuracy=False)
+        for rows in ('0 0 0 0 0 .01\n', '0 0 0 ***** 0 0\n0 0 0 0 0 .01\n-----\n',
+                     '0 0 0 0 0 nan\n-----\n', '0 0 0 0 0 1e200\n'):
+            (self.folder/'OUTCAR').write_text(prefix+' POSITION TOTAL-FORCE (eV/Angst)\n-----\n'+rows)
+            result = run_check.check(self.folder)
+            self.assertNotIn('last_max_force_eV_per_A', result)
+            self.assertNotIn('force_below_EDIFFG', result)
+
+    def test_count_mismatch_and_unfinished_step(self):
+        (self.folder/'OUTCAR').write_text(outcar([.01], extra='NIONS = 3'))
+        (self.folder/'OSZICAR').write_text(oszicar(1, [3])+'DAV: 1 -10.0\n')
+        result = run_check.check(self.folder)
+        self.assertNotIn('last_max_force_eV_per_A', result)
+        self.assertIn('not confirmed', result['status'])
+
+    def test_equality_and_nelm_are_not_proof_of_convergence(self):
+        (self.folder/'OUTCAR').write_text(outcar([.03], accuracy=False))
+        (self.folder/'OSZICAR').write_text(oszicar(1,[5]))
+        result = run_check.check(self.folder)
+        self.assertFalse(result['force_below_EDIFFG'])
+        self.assertIn('hit NELM', result['status'])
+        self.assertNotIn('(not converged)', result['status'])
+
+    def test_nonfinite_output_is_not_json_data(self):
+        (self.folder/'INCAR').write_text('NSW=nan; NELM=inf; IMAGES=nan')
+        (self.folder/'OSZICAR').write_text(' 1 F= NaN E0= Inf\n')
+        result = run_check.check(self.folder)
+        json.dumps(result, allow_nan=False)
+        self.assertIsNone(result['last_energy_F_eV'])
+
     def test_nsw_nelm_and_errors(self):
         (self.folder/'OSZICAR').write_text(oszicar(3, [5, 2, 5]))
         (self.folder/'OUTCAR').write_text(outcar([0.9, 0.5, 0.3], accuracy=False))

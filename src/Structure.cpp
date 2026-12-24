@@ -112,6 +112,7 @@ Structure::Structure(Structure *p){
   if (p->comment!=NULL){
     comment = ::clone(p->comment);
   }
+  scaling_flag=p->scaling_flag;
   memcpy(&scaling[0],&p->scaling[0],3*sizeof(double));
   memcpy(&basis[0],&p->basis[0],9*sizeof(double));
   basis1=&basis[0];
@@ -274,18 +275,21 @@ void Structure::correctScaling(){
     }
   }
   else if (scaling_flag==3){
-    setDirect();
-    mul3(basis1,scaling[0]);
-    mul3(basis2,scaling[1]);
-    mul3(basis3,scaling[2]);
-    scaling[0]=1.0;
-    scaling[1]=1.0;
-    scaling[2]=1.0;
+    // POSCAR's three factors scale Cartesian components, including
+    // off-diagonal terms of a skew cell. Fractional coordinates stay fixed.
+    for (int axis=0; axis<3; ++axis){
+      basis1[axis]*=scaling[axis];
+      basis2[axis]*=scaling[axis];
+      basis3[axis]*=scaling[axis];
+      if (flag){
+        for (long i=0; i<total_number_of_atoms; ++i){
+          positions[3*i+axis]*=scaling[axis];
+        }
+      }
+      scaling[axis]=1.0;
+    }
     scaling_flag=1;
     updateRecipBasis();
-    if (flag){
-      setCarthesian();
-    }
   }
 }
 
@@ -937,6 +941,7 @@ void Structure::setStructure(Structure *p){
   if (p->comment!=NULL){
     comment = ::clone(p->comment);
   }
+  scaling_flag=p->scaling_flag;
   memcpy(&scaling[0],&p->scaling[0],3*sizeof(double));
   memcpy(&basis[0],&p->basis[0],9*sizeof(double));
   basis1=&basis[0];
