@@ -30,6 +30,16 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.25.0] - 2026-12-24
+
+- Set the energy range beside the DOS toolbar icons. Press Enter or ✓ to apply it, or ↺ to restore the full range.
+- Changing the plot's energy range updates Emin and Emax in the analysis panel. You can still edit those fields independently and click Analyze DOS when ready.
+- The camera and Graph → Export can save visible DOS curves as CSV alongside a PNG, with an optional Python plotting script. The CSV preserves spin signs and curve scaling and marks interpolated boundary points. The script requires Matplotlib.
+
+- 在 DOS 工具栏图标旁设置能量范围，按 Enter 或点击 ✓ 应用，点击 ↺ 恢复完整范围。
+- 左图能量范围变化时，右侧分析面板的 Emin 和 Emax 自动同步。也可单独修改右侧范围，点击 Analyze DOS 开始计算。
+- 通过相机按钮或 Graph → Export 导出 PNG 时，可同时保存可见 DOS 曲线的 CSV 和 Python 绘图脚本。CSV 保留自旋正负号和曲线倍率，并标记边界插值点。运行脚本需要 Matplotlib。
+
 ## [1.24.0] - 2026-12-23
 
 - Rotate combines X, Y and Z in one panel. Choose an axis and adjust the step (15° by default), then use the curved arrows to rotate the view.
