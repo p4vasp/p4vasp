@@ -32,8 +32,8 @@ class Credits(unittest.TestCase):
         from p4vasp.version import VERSION, DISPLAY_VERSION, version_text
         if VERSION == '1.18.5':
             self.assertEqual(DISPLAY_VERSION, '1.18.5_king')
-        if VERSION == '1.26.2':
-            self.assertEqual(DISPLAY_VERSION, '1.26.2_CHRISTMAS')
+        if VERSION in ('1.26.2', '1.26.3'):
+            self.assertEqual(DISPLAY_VERSION, VERSION + '_CHRISTMAS')
         self.assertIn('p4vasp '+DISPLAY_VERSION+'<', about_markup(SimpleNamespace(p4vasp_home='test')))
         self.assertEqual(version_text(display=True).split()[1], DISPLAY_VERSION)
         self.assertEqual(version_text().split()[1], VERSION)

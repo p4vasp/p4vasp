@@ -172,5 +172,15 @@
     "features": [
       "dos_range"
     ]
+  },
+  {
+    "who": "AI-vasp",
+    "qq": "1106151494",
+    "donate": "",
+    "suggestion": "反馈 Windows 版打开 vasprun.xml 时闪退的问题",
+    "date": "2026-12-24",
+    "features": [
+      "windows_xml"
+    ]
   }
 ]

@@ -89,7 +89,7 @@ import os.path
 import os
 import time
 import traceback
-import urllib.parse
+from p4vasp.dropped_paths import uri_to_path
 
 try:
     import _cp4vasp
@@ -602,12 +602,12 @@ class Frame(SystemListListener):
     def load_system_selected(self,*arg):
         w=self.load_system_fileselection
         path=w.get_filename()
+        if path and path.startswith("file:"):
+            # Decode drive letters and UNC hosts exactly as for dropped files.
+            path=uri_to_path(path)
         if not path:
             msg().error("No file or directory was selected.")
             return
-        # GTK3 may return a file URI rather than a local filesystem path.
-        if path.startswith("file:"):
-            path=urllib.parse.unquote(urllib.parse.urlparse(path).path)
         path=os.path.abspath(path)
         if not os.path.exists(path):
             msg().error("Selected path does not exist: %s"%path)
@@ -730,6 +730,14 @@ class Frame(SystemListListener):
         self.connect_signals(xml)
         self.load_system_fileselection=xml.get_widget("load_system_fileselection")
         self.load_system_fileselection.show_after_open=show
+        from p4vasp.gtk3.suggestion_marks import badge
+        mark=badge('windows_xml')
+        if mark is not None:
+            row=gtk.Gtk.Box(spacing=3)
+            row.pack_start(gtk.Gtk.Label(label="vasprun.xml"),False,False,0)
+            row.pack_start(mark,False,False,0)
+            row.show_all()
+            self.load_system_fileselection.set_extra_widget(row)
         self.load_system_fileselection.set_filename(self.last_system_path)
         self.load_system_fileselection.show()
     def show_save_system_fileselection(self,*arg, target=None):

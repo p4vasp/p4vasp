@@ -1,9 +1,6 @@
 name: Windows vasprun checks
 on:
   workflow_dispatch:
-  push:
-    branches: [p4vasp-py3]
-    paths: ['.github/workflows/windows-vasprun.yml']
 permissions:
   contents: read
 jobs:

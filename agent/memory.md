@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-24 • 1.26.3_CHRISTMAS fixes Windows Unicode XML opens. Rebuild the native extension. The published 1.26.2 EXE reproduced 0xc0000409 on a Chinese path. [Windows test, local checks and scope](update_history/update_2026_12_24.md#windows-xml-open).
+
 2026-12-24 • 1.26.2_CHRISTMAS uses release-specific startup art and credits 小王 on the DOS energy range. Numeric version and tag stay compatible with Windows updates. [Checks and scope](update_history/update_2026_12_24.md#christmas-edition).
 
 2026-12-24 • 1.26.1 updates the AI chat guide with POTCAR terminal examples, DOS range and export, structure controls and file browsing. Maintain ai/guide.py and Chinese catalogs together. [Checks and limits](update_history/update_2026_12_24.md#ai-chat-guide-refresh).

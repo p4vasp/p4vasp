@@ -129,6 +129,45 @@ def main(args):
     os._exit(result)
 
 
+def check_xml_open(frame, out):
+    """Exercise the actual chooser and drop handlers with distinct Unicode paths."""
+    import runpy
+    from types import SimpleNamespace
+    from p4vasp.SystemPM import getCurrentSystemPM
+    from p4vasp.gtk3 import Gtk
+    from p4vasp.gtk3.file_drop import dropped_paths, URI_INFO
+
+    fixtures = (Path(sys._MEIPASS)/'diagnostic-fixtures' if getattr(sys, 'frozen', False)
+                else Path(__file__).resolve().parents[2]/'test')
+    make = runpy.run_path(str(fixtures/'dos_projected_fixtures.py'))['projected_calculation']
+    source = make(out/'fixture', xml=True)/'vasprun.xml'
+    data = source.read_bytes().replace(b'><', b'>\r\n<')
+    for mode in ('open', 'drop'):
+        path = out/('中文 计算 '+mode)/'vasprun.xml'
+        path.parent.mkdir()
+        path.write_bytes(data)
+        if mode == 'open':
+            frame.show_load_system_fileselection()
+            chooser = frame.load_system_fileselection
+            chooser.set_filename(str(path))
+            deadline = time.monotonic() + 8
+            while not chooser.get_filename() or Path(chooser.get_filename()) != path:
+                if time.monotonic() >= deadline:
+                    raise AssertionError('File chooser did not select the Unicode XML path')
+                Gtk.main_iteration_do(False)
+                time.sleep(.005)
+            chooser.ok_button.clicked()
+            assert not chooser.get_visible()
+        else:
+            selection = SimpleNamespace(get_uris=lambda: [path.as_uri()])
+            frame.openDroppedPathsByUser(dropped_paths(selection, URI_INFO))
+        current = getCurrentSystemPM()
+        assert Path(current.URL) == path, (mode, current.URL, path)
+        assert current.NAME == 'Synthetic projected DOS'
+        assert len(current.INITIAL_STRUCTURE) == 2
+        assert current.E_FERMI == 2.
+
+
 def prepare_gui_check(args):
     """Arm a bounded startup check, then let the real application initialize."""
     if len(args) != 1:
@@ -180,6 +219,9 @@ def prepare_gui_check(args):
             surface=cairo.ImageSurface(cairo.FORMAT_ARGB32,widget.get_allocated_width(),widget.get_allocated_height())
             widget.draw(cairo.Context(surface));surface.write_to_png(str(out/'cairo-show.png'))
             result['checks']=['embedded startup structure','toolbar Show displays Cairo model in the main window']
+            check_xml_open(frame, out)
+            assert not errors, '\n'.join(errors)
+            result['checks'].append('Unicode vasprun.xml: File/Open and dropped file URI, structure and Fermi energy')
             result.update(ok=True, width=w, height=h)
             status = 0
         except BaseException:

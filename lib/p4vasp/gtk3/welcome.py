@@ -6,9 +6,9 @@ from pathlib import Path
 import cairo
 from gi.repository import Pango, PangoCairo
 
-from p4vasp.version import VERSION
+from p4vasp.version import DISPLAY_VERSION
 
-_CHRISTMAS = VERSION == '1.26.2'
+_CHRISTMAS = DISPLAY_VERSION.endswith('_CHRISTMAS')
 
 ACCENT = (.16, .45, .78)       # "py3" badge and cell frame
 INK = (.16, .18, .22)

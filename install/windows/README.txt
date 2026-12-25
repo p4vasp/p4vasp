@@ -8,6 +8,10 @@ An independent clean-machine acceptance check is still required.
 For errors or command-line PNG export, use p4v.exe.
   p4v.exe POSCAR -o image.png
 
+Open vasprun.xml via File > Load system, drop it on the main window,
+or pass the quoted path to p4vasp.exe. Version 1.26.3 fixes a crash on
+non-ASCII folder names. Replace the full package when upgrading.
+
 VASP tools (1.0.0 and newer builds), no window, in a terminal:
   p4v.exe tools
   p4v.exe energy C:\path\to\calculations --csv energy.csv

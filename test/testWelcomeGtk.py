@@ -74,8 +74,8 @@ assert ink(applet.view) > .02, 'welcome screen not drawn'
 from unittest.mock import patch
 from p4vasp.gtk3 import welcome
 assert welcome._artwork() is not None
-from p4vasp.version import VERSION
-if VERSION == '1.26.2':
+from p4vasp.version import DISPLAY_VERSION
+if DISPLAY_VERSION.endswith('_CHRISTMAS'):
     assert (welcome._artwork().get_width(), welcome._artwork().get_height()) == (1792, 1344)
 if os.environ.get('WELCOME_SCREENSHOT'):
     window.get_pixbuf().savev(os.environ['WELCOME_SCREENSHOT'], 'png', [], [])

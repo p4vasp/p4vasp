@@ -30,6 +30,14 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.26.3] - 2026-12-24
+
+- **p4vasp 1.26.3_CHRISTMAS** fixes a Windows crash when opening vasprun.xml in folders with Chinese or other non-ASCII names. The native XML reader now opens Unicode paths in binary mode and checks for file access errors.
+- File selection and drag-and-drop now use the same Windows file URI handling. Thanks to AI-vasp for reporting the crash.
+
+- **p4vasp 1.26.3_CHRISTMAS** 修复 Windows 版打开中文等非 ASCII 路径下的 vasprun.xml 时闪退的问题。底层 XML 读取器使用 Unicode 路径和二进制模式，并检查文件读写错误。
+- 文件选择和拖放使用相同的 Windows 文件 URI 处理方式。感谢 AI-vasp 反馈闪退问题。
+
 ## [1.26.2] - 2026-12-24
 
 - **p4vasp 1.26.2_CHRISTMAS** features Christmas artwork on the startup page. The Windows update version stays numeric.

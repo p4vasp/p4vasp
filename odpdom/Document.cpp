@@ -124,7 +124,7 @@ ODPDocumentParent::ODPDocumentParent(char *text,long len):ODPDocument(text,len){
 
 ODPDocumentParent::~ODPDocumentParent(){
   printf("ODPDocumentParent::~ODPDocumentParent()\n");
-  delete text;
+  delete[] text;
   text=NULL;
 }
 

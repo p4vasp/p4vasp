@@ -11,7 +11,7 @@ source ~/.zshrc    # macOS 默认 zsh；Bash 使用 source ~/.bashrc
 
 查看版本号 / Show the version: `p4v --version`（规则见 [CHANGELOG](../CHANGELOG.md)）。
 
-圣诞版在关于窗口和命令行显示为 `1.26.2_CHRISTMAS`。Windows 更新和标签使用数字版本 `1.26.2`。 / About and the CLI show `1.26.2_CHRISTMAS` for the Christmas edition. The Windows updater uses `1.26.2` and the tag is `v1.26.2`.
+圣诞版在关于窗口和命令行显示为 `1.26.3_CHRISTMAS`。Windows 更新和标签使用数字版本 `1.26.3`。 / About and the CLI show `1.26.3_CHRISTMAS` for the Christmas edition. The Windows updater uses `1.26.3` and the tag is `v1.26.3`.
 
 在计算文件所在目录运行，文件名可替换成实际路径。
 

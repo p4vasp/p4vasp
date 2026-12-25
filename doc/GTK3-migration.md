@@ -1,5 +1,16 @@
 # GTK3 runtime migration
 
+## Windows vasprun.xml paths (1.26.3)
+
+File → Load system uses frame.glade and gtk3.FileSelection. File URIs and
+drops use dropped_paths.uri_to_path. The native ODP reader uses UTF-16
+paths on Windows and binary input on all platforms. Rebuild the native
+extension after updating sources. Run testXmlOpen with the rebuilt module.
+Packaged --check-gui exercises the chooser and drop callback on different
+Unicode paths. After publication, run Windows vasprun checks in Actions to
+test the downloaded ZIP on synthetic XML files. Explorer pointer gestures
+and display hardware still require separate interactive verification.
+
 ## Settings menu for element data (2026-12-01)
 
 Removed the legacy File → Save Settings resource item and its unused signal
