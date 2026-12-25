@@ -77,6 +77,12 @@ def library_label(folder):
 
 def choose_library(config, requested=None, root=None, *, allow_repository=False):
     value = requested or config['library']
+    if not value and root is None:
+        value = os.environ.get('QROB_POTCAR_DIR')
+        if not value:
+            home = Path.home()/'.qrob'/'potcars'
+            if potentials(home):
+                return home.resolve()
     if value:
         direct = Path(value).expanduser()
         base = Path(root) if root is not None else library_root()
@@ -104,15 +110,27 @@ def choose_library(config, requested=None, root=None, *, allow_repository=False)
     raise ValueError('Several libraries found. Select one in Generate POTCAR, or use --library PATH.')
 
 
-def preferred(config, library, symbol):
+def preference_keys(library):
+    """Read renamed libraries first so the current location takes precedence."""
     library = Path(library).resolve()
-    default = config['recommendation']['standard'].get(symbol, '')
     if library == (library_root()/DEFAULT_LIBRARY).resolve():
         for name in ('potcars', '6.4'):
             old = library_root()/name
             if not old.exists():
-                default = config['preferences'].get(str(old.resolve()), {}).get(symbol, default)
-    return config['preferences'].get(str(library), {}).get(symbol, default)
+                yield str(old.resolve())
+    yield str(library)
+
+
+def overrides_for(config, library):
+    choices = {}
+    for key in preference_keys(library):
+        choices.update(config['preferences'].get(key, {}))
+    return {symbol: name for symbol, name in choices.items()
+            if name != config['recommendation']['standard'].get(symbol)}
+
+
+def preferred(config, library, symbol):
+    return overrides_for(config, library).get(symbol, config['recommendation']['standard'].get(symbol, ''))
 
 
 def save_preferences(store, library, choices=None, remember=True, expected=None):
@@ -125,7 +143,11 @@ def save_preferences(store, library, choices=None, remember=True, expected=None)
     for symbol, name in (choices or {}).items():
         check_name(name, symbol)
         if name not in available: raise ValueError('Potential not found: '+name)
-        config['preferences'].setdefault(library, {})[symbol] = name
+        if name == config['recommendation']['standard'].get(symbol):
+            for key in preference_keys(library):
+                config['preferences'].get(key, {}).pop(symbol, None)
+        else:
+            config['preferences'].setdefault(library, {})[symbol] = name
     return store.save('potcar', json.dumps(config, ensure_ascii=False, indent=2)+'\n', original)
 
 

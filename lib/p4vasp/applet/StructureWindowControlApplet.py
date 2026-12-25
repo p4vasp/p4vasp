@@ -284,7 +284,8 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                     first.insert(item, -1); buttons.append(item)
                     continue
                 if name == 'potcar_button':
-                    item = gtk.Gtk.ToolButton(label='Generate POTCAR', icon_widget=gtk.Gtk.Label(label='POTCAR'))
+                    item = gtk.Gtk.ToolButton(label='Generate POTCAR', icon_widget=Icon('potcar', VIEW_ICON_SIZE))
+                    item.get_accessible().set_name('Generate POTCAR')
                     item.set_name(name)
                     item.set_tooltip_text('Generate POTCAR beside the loaded structure using saved defaults')
                     def generate_potcar(*_):
@@ -452,10 +453,9 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         icon_spacing.load_from_data(b'button { min-width: 24px; min-height: 24px; padding: 6px; }')
         for item in buttons:
             item.set_homogeneous(False)
-            if item.get_name() != 'potcar_button':
-                button = item.get_child()
-                button.get_style_context().add_provider(icon_spacing, gtk.Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-                icon_buttons.add_widget(button)
+            button = item.get_child()
+            button.get_style_context().add_provider(icon_spacing, gtk.Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+            icon_buttons.add_widget(button)
 
         wrap_pending=False
 

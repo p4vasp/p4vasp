@@ -1,6 +1,27 @@
 p4vasp
 ==========================
 
+## Cluster POTCAR
+
+From a source checkout, use `python3 bin/pp.py --help` with plain Python 3.11+.
+No GTK, ASE or QRob installation is required. For a persistent launcher run
+
+```bash
+bash install/install_cluster.sh
+export PATH="$HOME/.local/bin:$PATH"
+p4v pp --library /path/to/potcars
+p4v pp --list Cu
+```
+
+Keep the checkout in place. The installer leaves an existing launcher alone.
+Supply your own licensed library. An optional private `cluster/files/potcars.tar.gz`
+may contain `Cu/POTCAR` or `potcars/Cu/POTCAR` and similar regular files.
+The installer skips extraction if a library is configured, found under
+`database/`, or already exists at `~/.qrob/potcars`. No potentials are bundled.
+The desktop and CLI share p4vasp settings. Without a saved path, an exported
+`QROB_POTCAR_DIR` takes precedence over `~/.qrob/potcars` and then `database/`.
+See the [POTCAR guide](../doc/potcar-zh.md) for defaults and generation.
+
 Copyright notes:
 
 The original p4vasp software is distributed under the GNU General Public License version 2 (GPLv2).

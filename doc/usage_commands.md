@@ -51,6 +51,10 @@ p4v sortz CONTCAR                  # 各元素内按 z 排序 → CONTCAR.sorted
 
 ```bash
 p4v pp --library ~/.qrob/potcars  # 保存默认库，不生成 POTCAR
+p4v pp --list Cu     # 查看可用赝势，* 标记当前选择
+p4v pp --default Cu O_h  # 按库内目录名设置默认值
+p4v pp --defaults    # 对照自选值与 VASP Wiki 推荐值
+p4v pp --default Cu_pv  # 恢复 Cu 推荐值
 p4v pp --library PATH --poscar POSCAR  # 临时指定库并生成 POTCAR
 p4v pp              # 按当前目录 POSCAR 和保存的默认种类生成
 p4v pp Cu O H       # 手动指定物种顺序
@@ -58,8 +62,8 @@ p4v pp Cu_pv O H    # 明确指定赝势变体
 ```
 
 `p4v potcar` 与 `p4v pp` 等价；已有 POTCAR 默认不覆盖，明确替换加 `--force`。
-首次需将自己的赝势放入 `database/potpaw_PBE.64/`；多库时在生成窗口保存默认库。
-图形界面可点击结构工具栏末尾的 POTCAR，直接在载入结构的目录生成并显示信息表。
+未保存库时依次查找 `QROB_POTCAR_DIR`、`~/.qrob/potcars` 和项目的 `database/`。
+图形界面可点击结构工具栏末尾的原子轨道图标（POTCAR），直接在载入结构的目录生成并显示信息表。
 参见 [POTCAR 指南](potcar-zh.md)。
 
 从 POSCAR 导出俯视图和侧视图，无需打开图形窗口：

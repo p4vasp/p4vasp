@@ -323,6 +323,23 @@ def draw_background(cr, c):
         _dot(cr, x, y, 1.85, color)
 
 
+def draw_potcar(cr, c):
+    """Atom with three tilted electron orbits."""
+    cr.save()
+    cr.translate(12, 12)
+    cr.set_line_width(1.35)
+    for angle in (0, math.pi/3, -math.pi/3):
+        cr.save()
+        cr.rotate(angle)
+        cr.scale(10, 4)
+        cr.arc(0, 0, 1, 0, TAU)
+        cr.restore()
+        _stroke(cr, c['ink'])
+    _dot(cr, 0, 0, 2.3, c['accent'])
+    _dot(cr, 5, -8.66, 1.9, c['warm'])
+    cr.restore()
+
+
 def draw_camera(cr, c):
     _rounded(cr, 3, 7, 18, 13, 2.5); _stroke(cr, c['ink'])
     _line(cr, (8, 7), (9.5, 4.5), (14.5, 4.5), (16, 7)); _stroke(cr, c['ink'])

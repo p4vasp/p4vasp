@@ -104,7 +104,7 @@ class ElementPotential(Gtk.Box):
         if not name: return None
         library = str(self.library.path())
         current = settings(self.store)
-        if current['library'] == library and current['preferences'].get(library, {}).get(self.symbol) == name:
+        if current['library'] == library and preferred(current, library, self.symbol) == name:
             return None
         result = save_preferences(self.store, self.library.path(), {self.symbol: name}, expected=self.expected)
         self.expected = self.store.read('potcar')[1]

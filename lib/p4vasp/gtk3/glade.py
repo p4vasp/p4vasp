@@ -359,7 +359,15 @@ class XML:
         if class_name == "GtkImageMenuItem":
             return gtk.ImageMenuItem()
         if class_name == "GtkOptionMenu":
-            return gtk.OptionMenu()
+            menu = gtk.OptionMenu()
+            if widget_id == "system_menu":
+                # Long paths must leave room for the adjacent atom selection.
+                from gi.repository import Pango
+                for cell in menu.get_cells():
+                    cell.set_property("ellipsize", Pango.EllipsizeMode.MIDDLE)
+                    cell.set_property("max-width-chars", 24)
+                menu.connect("changed", lambda combo: combo.set_tooltip_text(combo.get_active_text()))
+            return menu
         if class_name == "GtkToolbar":
             return Gtk.Toolbar()
         if class_name in ("GtkToolButton", "button"):

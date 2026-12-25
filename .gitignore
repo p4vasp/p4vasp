@@ -54,3 +54,7 @@ POTCAR
 /database/potpaw_*/*
 !/database/potpaw_*/README.md
 /.ai-packages/
+
+# Private cluster PAW library
+/cluster/files/potcars.tar.gz
+/cluster/files/potcars/

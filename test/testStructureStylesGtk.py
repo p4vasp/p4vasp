@@ -58,7 +58,11 @@ def check(folder):
         items = [item for row in rows for item in row.get_children()]
         assert [item.get_name() for item in items] == names
         sizes = {(item.get_child().get_allocated_width(), item.get_child().get_allocated_height())
-                 for item in items if item.get_name() != 'potcar_button'}
+                 for item in items}
+        potcar = items[-1]
+        assert potcar.get_icon_widget().icon_name == 'potcar' and potcar.get_icon_widget().get_mapped()
+        assert 'POTCAR' in potcar.get_accessible().get_name()
+        assert 'POTCAR' in potcar.get_child().get_tooltip_text()
         assert len(sizes) == 1, sizes
         assert items[1].get_parent() is items[2].get_parent()
         for item in items:
@@ -66,6 +70,9 @@ def check(folder):
             left = item.translate_coordinates(row, 0, 0)[0]
             assert item.get_mapped() and item.get_allocated_width() > 1
             assert 0 <= left and left + item.get_allocated_width() <= row.get_allocated_width()
+    with patch('p4vasp.gtk3.potcar.generate_from_view') as generate:
+        potcar.emit('clicked')
+        generate.assert_called_once_with(host, owner.system)
     indicator = tools.sphere_button.get_child()
     assert indicator.get_visible_child_name() == 'sphere'
     size_before = tools.sphere_button.get_allocated_width()

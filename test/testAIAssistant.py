@@ -73,7 +73,9 @@ class ToolTests(Folder):
             self.assertEqual(direct_topics(question, offline=True), [topic], question)
         for question in ('/help pp', '怎么通过命令行生成POTCAR？', '怎麼產生POTCAR？'):
             commands = [line for line in direct_reply(question).splitlines() if line.startswith('p4v ')]
-            self.assertEqual(commands, ['p4v pp --library ~/.qrob/potcars', 'p4v pp', 'p4v pp Cu O',
+            self.assertEqual(commands, ['p4v pp --library ~/.qrob/potcars', 'p4v pp --list Cu',
+                                        'p4v pp --default Cu O_h', 'p4v pp --defaults',
+                                        'p4v pp --default Cu_pv', 'p4v pp', 'p4v pp Cu O',
                                         'p4v pp --library PATH --poscar POSCAR'])
         self.assertIn('Emin', direct_reply('/help dos range'))
         self.assertIn('Matplotlib', direct_reply('/help dos-export'))

@@ -90,6 +90,10 @@ TOPICS = {
     'pp': (
         'Generate POTCAR from the command line',
         'If needed, save your local library path once in a terminal. Replace the example path with your own.\np4v pp --library ~/.qrob/potcars',
+        'List Cu variants (* marks the current choice)\np4v pp --list Cu',
+        'Set defaults by exact folder name\np4v pp --default Cu O_h',
+        'Compare your defaults with the VASP Wiki\np4v pp --defaults',
+        'Restore the Wiki choice for Cu\np4v pp --default Cu_pv',
         'In the calculation folder containing POSCAR, run this to create POTCAR in the same species order. Existing files are protected.\np4v pp',
         'Alternatively, specify the species in POSCAR order, for example Cu then O. Use Cu_pv instead of Cu to request that variant.\np4v pp Cu O',
         'To generate with another library just once, replace PATH below. The saved default stays unchanged.\np4v pp --library PATH --poscar POSCAR'),
@@ -163,6 +167,8 @@ def direct_topics(question, *, offline=False):
     if re.search(r'(?a:\bpotcars?\b|\bp4v\s+(?:pp|potcar)\b)|赝势库|贗勢庫', text):
         setup = re.search(r'library|folder|path|directory|repository|库|庫|路径|路徑', text)
         generate = re.search(r'generate|create|assemble|write|make|生成|产生|產生|创建|建立', text)
+        if re.search(r'--list|defaults?|默认|預設', text) and not setup:
+            return ['pp']
         if setup and not generate:
             return ['potcar']
         if generate or re.search(r'p4v (?:pp|potcar)|command|命令|指令', text) or offline or explicit:

@@ -8,6 +8,21 @@ p4v pp --library ~/.qrob/potcars
 
 请替换为已有的本地目录，例如含有 `O/POTCAR`、`Cu_pv/POTCAR` 的目录。若目录下只有一套可用的版本子目录，保存该子目录的绝对路径。若有多套，命令列出候选路径，需指定其中一套。路径无效或选择不明确时保留原设置。添加 `--json` 可获取保存的路径。
 
+## 元素默认值（开发版）
+
+```bash
+p4v pp --list Cu
+p4v pp --default Cu O_h
+p4v pp --defaults
+p4v pp --default Cu_pv
+```
+
+`--list` 的 * 标记当前选择，VASP Wiki 标记来自随版本提供的标准 DFT 推荐表。按库内准确目录名设置，例中 Cu 表示普通 Cu。一次设置多个元素时，缺少任何一个目录或重复指定同一元素均不会保存。设置推荐名称会清除对应的自选值，例中最后一行只恢复 Cu。查看和设置均不需要 POSCAR。可加 `--library PATH` 仅操作指定库的偏好，或加 `--json`。
+
+命令行与 Settings → Elements 共用 `~/.p4vasp/resources/potcar.json`，各库偏好独立。打开过的设置窗口需重新打开。未指定或保存库时先用 `QROB_POTCAR_DIR`，再查找 `~/.qrob/potcars`，最后按原规则查找 `database/`。明确指定的路径失效时请重新配置。不会改写 QRob 设置。集群安装见[安装指南](../install/install.md#cluster-potcar)。
+
+## 生成
+
 然后在计算目录运行：
 
 ```bash
@@ -51,7 +66,7 @@ Git 只跟踪该目录的 README，实际赝势及本地标签均被忽略，不
 
 ## 图形界面和默认种类
 
-打开 POSCAR 后，点击结构视图工具栏末尾的 **POTCAR**。程序使用保存的库和元素默认种类，直接在载入结构文件的目录生成 POTCAR，不需要再次打开文件或选择输出路径。启动预览、Show、Control／Build 共用视图均提供此按钮；没有本地源文件的模型需先保存并打开 POSCAR。File 菜单中的 Generate POTCAR 已移除。
+打开 POSCAR 后，点击结构视图工具栏末尾的原子轨道图标（**POTCAR**）。程序使用保存的库和元素默认种类，直接在载入结构文件的目录生成 POTCAR，不需要再次打开文件或选择输出路径。启动预览、Show、Control／Build 共用视图均提供此按钮；没有本地源文件的模型需先保存并打开 POSCAR。File 菜单中的 Generate POTCAR 已移除。
 
 完成后显示可逐格复制的表格：元素、原子数、赝势种类、ENMAX、ZVAL 和该物种的价电子总数，同时显示库／版本标签、输出路径、最大 ENMAX 和中性体系价电子总数。ENMAX 来自 POTCAR，不等于自动修改 INCAR 的 ENCUT；带电 NELECT 也不自动填写。
 
