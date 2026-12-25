@@ -4,7 +4,7 @@
 
 ## 1. 启动与认识窗口
 
-开发版中，顶部左侧 System 切换系统，右侧 Selection 输入原子选择，两者共用一行。系统名过长时悬停查看完整路径。左侧 Tips → POTCAR commands 可一键复制[赝势命令](potcar-zh.md)。
+开发版中，顶部左侧 System 切换系统，右侧 Selection 输入原子选择，两者共用一行。系统名过长时悬停查看完整路径。左侧 Tips → p4v pp — POTCAR commands 可一键复制[赝势命令](potcar-zh.md)。
 
 **About → Acknowledgment** 打开只读致谢表，列为 Who、QQ号、Donate、Suggestion、Date，按 Date 从早到晚排列，记录捐款支持和问题／建议贡献；没有提供的项目留空，Close 关闭。名单保存在 `data/acknowledgments.json`，本次按用户提供的信息录入。
 

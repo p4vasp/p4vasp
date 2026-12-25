@@ -58,8 +58,12 @@ for width in (540, 1000):
     header(width)
 page = HelpPage()
 host = show(page, 800, 480)
-for command in ('p4v pp', 'p4v pp --library ~/.qrob/potcars', 'p4v pp --default Cu O_h',
-                'p4v pp --defaults', 'p4v pp --list Cu', 'p4v pp --default Cu_pv'):
+for command in ('p4v pp --help', 'p4v pp', 'p4v pp --library ~/.qrob/potcars', 'p4v pp --default Cu O_h',
+                'p4v pp --defaults', 'p4v pp --list Cu', 'p4v pp --default Cu_pv',
+                'p4v pp --default Cu', 'p4v pp --defaults --json', 'p4v pp Cu_pv O',
+                'p4v pp Cu=Cu O', 'p4v pp -o POTCAR.test', 'p4v pp -o POTCAR.test --force',
+                'pp.py --list Cu', 'python3 bin/pp.py --help', 'p4v pp Cu O H',
+                'p4v pp --library PATH --poscar POSCAR'):
     button = page.copy_buttons[command]
     assert button.get_mapped()
     with patch('p4vasp.gtk3.help_page.copy_text') as copy:

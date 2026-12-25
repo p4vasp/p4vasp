@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-25 • Local Tips update after 1.26.4. The command list now points to p4v pp examples. [Checks](update_history/update_2026_12_25.md#pp-in-tips). No approval to push this change.
+
 2026-12-25 • **Ask for explicit approval before every push.** User approved the 1.26.4_CHRISTMAS push. GitHub published v1.26.4 at 60ba8da with the Windows ZIP and matching checksum. [POTCAR defaults, cluster launchers, Tips, compact header, General path save and release checks](update_history/update_2026_12_25.md).
 
 2026-12-24 • 1.26.3_CHRISTMAS fixes Windows Unicode XML opens. Rebuild the native extension. The published 1.26.2 EXE reproduced 0xc0000409 on a Chinese path. [Windows test, local checks and scope](update_history/update_2026_12_24.md#windows-xml-open).
