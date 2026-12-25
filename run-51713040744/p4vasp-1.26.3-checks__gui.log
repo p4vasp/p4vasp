@@ -1,0 +1,1 @@
+{"frozen": true, "checks": ["embedded startup structure", "toolbar Show displays Cairo model in the main window", "Unicode vasprun.xml: File/Open and dropped file URI, structure and Fermi energy"], "ok": true, "width": 671, "height": 558}
