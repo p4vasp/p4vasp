@@ -30,6 +30,14 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.26.0] - 2026-12-24
+
+- Run `p4v pp --library ~/.qrob/potcars` to save the default POTCAR library shared with Settings → General. This command works without POSCAR and leaves existing POTCAR files untouched. If a repository contains several libraries, specify the version directory.
+- To generate POTCAR with a temporary library, use `p4v pp --library PATH --poscar POSCAR` or provide the species explicitly. Existing commands with elements, `--poscar`, `--output` or `--force` keep their one-time behavior.
+
+- 运行 `p4v pp --library ~/.qrob/potcars` 保存默认赝势库，与 Settings → General 共用。设置时无需 POSCAR，也不会生成或覆盖 POTCAR。若仓库包含多套库，请指定版本子目录。
+- 临时指定库并生成 POTCAR 时，使用 `p4v pp --library PATH --poscar POSCAR` 或显式给出元素。带元素、`--poscar`、`--output` 或 `--force` 的命令仍只对本次生成生效。
+
 ## [1.25.0] - 2026-12-24
 
 - Set the energy range beside the DOS toolbar icons. Press Enter or ✓ to apply it, or ↺ to restore the full range.

@@ -105,6 +105,46 @@ class Potcar(unittest.TestCase):
         for names in (['../O'], ['Cu/../../O'], ['Xx']):
             with self.assertRaises(ValueError): plan(names,self.library,self.config)
 
+    def test_cli_library_setting_and_one_time_overrides(self):
+        home = self.root/'home'
+        library = home/'.qrob/potcars'
+        for name in ('Cu', 'Cu_pv', 'O'):
+            fake(library, name)
+        store = ResourceStore(self.root, self.root/'backups', home/'.p4vasp/resources')
+        save_preferences(store, library, {'Cu': 'Cu'}, remember=False)
+        env = dict(os.environ, HOME=str(home), USERPROFILE=str(home), P4VASP_HOME=str(self.root),
+                   PYTHONPATH=str(ROOT/'lib'), DISPLAY='')
+        def run(*args, code=0):
+            result = subprocess.run([sys.executable, str(ROOT/'p4v.py'), *args], cwd=self.root,
+                                    env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, code, result.stderr)
+            return result.stdout
+
+        self.assertIn(str(library), run('pp', '--library', '~/.qrob/potcars'))
+        self.assertEqual(settings(store)['library'], str(library))
+        self.assertEqual(settings(store)['preferences'][str(library)]['Cu'], 'Cu')
+        self.assertFalse((self.root/'POTCAR').exists())
+        (self.root/'POSCAR').write_text(POSCAR)
+        self.assertIn('Cu → O → Cu', run('pp'))
+        original = (self.root/'POTCAR').read_bytes()
+        other = str(self.library.relative_to(self.root))
+        self.assertIn('Cu_pv → O → Cu', run('pp', '--library', other, '--poscar', 'POSCAR', '-o', 'alt'))
+        run('pp', 'O', '--library', other, '-o', 'one')
+        for invalid in ('', 'missing', 'backups'):
+            data = json.loads(run('pp', '--library', invalid, '--json', code=1))
+            self.assertFalse(data['ok'])
+        self.assertEqual(settings(store)['library'], str(library))
+        saved = json.loads(run('potcar', '--library', 'potcars', '--json'))
+        self.assertEqual(saved['result']['library'], str(self.library))
+        self.assertEqual(saved['files'], [str(store.path('potcar'))])
+        self.assertEqual(settings(store)['library'], str(self.library))
+        fake(self.library.parent/'PBE.54', 'O')
+        ambiguous = json.loads(run('pp', '--library', 'potcars', '--json', code=1))
+        self.assertIn('PBE.54', ambiguous['error'])
+        self.assertIn('PBE.64', ambiguous['error'])
+        self.assertEqual(settings(store)['library'], str(self.library))
+        self.assertEqual((self.root/'POTCAR').read_bytes(), original)
+
     def test_headless_cli_defaults_and_explicit_species(self):
         (self.root/'POSCAR').write_text(POSCAR)
         save_preferences(self.store, self.library, {'Cu':'Cu'})

@@ -48,6 +48,8 @@ p4v sortz CONTCAR                  # 各元素内按 z 排序 → CONTCAR.sorted
 生成 POTCAR（只用本地赝势，无需科学环境）：
 
 ```bash
+p4v pp --library ~/.qrob/potcars  # 保存默认库，不生成 POTCAR
+p4v pp --library PATH --poscar POSCAR  # 临时指定库并生成 POTCAR
 p4v pp              # 按当前目录 POSCAR 和保存的默认种类生成
 p4v pp Cu O H       # 手动指定物种顺序
 p4v pp Cu_pv O H    # 明确指定赝势变体

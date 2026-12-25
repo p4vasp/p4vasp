@@ -75,7 +75,7 @@ def library_label(folder):
     return folder.name+' (version not verified)'
 
 
-def choose_library(config, requested=None, root=None):
+def choose_library(config, requested=None, root=None, *, allow_repository=False):
     value = requested or config['library']
     if value:
         direct = Path(value).expanduser()
@@ -87,8 +87,17 @@ def choose_library(config, requested=None, root=None):
             matches = [p for p in libraries(root) if p.name == value]
             if len(matches) != 1: raise ValueError('Library not found: '+str(value))
             direct = matches[0]
-        if not potentials(direct): raise ValueError('No element/POTCAR files in '+str(direct))
-        return direct.resolve()
+        if potentials(direct):
+            return direct.resolve()
+        if allow_repository:
+            # Save a concrete library, never guess between multiple releases.
+            choices = libraries(direct)
+            if len(choices) == 1:
+                return choices[0]
+            if choices:
+                raise ValueError('Several libraries found. Use --library with one of: ' +
+                                 ', '.join(map(str, choices)))
+        raise ValueError('No element/POTCAR files in '+str(direct))
     found = libraries(root)
     if len(found) == 1: return found[0]
     if not found: raise ValueError('No POTCAR library. Copy element/POTCAR folders into '+str((Path(root) if root is not None else library_root())/DEFAULT_LIBRARY))

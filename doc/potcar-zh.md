@@ -1,6 +1,14 @@
 # POTCAR 生成 / POTCAR generation
 
-在计算目录运行最短命令：
+从 1.26.0 起，可在任意目录运行一次以下命令，保存个人默认赝势库。它与 **Settings → General** 共用设置，保留每套库的元素偏好，无需 POSCAR，也不会写 POTCAR。
+
+```bash
+p4v pp --library ~/.qrob/potcars
+```
+
+请替换为已有的本地目录，例如含有 `O/POTCAR`、`Cu_pv/POTCAR` 的目录。若目录下只有一套可用的版本子目录，保存该子目录的绝对路径。若有多套，命令列出候选路径，需指定其中一套。路径无效或选择不明确时保留原设置。添加 `--json` 可获取保存的路径。
+
+然后在计算目录运行：
 
 ```bash
 p4v pp
@@ -16,7 +24,7 @@ p4v pp --force          # 明确允许替换已有 POTCAR
 p4v pp --help
 ```
 
-偶尔需要时可用 `--poscar PATH`、`--library PATH`（或本地子目录名）和 `-o PATH`。设置保存后，日常仍只需 `p4v pp`。命令在加载 GTK／FLTK 之前分派，不需要显示环境、ASE 或 pymatgen。不修改 POSCAR 或 INCAR，也不自动计算 NELECT。
+只想临时使用另一套库时，运行 `p4v pp --library PATH --poscar POSCAR`。只要显式给出元素、`--poscar`、`-o/--output` 或 `--force`，`--library` 就只对本次生成生效。命令在加载 GTK／FLTK 之前分派，不需要显示环境、ASE 或 pymatgen。不修改 POSCAR 或 INCAR，也不自动计算 NELECT。
 
 ## 本地库
 
@@ -60,6 +68,8 @@ Git 只跟踪该目录的 README，实际赝势及本地标签均被忽略，不
 POSCAR 须有明确物种行及匹配计数，支持重复物种块，不排序或去重。缺少明确物种的 VASP4 文件需手动指定，不从注释猜元素。此功能检查组织和拼接，不替代赝势适用性、收敛性或 VASP 计算验收。
 
 ## English quick reference
+
+Use `p4v pp --library ~/.qrob/potcars` once to save the default shared with Settings → General. Supply a folder containing `O/POTCAR` and other variants, or a parent containing a single library. This works without POSCAR. If several versions are listed, repeat the command with the desired subfolder. For a one-time override with generation, use `p4v pp --library PATH --poscar POSCAR`.
 
 Run `p4v pp` (alias of `p4v potcar`) in a calculation directory to assemble POTCAR in POSCAR species order. Use `p4v pp Cu O H` for explicit order, `Cu_pv` for a variant, or `Cu=Cu` to force the bare potential for that run. Output is protected unless `--force` is supplied.
 
