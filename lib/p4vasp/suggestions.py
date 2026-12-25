@@ -16,6 +16,7 @@ MARK = 'ⓘ'
 FEATURES = {
     'update_check': 'the update window (About › Check for updates…)',
     'windows_package': 'About p4vasp: the Windows package line',
+    'dos_range': 'the energy axis label on the DOS toolbar',
     'tdos': 'Show › TDOS on the DOS + bands plot',
     'dos_plot': 'the DOS + bands card on the Analysis page',
     'english_quotes': 'the daily quote on the startup screen',

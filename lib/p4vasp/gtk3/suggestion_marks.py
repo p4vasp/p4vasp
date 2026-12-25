@@ -16,7 +16,15 @@ def badge(feature):
     if not suggestions.marked(feature):
         return None
     label = Gtk.Label()
-    label.set_markup(MARKUP)
+    if label.create_pango_layout(suggestions.MARK).get_unknown_glyphs_count():
+        # Some Quartz fonts lack U+24D8. Keep the credit visible in that case.
+        label.set_text('i')
+        style = Gtk.CssProvider()
+        style.load_from_data(b'label { color: #3584e4; font-weight: bold; font-size: 10px; '
+                             b'border: 1px solid #3584e4; border-radius: 50%; min-width: 12px; min-height: 12px; }')
+        label.get_style_context().add_provider(style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
+    else:
+        label.set_markup(MARKUP)
     label.set_valign(Gtk.Align.START)
     label.set_tooltip_text(suggestions.tooltip(feature, tr))
     label.set_name('suggestion-'+feature)

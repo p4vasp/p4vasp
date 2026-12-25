@@ -4,6 +4,7 @@ from pathlib import Path
 from p4vasp.GraphCanvas import Export
 from p4vasp.dos_plot import curves, energy_limits, energy_window, fit_density, grid_limits, save_plot
 from p4vasp.gtk3 import Gtk
+from p4vasp.gtk3.suggestion_marks import badge
 from p4vasp.i18n import tr
 
 
@@ -14,6 +15,10 @@ class DosRange(Gtk.Box):
         self.last = None
         self.axis = Gtk.Label()
         self.pack_start(self.axis, False, False, 0)
+        self.credit = badge('dos_range')
+        if self.credit is not None:
+            self.credit.set_valign(Gtk.Align.CENTER)
+            self.pack_start(self.credit, False, False, 0)
         self.lower, self.upper = Gtk.Entry(), Gtk.Entry()
         for entry, label in ((self.lower, 'Min'), (self.upper, 'Max')):
             entry.set_width_chars(5)

@@ -30,6 +30,14 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.26.2] - 2026-12-24
+
+- **p4vasp 1.26.2_CHRISTMAS** features Christmas artwork on the startup page. The Windows update version stays numeric.
+- Thanks to 小王 for suggesting the DOS energy range and synchronization with the analysis panel. Hover over ⓘ beside the energy axis to see the credit.
+
+- **p4vasp 1.26.2_CHRISTMAS** 启动页使用圣诞主题插画。Windows 更新版本号仍使用纯数字。
+- 感谢小王建议在 DOS 工具栏设置能量范围并同步到分析面板。将鼠标悬停在能量轴旁的 ⓘ 上即可查看致谢。
+
 ## [1.26.1] - 2026-12-24
 
 - AI chat now explains recent p4vasp controls in English, Simplified Chinese and Traditional Chinese. Type `/help potcar` to set the library path and `/help pp` for copyable terminal commands to generate POTCAR.

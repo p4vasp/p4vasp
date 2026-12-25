@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-24 • 1.26.2_CHRISTMAS uses release-specific startup art and credits 小王 on the DOS energy range. Numeric version and tag stay compatible with Windows updates. [Checks and scope](update_history/update_2026_12_24.md#christmas-edition).
+
 2026-12-24 • 1.26.1 updates the AI chat guide with POTCAR terminal examples, DOS range and export, structure controls and file browsing. Maintain ai/guide.py and Chinese catalogs together. [Checks and limits](update_history/update_2026_12_24.md#ai-chat-guide-refresh).
 
 2026-12-24 • 1.26.0 adds persistent `p4v pp --library PATH` via the shared POTCAR profile. Use explicit `--poscar POSCAR` for one-time generation with a different library. [CLI checks and scope](update_history/update_2026_12_24.md#potcar-library-setting).

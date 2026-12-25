@@ -162,5 +162,15 @@
     "features": [
       "tdos"
     ]
+  },
+  {
+    "who": "小王",
+    "qq": "2672685091",
+    "donate": "",
+    "suggestion": "在 DOS 工具栏设置能量范围并同步到右侧分析面板",
+    "date": "2026-12-24",
+    "features": [
+      "dos_range"
+    ]
   }
 ]

@@ -76,6 +76,15 @@ def main():
         if suggestions.marked('tdos'):
             assert 'king' in total.get_tooltip_text()
             assert suggestions.for_feature('tdos')[0]['qq'] not in total.get_tooltip_text()
+        credit = suggestions.for_feature('dos_range')[0]
+        assert (credit['who'], credit['qq']) == ('小王', '2672685091')
+        mark = plot.dos_range.credit
+        if suggestions.marked('dos_range'):
+            assert mark is not None
+            assert '小王' in mark.get_tooltip_text()
+            assert credit['qq'] not in mark.get_tooltip_text()
+        else:
+            assert mark is None
         for path in (folder / 'DOSCAR', xml):
             system = getSystem(path)
             plot.setSystem(system)
@@ -104,6 +113,8 @@ def main():
             assert graph.world_ymax >= 15.
             assert (graph.world_xmin, graph.world_xmax) == (-3., 2.)
             limits, panel = plot.dos_range, plot.dos_analysis
+            assert limits.axis.get_text() == 'X (eV)'
+            assert mark is None or mark.get_mapped()
             toolbar = plot.xml.get_widget('toolbar1')
             assert limits.get_mapped() and toolbar.get_parent() is limits.get_parent()
             assert toolbar.get_allocation().x + toolbar.get_allocated_width() <= limits.get_allocation().x

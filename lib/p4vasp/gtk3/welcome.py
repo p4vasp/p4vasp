@@ -6,6 +6,10 @@ from pathlib import Path
 import cairo
 from gi.repository import Pango, PangoCairo
 
+from p4vasp.version import VERSION
+
+_CHRISTMAS = VERSION == '1.26.2'
+
 ACCENT = (.16, .45, .78)       # "py3" badge and cell frame
 INK = (.16, .18, .22)
 MUTED = (.42, .45, .50)
@@ -70,8 +74,9 @@ def _artwork():
     from gi.repository import GLib
     from p4vasp import p4vasp_home
     from p4vasp.gtk3 import GdkPixbuf
+    image = 'welcome-christmas.png' if _CHRISTMAS else 'welcome.jpg'
     try:
-        return GdkPixbuf.Pixbuf.new_from_file(str(Path(p4vasp_home)/'data/images/welcome.jpg'))
+        return GdkPixbuf.Pixbuf.new_from_file(str(Path(p4vasp_home)/'data/images'/image))
     except GLib.Error:
         return None  # Leave the viewer gradient intact on incomplete installations.
 
@@ -83,11 +88,13 @@ def _background(cr, width, height, header, footer):
         return
     iw, ih = image.get_width(), image.get_height()
     # Preserve both rows of faces. Fade the edges into the page on wide displays.
-    scale = min(width/iw, (height-header-footer)/(.80*ih))
+    # The Christmas hats and the lower row of characters extend to both edges.
+    visible, center = (.93, .50) if _CHRISTMAS else (.80, .475)
+    scale = min(width/iw, (height-header-footer)/(visible*ih))
     if scale <= 0:
         return
     w, h = iw*scale, ih*scale
-    x, y = (width-w)/2, header + (height-header-footer)/2 - .475*h
+    x, y = (width-w)/2, header + (height-header-footer)/2 - center*h
     cr.save()
     cr.set_source_rgb(1.,.91,.84)
     cr.paint()
