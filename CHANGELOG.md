@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.26.5] - 2026-12-25
+
+- **p4vasp 1.26.5_CHRISTMAS** adds `p4v pp --help` to the main command list in Tips. The 17 copyable POTCAR examples cover library setup, defaults, one-time choices, JSON, output files and cluster use.
+- **p4vasp 1.26.5_CHRISTMAS** 在 Tips 的命令行工具列表中新增 `p4v pp --help`。17 条可复制的 POTCAR 示例涵盖赝势库设置、默认值、临时选择、JSON、输出文件和集群用法。
+
 ## [1.26.4] - 2026-12-25
 
 - **p4vasp 1.26.4_CHRISTMAS** keeps the Christmas welcome screen. System and Selection share one row. The atom icon on the structure toolbar generates POTCAR.

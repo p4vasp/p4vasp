@@ -4,13 +4,13 @@ Semantic Versioning (MAJOR.MINOR.PATCH); every published update bumps it and
 adds a section to CHANGELOG.md at the repository root (rules there and in
 AGENTS.md). 1.0.0 is the first numbered release (2026-12-11).
 """
-VERSION = '1.26.4'
+VERSION = '1.26.5'
 RELEASE_DATE = '2026-12-25'
 
 
 # Credit applies only to this release. Tags and Windows VERSION.txt must
 # keep the plain version token for existing one-click updaters.
-DISPLAY_VERSION = VERSION + {'1.18.5': '_king', '1.26.2': '_CHRISTMAS', '1.26.3': '_CHRISTMAS', '1.26.4': '_CHRISTMAS'}.get(VERSION, '')
+DISPLAY_VERSION = VERSION + {'1.18.5': '_king', '1.26.2': '_CHRISTMAS', '1.26.3': '_CHRISTMAS', '1.26.4': '_CHRISTMAS', '1.26.5': '_CHRISTMAS'}.get(VERSION, '')
 
 
 def version_text(*, display=False):
