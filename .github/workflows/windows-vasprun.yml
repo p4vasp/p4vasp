@@ -1,0 +1,69 @@
+name: Windows vasprun checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [p4vasp-py3]
+    paths: ['.github/workflows/windows-vasprun.yml']
+permissions:
+  contents: read
+jobs:
+  published:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and extract the published Windows package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = python -c "import runpy; print(runpy.run_path('lib/p4vasp/version.py')['VERSION'])"
+          gh release download "v$version" --pattern "*-windows.zip*" --dir package
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $zip = Get-ChildItem package/*.zip | Select-Object -First 1
+          $hash = (Get-Content "$($zip.FullName).sha256").Split(' ')[0]
+          if ((Get-FileHash $zip.FullName).Hash -ne $hash) { throw "ZIP checksum mismatch" }
+          Write-Host "$version SHA256 $hash"
+          [IO.Compression.ZipFile]::ExtractToDirectory($zip.FullName, "$env:RUNNER_TEMP\app")
+      - name: Open synthetic XML files with the released GUI
+        shell: python
+        env:
+          P4VASP_INSTALL_PREVIEW: '1'
+          P4VASP_NO_UPDATE_CHECK: '1'
+          PYTHONUTF8: '1'
+        run: |
+          import os, subprocess, sys, time
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd() / 'test'))
+          from dos_projected_fixtures import projected_calculation
+          root = Path(os.environ['RUNNER_TEMP'])
+          exe, = (root/'app').rglob('p4vasp.exe')
+          print(exe, (exe.parent/'SOURCE-COMMIT.txt').read_text())
+          work = root/'cases'
+          raw = (projected_calculation(work/'input', xml=True)/'vasprun.xml').read_bytes()
+          raw = raw.replace(b'><', b'>\n<')
+          bad = []
+          for name, data in [('plain', raw), ('with spaces', raw), ('中文 计算', raw),
+                             ('crlf', raw.replace(b'\n', b'\r\n')),
+                             ('large', raw.replace(b'<calculation>', b'<calculation>'+b'<scstep><energy><i name="e_0_energy">-2.5</i></energy></scstep>'*280000))]:
+              path = work/name/'vasprun.xml'
+              path.parent.mkdir()
+              path.write_bytes(data)
+              start = time.monotonic()
+              try:
+                  result = subprocess.run([exe, path], cwd=work, timeout=85)
+                  code = '0x%08x' % (result.returncode & 0xffffffff)
+              except subprocess.TimeoutExpired:
+                  code = 'timeout'
+              elapsed = time.monotonic()-start
+              print(ascii(name), len(data), code, round(elapsed, 2), 'seconds', flush=True)
+              if code != '0x00000000' or elapsed < 2:
+                  bad.append(name)
+          if bad:
+              sys.exit('Failed cases: '+ascii(bad))
+      - name: Application errors
+        if: failure()
+        run: |
+          Get-WinEvent -FilterHashtable @{LogName='Application'; Id=1000; StartTime=(Get-Date).AddMinutes(-15)} -ErrorAction SilentlyContinue |
+            Where-Object Message -Match 'p4vasp.exe' | Select-Object -ExpandProperty Message
