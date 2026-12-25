@@ -84,7 +84,7 @@ TOPICS = {
     'potcar': (
         'Set the POTCAR library folder',
         'Open Settings → General. In POTCAR, click Browse… next to Library folder and select your local library.',
-        'Check the detected library and potential count. Click Save. Auto restores automatic detection under database/.',
+        'Check the potential count. Click Save beside the path or press Enter. To restore automatic detection, click Auto and then Save.',
         'Alternatively, run this once in a terminal with your own library path. No POSCAR is required.\np4v pp --library ~/.qrob/potcars',
         'Use a folder containing files such as O/POTCAR. If several versions are listed, repeat with the desired subfolder. This saves the path for the GUI and p4v pp without creating POTCAR. For generation commands, type /help pp in chat.'),
     'pp': (

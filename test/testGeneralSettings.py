@@ -1,4 +1,4 @@
-"""Settings › General: validation, personal overrides, sphere default use, and the tab (never shown).
+"""Settings › General: validation, personal overrides, sphere default use, and the offscreen tab.
 
 Uses a temporary personal store and a synthetic POTCAR library, never ~/.p4vasp or real potentials.
 """
@@ -62,12 +62,26 @@ with tempfile.TemporaryDirectory() as tmp:
         assert tools.sphere_scale.get_value() == 3.0
         assert any(isinstance(w, Gtk.Label) and w.get_text() == '3.0×' for w in tools.sphere_scale.get_parent().get_children())
 
-        # The General tab in a never-shown window.
+        # Keep the POTCAR action visible even when the page footer is offscreen.
         from p4vasp.gtk3.general_settings import GeneralSettings
         library = tmp/'potcars/PBE.64'
         for name in ('Cu', 'O', 'H'): fake(library, name)
-        window = Gtk.Window()
-        page = GeneralSettings(reopened, lambda: window); window.add(page)
+        window = Gtk.OffscreenWindow()
+        window.set_default_size(900, 300)
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        window.add(scroll)
+        page = GeneralSettings(reopened, lambda: window)
+        scroll.add(page)
+        window.show_all()
+        while Gtk.events_pending():
+            Gtk.main_iteration_do(False)
+        button = page.library_save
+        assert button.get_mapped() and button.get_label() == 'Save'
+        x, y = button.translate_coordinates(window, 0, 0)
+        assert x + button.get_allocated_width() <= window.get_allocated_width()
+        assert 0 <= y < window.get_allocated_height() < page.save_button.translate_coordinates(window, 0, 0)[1]
+        assert page.library.get_allocated_width() > 80
         assert page.library.get_text() == '' and page.sphere.get_value() == 3.0
         with patch('p4vasp.potcar.library_root', return_value=tmp/'potcars'):
             page.describe_library()
@@ -85,6 +99,21 @@ with tempfile.TemporaryDirectory() as tmp:
             from p4vasp.potcar import choose_library, settings
             assert choose_library(settings(ResourceStore(tmp, tmp/'backups', tmp/'profile'))) == library.resolve()
             assert page.save() is True and page.status.get_text() == 'No changes to save.'
+            page.sphere.set_value(1.5)
+            page.library.set_text(str(tmp/'missing'))
+            button.clicked()
+            assert 'Not saved' in page.library_info.get_text()
+            assert settings(reopened)['library'] == str(library.resolve())
+            second = tmp/'second library'/'PBE'
+            fake(second, 'Cu')
+            page.library.set_text(str(second.parent))
+            button.clicked()
+            assert 'Saved' in page.library_info.get_text()
+            assert settings(ResourceStore(tmp, tmp/'backups', tmp/'profile'))['library'] == str(second.resolve())
+            assert page.sphere.get_value() == 1.5 and general_settings.load(reopened)['sphere_size'] == 2.5
+            page.library.set_text(str(library))
+            page.library.emit('activate')
+            assert settings(reopened)['library'] == str(library.resolve())
             page.library.set_text('')  # Auto again
             assert page.save() is True
             assert json.loads(ResourceStore(tmp, tmp/'backups', tmp/'profile').read('potcar')[0])['library'] == ''

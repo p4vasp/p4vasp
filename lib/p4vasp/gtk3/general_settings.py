@@ -17,16 +17,24 @@ class GeneralSettings(Gtk.Box):
 
         grid.attach(self.heading('POTCAR'), 0, 1, 1, 2)
         self.library = entry('')
-        self.library.set_placeholder_text('Empty: find the library in database/ automatically')
+        self.library.set_placeholder_text('Auto')
         self.library.connect('changed', lambda *_: self.describe_library())
+        self.library_save = Gtk.Button(label='Save')
+        self.library_save.connect('clicked', self.save_library)
+        self.library.connect('activate', self.save_library)
         browse = Gtk.Button(label='Browse…'); browse.connect('clicked', self.browse)
-        auto = Gtk.Button(label='Auto'); auto.set_tooltip_text('Clear: detect the library under database/')
+        auto = Gtk.Button(label='Auto'); auto.set_tooltip_text('QROB_POTCAR_DIR → ~/.qrob/potcars → database/')
         auto.connect('clicked', lambda *_: self.library.set_text(''))
         grid.attach(Gtk.Label(label='Library folder', xalign=0), 1, 1, 1, 1)
         grid.attach(self.library, 2, 1, 1, 1)
-        buttons = Gtk.Box(spacing=6); buttons.pack_start(browse, False, False, 0); buttons.pack_start(auto, False, False, 0)
+        buttons = Gtk.Box(spacing=6)
+        for button in (self.library_save, browse, auto):
+            buttons.pack_start(button, False, False, 0)
         grid.attach(buttons, 3, 1, 1, 1)
         self.library_info = Gtk.Label(xalign=0); self.library_info.set_line_wrap(True); self.library_info.set_selectable(True)
+        from gi.repository import Pango
+        self.library_info.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        self.library_info.set_max_width_chars(60)
         grid.attach(self.library_info, 2, 2, 2, 1)
 
         grid.attach(self.heading('Structure display'), 0, 4, 1, 3)
@@ -167,7 +175,8 @@ class GeneralSettings(Gtk.Box):
     def describe_library(self):
         from p4vasp.potcar import choose_library, library_label, potentials
         try:
-            folder = choose_library(self.library_config())
+            config = self.library_config()
+            folder = choose_library(config, allow_repository=bool(config['library']))
             self.library_info.set_text('Using %s — %s, %d potentials.' % (
                 folder, library_label(folder), len(potentials(folder))))
             return folder
@@ -200,20 +209,39 @@ class GeneralSettings(Gtk.Box):
         path = FolderDialog(self.parent_window(), start).run()
         if path: self.library.set_text(path)
 
-    def save(self, *_):
-        from p4vasp import general_settings
-        value = self.library.get_text().strip()
-        if value and self.describe_library() is None:
-            self.status.set_text('Not saved: choose a folder that holds element/POTCAR folders, or click Auto.')
+    def store_library(self):
+        config = self.library_config()
+        if config['library']:
+            from p4vasp.potcar import choose_library
+            folder = choose_library(config, allow_repository=True)
+            config['library'] = str(folder)
+        if config['library'] == json.loads(self.potcar_text)['library']:
             return False
-        from p4vasp import mp_key
+        self.store.save('potcar', json.dumps(config, ensure_ascii=False, indent=2)+'\n', self.potcar_original)
+        self.potcar_text, self.potcar_original = self.store.read('potcar')
+        self.library.set_text(config['library'])
+        return True
+
+    def save_library(self, *_):
+        """Save just the path, keeping pending edits in the rest of General."""
+        from p4vasp import i18n
+        try:
+            changed = self.store_library()
+        except (OSError, ValueError) as error:
+            self.library_info.set_text('Not saved: %s' % error)
+            return False
+        self.describe_library()
+        message = i18n.tr('Saved' if changed else 'No changes to save.')
+        self.library_info.set_text(message + '  ' + self.library_info.get_text())
+        return True
+
+    def save(self, *_):
+        from p4vasp import general_settings, mp_key
         key = self.mp_key.get_text().strip()
         try:
-            if key: mp_key.validate(key)  # check everything before writing anything
-            config = self.library_config()
+            if key: mp_key.validate(key)
             saved = []
-            if config['library'] != json.loads(self.potcar_text)['library']:
-                self.store.save('potcar', json.dumps(config, ensure_ascii=False, indent=2)+'\n', self.potcar_original)
+            if self.store_library():
                 saved.append('POTCAR library')
             size = round(self.sphere.get_value(), 1)
             if size != float(general_settings.load(self.store)['sphere_size']):

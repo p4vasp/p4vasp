@@ -1624,7 +1624,7 @@
   "In the plot menu choose Show → Bands. A DOSCAR by itself does not contain the band dispersion.": "在繪圖選單中選擇顯示 → 能帶。僅憑 DOSCAR 無法顯示能帶色散。",
   "Set the POTCAR library folder": "設定 POTCAR 庫資料夾",
   "Open Settings → General. In POTCAR, click Browse… next to Library folder and select your local library.": "開啟設定 → 一般。在 POTCAR 區域點擊庫資料夾旁的瀏覽，選擇本地贗勢庫。",
-  "Check the detected library and potential count. Click Save. Auto restores automatic detection under database/.": "核對識別到的庫和贗勢數量，點擊儲存。點擊自動可恢復在 database/ 下自動查找。",
+  "Check the potential count. Click Save beside the path or press Enter. To restore automatic detection, click Auto and then Save.": "核對贗勢數量，點選路徑旁的儲存或按 Enter。要恢復自動查找，請先點選自動，再點選儲存。",
   "Use AI chat or copy a summary": "使用 AI 對話或複製摘要",
   "Open AI chat → AI assistant. Choose a model and configure it in Settings… on that page. Use the main Settings menu for interface language and theme.": "開啟 AI 對話 → AI 助手，選擇模型並點擊該頁的設定…進行配置。介面語言和主題在主選單的設定中修改。",
   "Enable Use the AI assistant, enter a question and press Enter. Cloud services receive your question and the file content the assistant reads.": "勾選使用 AI 助手，輸入問題並按Enter。雲服務會收到你的問題及助手讀取的檔案內容。",

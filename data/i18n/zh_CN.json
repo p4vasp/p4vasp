@@ -1624,7 +1624,7 @@
   "In the plot menu choose Show → Bands. A DOSCAR by itself does not contain the band dispersion.": "在绘图菜单中选择显示 → 能带。仅凭 DOSCAR 无法显示能带色散。",
   "Set the POTCAR library folder": "设置 POTCAR 库文件夹",
   "Open Settings → General. In POTCAR, click Browse… next to Library folder and select your local library.": "打开设置 → 常规。在 POTCAR 区域点击库文件夹旁的浏览，选择本地赝势库。",
-  "Check the detected library and potential count. Click Save. Auto restores automatic detection under database/.": "核对识别到的库和赝势数量，点击保存。点击自动可恢复在 database/ 下自动查找。",
+  "Check the potential count. Click Save beside the path or press Enter. To restore automatic detection, click Auto and then Save.": "核对赝势数量，点击路径旁的保存或按回车。要恢复自动查找，请先点击自动，再点击保存。",
   "Use AI chat or copy a summary": "使用 AI 对话或复制摘要",
   "Open AI chat → AI assistant. Choose a model and configure it in Settings… on that page. Use the main Settings menu for interface language and theme.": "打开 AI 对话 → AI 助手，选择模型并点击该页的设置…进行配置。界面语言和主题在主菜单的设置中修改。",
   "Enable Use the AI assistant, enter a question and press Enter. Cloud services receive your question and the file content the assistant reads.": "勾选使用 AI 助手，输入问题并按回车。云服务会收到你的问题及助手读取的文件内容。",

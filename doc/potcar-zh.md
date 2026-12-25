@@ -1,5 +1,7 @@
 # POTCAR 生成 / POTCAR generation
 
+在 **Settings → General → POTCAR** 的 Library folder 中输入路径或点击 Browse… 选择目录。核对赝势数量，点击路径旁的 **Save** 或按 **Enter**。保存结果显示在路径下方，其他未保存的设置不会改变。点击 **Auto** 再点 **Save** 恢复自动查找。无效路径或包含多套库的目录不会覆盖原设置。
+
 从 1.26.0 起，可在任意目录运行一次以下命令，保存个人默认赝势库。它与 **Settings → General** 共用设置，保留每套库的元素偏好，无需 POSCAR，也不会写 POTCAR。
 
 ```bash

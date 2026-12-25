@@ -33,9 +33,11 @@ Several changes made together in one update share one version; use the highest b
 ## [1.26.4] - 2026-12-25
 
 - **p4vasp 1.26.4_CHRISTMAS** keeps the Christmas welcome screen. System and Selection share one row. The atom icon on the structure toolbar generates POTCAR.
+- In Settings → General → POTCAR, click Save beside the library path or press Enter to save only that path.
 - Use `p4v pp --list Cu`, `--default Cu O_h` and `--defaults` to manage the same potential choices as the desktop. Tips and AI chat (`/help pp`) include examples. Clusters can run `python3 bin/pp.py` with a local library.
 
 - **p4vasp 1.26.4_CHRISTMAS** 保留圣诞启动画面。系统与选择合并为一行，点击结构工具栏上的原子轨道图标即可生成 POTCAR。
+- 在设置 → 常规 → POTCAR 中，点击路径旁的保存或按回车即可单独保存赝势库路径。
 - 使用 `p4v pp --list Cu`、`--default Cu O_h` 和 `--defaults` 查看和设置与桌面共用的默认赝势。Tips 和 AI 聊天（`/help pp`）提供命令示例。集群可使用本地赝势库运行 `python3 bin/pp.py`。
 
 ## [1.26.3] - 2026-12-24
