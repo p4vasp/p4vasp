@@ -31,7 +31,10 @@ with tempfile.TemporaryDirectory() as directory, patch.object(Path, 'home', retu
     chat = applet.assistant
     assert chat.entry.get_sensitive()
     for text, expected in [('How do I change the language?', 'Restart p4vasp'),
-                           ('怎么切换深色主题？', '深色')]:
+                           ('怎么切换深色主题？', '深色'),
+                           ('How can I export my DOS as PNG and CSV?', 'python dos.py --save'),
+                           ('怎么设置POTCAR路径？', 'p4v pp --library ~/.qrob/potcars'),
+                           ('How do I generate POTCAR from POSCAR?', 'p4v pp Cu O')]:
         chat.entry.set_text(text)
         assert chat.send_button.get_sensitive()
         chat.entry.emit('activate')
@@ -41,6 +44,14 @@ with tempfile.TemporaryDirectory() as directory, patch.object(Path, 'home', retu
         assert kind == 'guide' and expected in answer, answer
         assert not chat.entry.get_text() and chat.conversation.assistant is None
         assert chat.transcript.get_children()[-1].get_mapped()
+    chat.entry.set_text('/help pp')
+    chat.send_button.clicked()
+    pump()
+    from p4vasp.i18n import tr
+    answer = chat.conversation.entries[-1][1]
+    assert tr('Generate POTCAR from the command line') in answer
+    assert '\np4v pp --library ~/.qrob/potcars\n' in answer
+    assert chat.transcript.get_children()[-1].get_mapped()
     scroll = chat.scroller.get_vadjustment()
     assert scroll.get_value()+scroll.get_page_size() >= scroll.get_upper()-1
     if os.environ.get('CHAT_SCREENSHOT'):
@@ -54,11 +65,15 @@ with tempfile.TemporaryDirectory() as directory, patch.object(Path, 'home', retu
     chat.folder_source = lambda: directory
     with patch('p4vasp.gtk3.ai_assistant.load_settings', return_value=AISettings(enabled=True, provider='ollama')):
         chat.refresh()
-        chat.entry.set_text('How do I plot Cu d DOS?')
-        chat.send_button.clicked()
-        pump()
-        assert 'Select d' in chat.conversation.entries[-1][1]
-        assert chat.conversation.assistant is None
+        for text, expected in [('How do I plot Cu d DOS?', 'Select d'),
+                               ('如何将DOS范围同步到分析面板？', 'Emin'),
+                               ('How do I set the POTCAR repository?', 'p4v pp --library'),
+                               ('How to generate POTCAR?', 'p4v pp Cu O')]:
+            chat.entry.set_text(text)
+            chat.send_button.clicked()
+            pump()
+            assert expected in chat.conversation.entries[-1][1]
+            assert chat.conversation.assistant is None
     applet.notebook.set_current_page(2)
     pump()
     page = applet.guide
@@ -66,7 +81,8 @@ with tempfile.TemporaryDirectory() as directory, patch.object(Path, 'home', retu
     assert page.scroll.get_vadjustment().get_upper() > page.scroll.get_allocated_height()
     if os.environ.get('GUIDE_SCREENSHOT'):
         host.get_pixbuf().savev(os.environ['GUIDE_SCREENSHOT'], 'png', [], [])
-    for query, key in [('How do I change the theme?', 'theme'), ('restart', 'language'), ('dark', 'theme'), ('TDOS','dos'), ('PNG','png')]:
+    for query, key in [('How do I change the theme?', 'theme'), ('restart', 'language'), ('dark', 'theme'), ('TDOS','dos'), ('PNG','png'),
+                       ('--library','potcar'), ('p4v pp Cu O','pp'), ('Emin','dos-range'), ('dos.py','dos-export')]:
         page.search.set_text(query)
         pump()
         assert page.rows[key][0].get_mapped() and not page.empty.get_visible()

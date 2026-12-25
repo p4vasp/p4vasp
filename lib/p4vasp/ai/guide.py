@@ -25,12 +25,25 @@ TOPICS = {
     'open': (
         'Open a structure or calculation',
         'Choose File → Open and select POSCAR, CONTCAR or vasprun.xml. You can also drop a file or folder onto Show.',
-        'Click Show to see the structure. Drag with the left mouse button to rotate, the middle button to pan, or scroll to zoom.'),
+        'Click Show to see the structure. Drag with the left mouse button to rotate, the middle button to pan, or scroll to zoom.',
+        'In File → Open, sort by name to see folders first. Folders have gold icons and bold names. Files have blue document icons.'),
     'style': (
         'Change the structure style',
         'Open a structure and click Show → Style (the ball-and-stick icon beside the sphere control).',
         'Choose Ball and Stick for bonds, Space Filling for packing or Wireframe for a lighter view. Classic restores the original look.',
         'Polyhedra highlights compatible tetrahedral and octahedral shells. Custom adjusts sphere size, bond width and finish. New views remember the style.'),
+    'rotate': (
+        'Rotate a structure by a set angle',
+        'In Show, click Rotate and choose the X, Y or Z axis.',
+        'Set Step (°), initially 15°. Click a curved arrow to rotate one step in that direction.'),
+    'background': (
+        'Change or reset the structure background',
+        'In Show, click the palette to choose a background color. The ball-and-stick icon opens Style.',
+        'Click Reset in the color dialog to restore the theme background and cell lines.'),
+    'cell': (
+        'Show or hide the cell and bonds',
+        'In Show, click Hide Cell to hide the outline. Click the same button, now Show Cell, to restore it without moving the camera.',
+        'Use the separate Show bonds or Hide bonds button to toggle bonds.'),
     'size': (
         'Resize atoms and cell lines',
         'For the open model, click the sphere button beside Style and adjust Sphere size.',
@@ -54,6 +67,16 @@ TOPICS = {
         'Open DOSCAR or vasprun.xml and choose Analysis → DOS + bands. In the plot menu, Show → TDOS toggles the total curve.',
         'For Cu d orbitals, open Local DOS+bands control, enter Cu in Atom selection, click Deselect all, then Select d and then Add new line.',
         'Local curves require projected DOS data. If element names are missing, try the matching vasprun.xml.'),
+    'dos-range': (
+        'Set the DOS energy range and sync analysis',
+        'Open DOSCAR or vasprun.xml in Analysis → DOS + bands. Beside the plot icons, enter the X (eV) limits, for example -5 and 2. Use Y (eV) when energy is vertical.',
+        'Press Enter or ✓ to apply. Changing the energy range by zooming also updates Emin and Emax on the right. Click ↺ to restore the full grid.',
+        'You can edit the right-hand limits independently. Click Analyze DOS to recalculate.'),
+    'dos-export': (
+        'Export visible DOS as PNG, CSV and a Python script',
+        'In Analysis → DOS + bands, choose the curves and energy range. Show → TDOS toggles the total curve.',
+        'Click the plot camera, choose a new filename such as dos.png, keep CSV and Python checked and click Export. For CSV alone choose Graph → Export → Visible DOS (.csv).',
+        'Keep dos.csv beside dos.py. With Matplotlib installed, run python dos.py --save in that folder to create dos_replot.png. The right-hand Export CSV saves analysis results.'),
     'bands': (
         'View energy bands',
         'Open a vasprun.xml containing the band calculation. Choose Analysis → DOS + bands.',
@@ -61,7 +84,15 @@ TOPICS = {
     'potcar': (
         'Set the POTCAR library folder',
         'Open Settings → General. In POTCAR, click Browse… next to Library folder and select your local library.',
-        'Check the detected library and potential count. Click Save. Auto restores automatic detection under database/.'),
+        'Check the detected library and potential count. Click Save. Auto restores automatic detection under database/.',
+        'Alternatively, run this once in a terminal with your own library path. No POSCAR is required.\np4v pp --library ~/.qrob/potcars',
+        'Use a folder containing files such as O/POTCAR. If several versions are listed, repeat with the desired subfolder. This saves the path for the GUI and p4v pp without creating POTCAR. For generation commands, type /help pp in chat.'),
+    'pp': (
+        'Generate POTCAR from the command line',
+        'If needed, save your local library path once in a terminal. Replace the example path with your own.\np4v pp --library ~/.qrob/potcars',
+        'In the calculation folder containing POSCAR, run this to create POTCAR in the same species order. Existing files are protected.\np4v pp',
+        'Alternatively, specify the species in POSCAR order, for example Cu then O. Use Cu_pv instead of Cu to request that variant.\np4v pp Cu O',
+        'To generate with another library just once, replace PATH below. The saved default stays unchanged.\np4v pp --library PATH --poscar POSCAR'),
     'assistant': (
         'Use AI chat or copy a summary',
         'Open AI chat → AI assistant. Choose a model and configure it in Settings… on that page. Use the main Settings menu for interface language and theme.',
@@ -77,8 +108,14 @@ TOPICS = {
 
 def instructions(topic, translate=str):
     title, *steps = TOPICS[topic]
-    return '\n'.join([translate(title)] + [
-        f'{number}. {translate(step)}' for number, step in enumerate(steps, 1)])
+    result = [translate(title)]
+    for number, step in enumerate(steps, 1):
+        # Keep shell commands on separate, untranslated lines for copying.
+        text, _, command = step.partition('\n')
+        result.append(f'{number}. {translate(text)}')
+        if command:
+            result.append(command)
+    return '\n'.join(result)
 
 
 # Keep direct replies narrow when a model is enabled. Scientific questions
@@ -87,17 +124,18 @@ _TERMS = {
     'language': r'\blanguages?\b|\b(?:switch|change|set).*\b(?:chinese|english)\b|语言|語言|中文|英文',
     'theme': r'\bthemes?\b|\b(?:dark|light) (?:mode|theme)\b|主题|主題|深色|浅色|淺色|暗色|夜间|夜間',
     'icons': r'\b(?:icons?|accent colou?r)\b|图标|圖示|强调色|強調色',
+    'rotate': r'\b(?:rotate|rotation|rotating)\b|旋转|旋轉',
+    'background': r'\bbackground\b|背景',
+    'cell': r'\b(?:hide|show|toggle|display).*\b(?:cell|bonds?)\b|(?:显示|顯示|隐藏|隱藏|切换|切換).*(?:晶胞|化学键|化學鍵)',
     'png': r'\b(?:png|screenshot)\b|\b(?:export|save).*\b(?:image|picture)\b|截图|截圖|导出图片|匯出圖片',
     'style': r'\b(?:style|polyhedra|wireframe|ball.and.stick|space.filling)\b|样式|樣式|球棍|多面体|多面體|线框|線框',
     'size': r'\b(?:sphere|atom) size\b|\bcell line width\b|球大小|原子大小|晶胞线宽|晶胞線寬',
     'elements': r'\b(?:element|atom).*\b(?:colou?r|radius)\b|元素颜色|元素顏色|原子颜色|原子顏色|元素半径|元素半徑',
     'selection': r'\bselect.*\batoms?\b|\bcoordinates\b|选择原子|選擇原子|选中原子|選中原子|坐标|座標',
-    'dos': r'\b(?:[ptl]?dos|density of states)\b|态密度|態密度',
     'bands': r'\b(?:bands|band structure)\b|能带|能帶',
-    'potcar': r'\bpotcar\b.*(?:library|folder|path|directory|库|庫|路径|路徑)|赝势库|贗勢庫',
     'assistant': r'\b(?:ai chat|ai assistant|copy summary)\b|AI\s*(?:助手|对话|對話)|复制摘要|複製摘要',
     'updates': r'\b(?:update|version)\b|版本|软件更新|軟體更新',
-    'open': r'\b(?:open|load|rotate|zoom|pan)\b|打开文件|開啟檔案|旋转|旋轉|缩放|縮放',
+    'open': r'\b(?:open|load|zoom|pan|folders?)\b|打开文件|開啟檔案|文件夹|資料夾|缩放|縮放',
 }
 
 
@@ -112,14 +150,37 @@ def direct_topics(question, *, offline=False):
     if text.replace(' ', '') in ('howtousep4vasp', 'howdoiusep4vasp', 'howcaniusep4vasp',
                                  '怎么用p4vasp', '怎麼用p4vasp', '如何使用p4vasp'):
         return ['open', 'style']
-    if not (offline or explicit):
-        if not re.search(r'^(?:please |can you (?:tell|show) me )?(?:how (?:do i|can i|to|do we)|where (?:is|can i|do i))\b|如何|怎么|怎麼|在哪', text):
-            return []
-        # Avoid intercepting analysis, file edits and requests about VASP itself.
-        if re.search(r'\b(?:calculate|compute|analy[sz]e|converge|integrate|incar|kpoints|band gap|fermi|write|generate)\b|计算|計算|分析|生成|收敛|收斂|费米|費米', text):
-            return []
-    if text in TOPICS:
+    if text in TOPICS and (offline or explicit):
         return [text]
+    if not (offline or explicit):
+        if not re.search(r'^(?:please |can you (?:tell|show) me )?(?:how (?:do i|can i|to|do we)|where (?:is|can i|do i))\b|^(?:what|which) (?:terminal |shell |cli )?command\b|如何|怎么|怎麼|怎样|怎樣|在哪|什么命令|什麼指令', text):
+            return []
+        # Leave scientific questions and mixed calculation requests to the model.
+        if re.search(r'\b(?:calculate|compute|analy[sz]e|converge|integrate|incar|kpoints|band gap|fermi)\b|计算(?!目录)|計算(?!目錄)|收敛|收斂|费米|費米|积分|積分', text):
+            return []
+
+    # ASCII boundaries allow terms next to Chinese text, e.g. 如何生成POTCAR.
+    if re.search(r'(?a:\bpotcars?\b|\bp4v\s+(?:pp|potcar)\b)|赝势库|贗勢庫', text):
+        setup = re.search(r'library|folder|path|directory|repository|库|庫|路径|路徑', text)
+        generate = re.search(r'generate|create|assemble|write|make|生成|产生|產生|创建|建立', text)
+        if setup and not generate:
+            return ['potcar']
+        if generate or re.search(r'p4v (?:pp|potcar)|command|命令|指令', text) or offline or explicit:
+            return ['pp']
+
+    dos = re.search(r'(?a:\b(?:[ptl]?dos|doscar|density of states)\b)|态密度|態密度', text)
+    if dos:
+        if not (offline or explicit) and re.search(r'分析(?!面板|范围|範圍|区|區)', text):
+            return []
+        export = re.search(r'export|save|csv|python|png|script|导出|匯出|脚本|指令碼', text)
+        limits = re.search(r'range|limits?|zoom|[xy][ -]?axis|emin|emax|sync|范围|範圍|缩放|縮放|同步|上下限|横轴|橫軸', text)
+        if export or limits:
+            return (['dos-export'] if export else []) + (['dos-range'] if limits else [])
+
+    if not (offline or explicit) and re.search(r'\b(?:write|generate)\b|计算|計算|分析|生成', text):
+        return []
+    if dos:
+        return ['dos']
     hits = [key for key, pattern in _TERMS.items() if re.search(pattern, text, re.I)]
     if len(hits) > 1 and 'open' in hits:
         hits.remove('open')
@@ -132,9 +193,9 @@ def direct_reply(question, *, offline=False):
     topics = direct_topics(question, offline=offline)
     if not topics:
         return None
-    translate = str
+    translate = i18n.tr if question.strip().casefold().startswith('/help') else str
     if re.search('[一-鿿]', question) and not re.search('[ぁ-ヿ]', question):
-        code = 'zh_TW' if i18n.language() == 'zh_TW' or re.search('[語體麼題顯變設]', question) else 'zh_CN'
+        code = 'zh_TW' if i18n.language() == 'zh_TW' or re.search('[語體麼題顯變設匯圖檔圍贗庫徑產轉]', question) else 'zh_CN'
         if code == i18n.language():
             translate = i18n.tr
         else:

@@ -10,7 +10,7 @@ GTK3 的 AI 助手收到问题后先调用 `ai/guide.py` 的 `direct_reply`。�
 
 ## p4vasp 操作指南（1.22.0 起）
 
-`p4vasp_help` 的参数 `topic` 从 `lib/p4vasp/ai/guide.py` 的主题列表中选择，例如 `language`、`theme`、`dos`、`png`。只读工具返回 p4vasp 1.x 操作步骤，不访问计算文件，不打开窗口，也不修改设置。普通使用问题优先查阅指南。仅在用户明确要求执行操作时使用对应的操作工具。AI 对话中的离线指南使用相同的步骤。
+`p4vasp_help` 的参数 `topic` 从 `lib/p4vasp/ai/guide.py` 的主题列表中选择，例如 `language`、`theme`、`dos`、`png`。设置赝势库用 `potcar`，命令行生成 POTCAR 用 `pp`。DOS 范围和曲线导出分别用 `dos-range`、`dos-export`。终端示例单独成行，复制后请在终端中运行。只读工具返回 p4vasp 1.x 操作步骤，不访问计算文件，不打开窗口，也不修改设置。普通使用问题优先查阅指南。仅在用户明确要求执行操作时使用对应的操作工具。AI 对话中的离线指南使用相同的步骤。
 
 ## 规则
 

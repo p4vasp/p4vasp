@@ -43,7 +43,9 @@ TOOL_RULES = (
 WORKFLOW = (
     "How to work:\n"
     "For how-to questions about using p4vasp (language, theme, viewing, plotting, etc.), call "
-    "p4vasp_help for the relevant topic first. Give short numbered steps in the user's language, "
+    "p4vasp_help for the relevant topic first. Use potcar for library setup, pp for terminal "
+    "generation commands, dos-range for plot limits and dos-export for curve files. "
+    "Give short numbered steps in the user's language, "
     "keeping menu labels clear. Say when Save or a restart is needed. Do not inspect calculations, "
     "open windows or change settings to explain a procedure. If the guide lacks the answer, say what "
     "is unknown instead of inventing controls. The steps below apply to calculation tasks.\n"

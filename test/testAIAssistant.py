@@ -49,6 +49,48 @@ class ToolTests(Folder):
                       'How can I calculate the DOS in VASP?', '帮我打开DOS页面'):
             self.assertIsNone(direct_reply(query), query)
 
+    def test_recent_guide_topics(self):
+        from p4vasp.ai.guide import direct_topics, direct_reply, TOPICS
+        for question, topic in [
+                ('How do I set the POTCAR repository?', 'potcar'),
+                ('How do I use p4v pp --library ~/.qrob/potcars?', 'potcar'),
+                ('怎么设置POTCAR路径？', 'potcar'),
+                ('How do I set the POTCAR path and generate POTCAR?', 'pp'),
+                ('How to generate POTCAR from POSCAR?', 'pp'),
+                ('如何生成POTCAR？', 'pp'),
+                ('What command sets the POTCAR path?', 'potcar'),
+                ('How can I generate POTCAR in the terminal?', 'pp'),
+                ('How do I change the DOS x-axis range?', 'dos-range'),
+                ('How do I sync the plot with the DOS analysis panel?', 'dos-range'),
+                ('如何将DOS范围同步到分析面板？', 'dos-range'),
+                ('How can I export my DOS as PNG, CSV and Python?', 'dos-export'),
+                ('怎麼匯出態密度曲線和繪圖腳本？', 'dos-export'),
+                ('How do I rotate around Z by 30 degrees?', 'rotate'),
+                ('如何恢复默认背景颜色？', 'background'),
+                ('How do I hide the cell and show bonds?', 'cell'),
+                ('How can I tell folders from files?', 'open')]:
+            self.assertEqual(direct_topics(question), [topic], question)
+            self.assertEqual(direct_topics(question, offline=True), [topic], question)
+        for question in ('/help pp', '怎么通过命令行生成POTCAR？', '怎麼產生POTCAR？'):
+            commands = [line for line in direct_reply(question).splitlines() if line.startswith('p4v ')]
+            self.assertEqual(commands, ['p4v pp --library ~/.qrob/potcars', 'p4v pp', 'p4v pp Cu O',
+                                        'p4v pp --library PATH --poscar POSCAR'])
+        self.assertIn('Emin', direct_reply('/help dos range'))
+        self.assertIn('Matplotlib', direct_reply('/help dos-export'))
+        self.assertIn('绘图', direct_reply('如何导出DOS曲线？'))
+        self.assertIn('繪圖', direct_reply('怎麼匯出DOS曲線？'))
+        self.assertEqual(direct_topics('How do I save a structure PNG?'), ['png'])
+        for question in ('Generate POTCAR', 'How do I calculate DOS from VASP?',
+                         '如何分析DOS？', '如何计算DOS范围？', 'How do I integrate a DOS over an energy range?'):
+            self.assertIsNone(direct_reply(question))
+        from p4vasp import i18n
+        import json
+        for lang in ('zh_CN', 'zh_TW'):
+            strings = json.loads(i18n.catalog_path(lang).read_text(encoding='utf-8'))['strings']
+            for lines in TOPICS.values():
+                for line in lines:
+                    self.assertIn(line.splitlines()[0], strings)
+
     def test_guide_has_no_file_or_window_actions(self):
         from p4vasp.ai.guide import TOPICS
         box = ToolBox(self.folder)
@@ -221,7 +263,10 @@ class OllamaTests(Folder):
     def test_p4vasp_usage_questions(self):
         settings = AISettings(enabled=True, provider='ollama')
         for question, topic, expected in [('如何更改语言？', 'language', 'Restart p4vasp'),
-                                          ('How do I use dark mode?', 'theme', 'immediately')]:
+                                          ('How do I use dark mode?', 'theme', 'immediately'),
+                                          ('How can I generate POTCAR?', 'pp', 'p4v pp Cu O'),
+                                          ('怎么设置赝势库？', 'potcar', 'p4v pp --library'),
+                                          ('How do I export DOS?', 'dos-export', 'dos.py --save')]:
             def post(url, payload):
                 history = payload['messages']
                 if history[-1]['role'] == 'user':
@@ -234,7 +279,8 @@ class OllamaTests(Folder):
             assistant = Assistant(settings, self.folder, self.confirm_yes,
                                   provider=OllamaProvider(settings, post=post))
             reply = assistant.ask(question)
-            self.assertIn('Settings → General', reply.text)
+            if topic in ('language', 'theme', 'potcar'):
+                self.assertIn('Settings → General', reply.text)
             self.assertIn(expected, reply.text)
             self.assertEqual([name for name, *_ in reply.tool_calls], ['p4vasp_help'])
             self.assertFalse(self.asked or reply.written)

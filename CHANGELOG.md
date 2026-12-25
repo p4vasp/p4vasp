@@ -30,6 +30,14 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.26.1] - 2026-12-24
+
+- AI chat now explains recent p4vasp controls in English, Simplified Chinese and Traditional Chinese. Type `/help potcar` to set the library path and `/help pp` for copyable terminal commands to generate POTCAR.
+- Try `/help dos-range`, `/help dos-export`, `/help rotate`, `/help background`, `/help cell` and `/help open`. The same instructions are available in the searchable guide. These replies work offline and leave files and settings unchanged.
+
+- AI 对话更新了中英文使用说明。输入 `/help potcar` 查看赝势库路径设置，输入 `/help pp` 获取可复制到终端执行的 POTCAR 生成命令。
+- 输入 `/help dos-range`、`/help dos-export` 查看 DOS 范围同步和曲线导出方法。旋转、背景、晶胞与文件夹识别等操作也可在离线使用指南中搜索。查看说明不会修改文件或设置。
+
 ## [1.26.0] - 2026-12-24
 
 - Run `p4v pp --library ~/.qrob/potcars` to save the default POTCAR library shared with Settings → General. This command works without POSCAR and leaves existing POTCAR files untouched. If a repository contains several libraries, specify the version directory.

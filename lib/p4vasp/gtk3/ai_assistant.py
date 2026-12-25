@@ -268,7 +268,7 @@ class AssistantPage(Gtk.Box):
 
         line = Gtk.Box(spacing=6)
         self.entry = Gtk.Entry()
-        self.entry.set_placeholder_text('How do I change the language or theme?')
+        self.entry.set_placeholder_text('Ask how to use p4vasp or type /help for topics')
         self.entry.connect('activate', lambda *_: self.send())
         self.entry.connect('changed', lambda *_: self.update_controls())
         self.spinner = Gtk.Spinner()
