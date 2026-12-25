@@ -1,6 +1,6 @@
 # p4vasp maintenance memory
 
-2026-12-25 • **Local only. Ask for explicit approval before every push.** User held 1.27.0. Last release remains 1.26.3_CHRISTMAS. POTCAR defaults, cluster launcher, Tips/chat, single-row System and Selection, and atom icon are ready for further local testing. [Checks and release boundary](update_history/update_2026_12_25.md). Before an approved release, prepare version and CHANGELOG together.
+2026-12-25 • **Local only. Ask for explicit approval before every push.** User chose 1.26.4_CHRISTMAS for the local version. Last release remains 1.26.3_CHRISTMAS. POTCAR defaults, cluster launcher, Tips/chat, single-row System and Selection, and atom icon are ready for further local testing. [Checks and release boundary](update_history/update_2026_12_25.md). Version and CHANGELOG prepared. Publication on hold.
 
 2026-12-24 • 1.26.3_CHRISTMAS fixes Windows Unicode XML opens. Rebuild the native extension. The published 1.26.2 EXE reproduced 0xc0000409 on a Chinese path. [Windows test, local checks and scope](update_history/update_2026_12_24.md#windows-xml-open).
 
