@@ -1,0 +1,1 @@
+status=success ref=v1.26.2 sha=11e608e50c53f590306f132a54738f9925d62a20 run=https://github.com/p4vasp/p4vasp/actions/runs/51710679957
