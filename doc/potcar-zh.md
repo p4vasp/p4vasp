@@ -21,7 +21,9 @@ p4v pp --default Cu_pv
 
 `--list` 的 * 标记当前选择，VASP Wiki 标记来自随版本提供的标准 DFT 推荐表。按库内准确目录名设置，例中 Cu 表示普通 Cu。一次设置多个元素时，缺少任何一个目录或重复指定同一元素均不会保存。设置推荐名称会清除对应的自选值，例中最后一行只恢复 Cu。查看和设置均不需要 POSCAR。可加 `--library PATH` 仅操作指定库的偏好，或加 `--json`。
 
-命令行与 Settings → Elements 共用 `~/.p4vasp/resources/potcar.json`，各库偏好独立。打开过的设置窗口需重新打开。未指定或保存库时先用 `QROB_POTCAR_DIR`，再查找 `~/.qrob/potcars`，最后按原规则查找 `database/`。明确指定的路径失效时请重新配置。不会改写 QRob 设置。集群安装见[安装指南](../install/install.md#cluster-potcar)。
+命令行与 Settings → Elements 共用 `~/.p4vasp/resources/potcar.json`，各库偏好独立。打开过的设置窗口需重新打开。未指定或保存库时先检查 `QROB_POTCAR_DIR`，该目录不可用时再查找 `~/.qrob/potcars`，最后按原规则查找 `database/`。明确指定的路径失效时请重新配置。不会改写 QRob 设置。集群安装见[安装指南](../install/install.md#cluster-potcar)。
+
+集群安装后，`~/.local/bin` 中新增的 `pp.py` 与 `p4v pp` 用法相同。若该名称已被其他程序使用，安装脚本会保留原文件，可直接运行 `python3 /path/to/p4vasp/bin/pp.py`。
 
 ## 生成
 

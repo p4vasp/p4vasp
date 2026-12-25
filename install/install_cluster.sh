@@ -13,4 +13,10 @@ if [[ ! -e "$launcher" && ! -L "$launcher" ]]; then
 else
     echo "Keeping existing $launcher"
 fi
-echo 'Include $HOME/.local/bin in PATH to run p4v pp.'
+alias_path="$HOME/.local/bin/pp.py"
+if [[ ! -e "$alias_path" && ! -L "$alias_path" ]]; then
+    ln -s "$root/bin/pp.py" "$alias_path"
+else
+    echo "Keeping existing $alias_path"
+fi
+echo 'Include $HOME/.local/bin in PATH to run p4v pp or pp.py.'

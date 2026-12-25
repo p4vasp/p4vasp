@@ -75,14 +75,22 @@ def library_label(folder):
     return folder.name+' (version not verified)'
 
 
+def cluster_library():
+    value = os.environ.get('QROB_POTCAR_DIR')
+    if value and potentials(value):
+        return Path(value).expanduser().resolve()
+    return None
+
+
 def choose_library(config, requested=None, root=None, *, allow_repository=False):
     value = requested or config['library']
     if not value and root is None:
-        value = os.environ.get('QROB_POTCAR_DIR')
-        if not value:
-            home = Path.home()/'.qrob'/'potcars'
-            if potentials(home):
-                return home.resolve()
+        cluster = cluster_library()
+        if cluster is not None:
+            return cluster
+        home = Path.home()/'.qrob'/'potcars'
+        if potentials(home):
+            return home.resolve()
     if value:
         direct = Path(value).expanduser()
         base = Path(root) if root is not None else library_root()
@@ -106,7 +114,8 @@ def choose_library(config, requested=None, root=None, *, allow_repository=False)
         raise ValueError('No element/POTCAR files in '+str(direct))
     found = libraries(root)
     if len(found) == 1: return found[0]
-    if not found: raise ValueError('No POTCAR library. Copy element/POTCAR folders into '+str((Path(root) if root is not None else library_root())/DEFAULT_LIBRARY))
+    if not found:
+        raise ValueError('No POTCAR library. Run p4v pp --library PATH with a directory containing Cu/POTCAR or similar files.')
     raise ValueError('Several libraries found. Select one in Generate POTCAR, or use --library PATH.')
 
 

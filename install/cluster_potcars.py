@@ -1,16 +1,16 @@
 """Install only local, regular POTCAR files from a user-provided archive."""
 from pathlib import Path, PurePosixPath
-import os
 import shutil
 import sys
 import tarfile
 import tempfile
 
-from p4vasp.potcar import check_name, libraries, settings
+from p4vasp.potcar import check_name, cluster_library, libraries, settings
 
 
 def install(archive, destination):
-    if destination.exists() or destination.is_symlink() or settings()['library'] or os.environ.get('QROB_POTCAR_DIR') or libraries():
+    if (destination.exists() or destination.is_symlink() or settings()['library']
+            or cluster_library() is not None or libraries()):
         print('Keeping existing POTCAR library or configuration.')
         return
     if not archive.is_file():

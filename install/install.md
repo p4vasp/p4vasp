@@ -11,15 +11,25 @@ bash install/install_cluster.sh
 export PATH="$HOME/.local/bin:$PATH"
 p4v pp --library /path/to/potcars
 p4v pp --list Cu
+p4v pp --default Cu O_h
+pp.py --defaults
+# In the calculation folder containing POSCAR
+p4v pp
 ```
 
-Keep the checkout in place. The installer leaves an existing launcher alone.
+Keep the checkout in place. The installer creates missing `p4v` and `pp.py`
+launchers in `~/.local/bin` and preserves existing ones, including QRob launchers.
+Use `python3 /path/to/p4vasp/bin/pp.py` to target this checkout explicitly.
+Choose exact variant names available in your own library. For Cu, setting
+`p4v pp --default Cu_pv` restores the bundled Wiki recommendation.
 Supply your own licensed library. An optional private `cluster/files/potcars.tar.gz`
 may contain `Cu/POTCAR` or `potcars/Cu/POTCAR` and similar regular files.
-The installer skips extraction if a library is configured, found under
+The installer skips extraction if a library is saved, available via the environment, found under
 `database/`, or already exists at `~/.qrob/potcars`. No potentials are bundled.
-The desktop and CLI share p4vasp settings. Without a saved path, an exported
-`QROB_POTCAR_DIR` takes precedence over `~/.qrob/potcars` and then `database/`.
+The desktop and CLI share `~/.p4vasp/resources/potcar.json`. QRob settings
+stay separate. Without a saved path, p4vasp looks for a usable library in
+the exported `QROB_POTCAR_DIR`, then `~/.qrob/potcars`, then `database/`.
+An unavailable path explicitly saved with `--library` must be corrected.
 See the [POTCAR guide](../doc/potcar-zh.md) for defaults and generation.
 
 Copyright notes:

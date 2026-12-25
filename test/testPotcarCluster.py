@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -66,10 +67,46 @@ class Cluster(unittest.TestCase):
             self.assertEqual(choose_library(config), self.library)
             self.assertEqual(choose_library(config, str(self.source)), self.source)
 
+    def test_unavailable_cluster_directory(self):
+        self.env['QROB_POTCAR_DIR'] = str(self.home/'missing')
+        fake(self.library, 'Cu_pv')
+        self.assertIn('* Cu_pv', self.pp('--list', 'Cu'))
+        self.pp('--library', self.env['QROB_POTCAR_DIR'], code=1)
+
+    @unittest.skipUnless(os.name == 'posix' and shutil.which('bash'), 'Bash cluster install')
+    def test_cluster_launchers(self):
+        checkout = self.home/'cluster checkout'
+        archive = checkout/'cluster/files/potcars.tar.gz'
+        archive.parent.mkdir(parents=True)
+        for name in ('bin', 'lib', 'install', 'data', 'p4v.py'):
+            (checkout/name).symlink_to(ROOT/name)
+        with tarfile.open(archive, 'w:gz') as out:
+            out.add(self.source, 'potcars')
+        self.env['QROB_POTCAR_DIR'] = str(self.home/'not mounted')
+        self.env['PYTHONNOUSERSITE'] = '1'
+        def run(*args):
+            result = subprocess.run(args, env=self.env, cwd=self.home, text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return result.stdout
+        installer = checkout/'install/install_cluster.sh'
+        run('bash', installer)
+        commands = self.home/'.local/bin'
+        alias = commands/'pp.py'
+        self.assertTrue(alias.is_file())
+        self.assertIn('* Cu_pv', run(alias, '--list', 'Cu'))
+        run(commands/'p4v', 'pp', '--default', 'Cu', 'O_h')
+        (self.home/'POSCAR').write_text(POSCAR)
+        run(sys.executable, '-S', alias)
+        self.assertEqual((self.home/'POTCAR').read_bytes(),
+                         b''.join((self.source/n/'POTCAR').read_bytes() for n in ('Cu','O_h','Cu')))
+        alias.unlink()
+        alias.write_text('existing launcher')
+        run('bash', installer)
+        self.assertEqual(alias.read_text(), 'existing launcher')
+
     def test_archive(self):
         archive = self.home/'potcars.tar.gz'
         # Keep the install check independent of a developer's own database.
-        import shutil
         shutil.copytree(ROOT/'data/resources', self.home/'data/resources')
         self.env.update(PYTHONPATH=str(ROOT/'lib'), P4VASP_HOME=str(self.home))
         script = 'install/cluster_potcars.py'
@@ -80,6 +117,10 @@ class Cluster(unittest.TestCase):
         self.assertFalse(self.library.exists())
         with tarfile.open(archive, 'w:gz') as out:
             out.add(self.source, 'potcars')
+        self.env['QROB_POTCAR_DIR'] = str(self.source)
+        self.run_script(script, archive)
+        self.assertFalse(self.library.exists())
+        del self.env['QROB_POTCAR_DIR']
         self.run_script(script, archive)
         self.assertIn('* Cu_pv', self.pp('--list', 'Cu'))
         target = self.library/'Cu/POTCAR'
