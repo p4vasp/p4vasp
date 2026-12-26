@@ -1,6 +1,6 @@
 # p4vasp maintenance memory
 
-2026-12-25 • User approved the 1.26.5_CHRISTMAS release with expanded Tips. The command list now points to p4v pp examples. [Checks](update_history/update_2026_12_25.md#pp-in-tips). Check the Windows release workflow after pushing.
+2026-12-25 • User approved the 1.26.5_CHRISTMAS release with expanded Tips. The command list now points to p4v pp examples. [Checks](update_history/update_2026_12_25.md#pp-in-tips). Published v1.26.5 at 259147a. Windows packaging succeeded and the published checksum matches the ZIP digest.
 
 2026-12-25 • **Ask for explicit approval before every push.** User approved the 1.26.4_CHRISTMAS push. GitHub published v1.26.4 at 60ba8da with the Windows ZIP and matching checksum. [POTCAR defaults, cluster launchers, Tips, compact header, General path save and release checks](update_history/update_2026_12_25.md).
 
