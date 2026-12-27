@@ -94,6 +94,11 @@ Accept gated licenses and authenticate before submitting. See the
 [model guide](mlip-relax-zh.md) for model-specific options and limitations.
 
 Keep each run in its own directory. Inspect `result.converged` in
-`relax_mlip.json` even if Slurm reports success. Review `relax_mlip.traj`
-and `POSCAR_mlip` before using the structure for VASP. Model energies are
+`relax_p4v.json` even if Slurm reports success. Review `relax_p4v.traj`
+and `CONTCAR_p4v` before using the structure for VASP. Model energies are
 pre-optimization estimates and should be kept separate from DFT results.
+
+For a VASP calculation, copy the checked `CONTCAR_p4v` to `POSCAR` in a new
+directory. This is a structure for starting a calculation. It contains no
+VASP electronic state or molecular dynamics restart history. Older scripts
+can use `-o POSCAR_mlip` to retain all three previous filenames.

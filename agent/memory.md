@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-27 • [CLI relaxation output](update_history/update_2026_12_27.md#cli-relaxation-output) defaults to CONTCAR_p4v, relax_p4v.json and relax_p4v.traj. Local CHGNet and pymatgen checks passed. No push authorized.
+
 2026-12-27 • Cluster installer and Slurm template use [bin/p4v](update_history/update_2026_12_27.md#visible-cluster-launcher). [Checks and handoff](update_history/update_2026_12_27.md#cluster-installation-and-slurm). macOS CHGNet CPU job passed in Bash. Linux native build, full environment set and actual Slurm still need target validation. No push authorized.
 
 2026-12-27 • Local 1.x development adds eight pre-relax models to Models → AI pre-relax and p4v relax. [Backends, real macOS CPU checks, limitations and handoff](update_history/update_2026_12_27.md). No push authorized. Leave release metadata at the published version until preparing the next minor release.

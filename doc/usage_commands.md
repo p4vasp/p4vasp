@@ -84,7 +84,7 @@ p4v POSCAR -o side.png --view side
 可选安装 `bash install/install-mlip.sh mace --cpu`（也可选择其他后端）后，用机器学习力场 快速优化结构，作为 VASP 的初始结构：
 
 ```bash
-p4v relax POSCAR                                 # mace-mp-medium → POSCAR_mlip、relax_mlip.traj、relax_mlip.json
+p4v relax POSCAR                                 # mace-mp-medium → CONTCAR_p4v、relax_p4v.traj、relax_p4v.json
 p4v relax POSCAR --model chgnet --device cpu     # 先安装 chgnet 后端
 p4v relax POSCAR --model uma-s-1p1 --task oc20   # 表面＋吸附物
 ```

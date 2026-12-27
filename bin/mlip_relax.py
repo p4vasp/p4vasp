@@ -217,8 +217,8 @@ def parser():
     p.add_argument('--single', action='store_true', help='single point: energy and forces, no relaxation, no files')
     p.add_argument('--device', default='auto', help='auto, cpu or cuda (default: auto)')
     p.add_argument('-o', '--output', type=Path,
-                   help='relaxed POSCAR (default: POSCAR_mlip beside the input); a trajectory and a JSON record are written beside it, '
-                        'with POSCAR/CONTCAR in the name replaced by relax (POSCAR_mlip -> relax_mlip.traj, relax_mlip.json)')
+                   help='relaxed POSCAR (default: CONTCAR_p4v beside the input); a trajectory and a JSON record are written beside it, '
+                        'with POSCAR/CONTCAR in the name replaced by relax (CONTCAR_p4v -> relax_p4v.traj, relax_p4v.json)')
     p.add_argument('--force', action='store_true', help='replace existing outputs')
     p.add_argument('--json', action='store_true', help='print one JSON object (schema p4vasp-cli/1) instead of text')
     return p
@@ -243,7 +243,7 @@ def check_options(args):
 
 
 def companion(name):
-    """POSCAR_mlip -> relax_mlip: ASE reads any file name containing POSCAR/CONTCAR as VASP."""
+    """CONTCAR_p4v -> relax_p4v: ASE reads any file name containing POSCAR/CONTCAR as VASP."""
     for word in ('POSCAR', 'CONTCAR'):
         name = name.replace(word, 'relax')
     return name
@@ -251,7 +251,7 @@ def companion(name):
 
 def outputs(args):
     if args.single: return None, None, None
-    output = (args.output or args.input.resolve().parent/'POSCAR_mlip').expanduser()
+    output = (args.output or args.input.resolve().parent/'CONTCAR_p4v').expanduser()
     traj, meta = output.with_name(companion(output.name)+'.traj'), output.with_name(companion(output.name)+'.json')
     if output.resolve() == args.input.resolve():
         raise ValueError('The output would replace the input; choose another -o.')

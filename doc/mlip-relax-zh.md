@@ -79,9 +79,10 @@ p4v relax --help
 
 默认写在输入文件所在目录，已存在时不覆盖（加 `--force`）：
 
-- `POSCAR_mlip`：优化后的结构（Direct 坐标，元素顺序不变，selective dynamics 中固定的原子保持固定）。
-- `relax_mlip.traj`：ASE 轨迹，可用 `ase gui relax_mlip.traj` 查看。
-- `relax_mlip.json`：记录模型、task、后端版本、设备、步数、是否收敛、初末能量及 fmax。
+- `CONTCAR_p4v`：检查收敛后可复制为新计算目录中的 `POSCAR`。旧脚本可用 `-o POSCAR_mlip` 保留原来的三个文件名。
+  文件包含优化后的结构（Direct 坐标，元素顺序不变，selective dynamics 中固定的原子保持固定）。
+- `relax_p4v.traj`：ASE 轨迹，可用 `ase gui relax_p4v.traj` 查看。
+- `relax_p4v.json`：记录模型、task、后端版本、设备、步数、是否收敛、初末能量及 fmax。
 
 文件名中的 POSCAR／CONTCAR 在轨迹和记录文件名中替换为 relax，因为 ASE 会把含 POSCAR 的文件名当作 VASP 格式读取。`fmax` 只统计可移动原子。未在步数内收敛时仍写出结构，并给出提示（JSON 中为 `converged: false` 和 `warnings`）。
 
