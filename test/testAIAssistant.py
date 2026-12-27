@@ -93,6 +93,26 @@ class ToolTests(Folder):
                 for line in lines:
                     self.assertIn(line.splitlines()[0], strings)
 
+    def test_relaxation_guide(self):
+        from p4vasp.ai.guide import direct_topics, direct_reply
+        from p4vasp.mlip_models import PRESETS
+        for model in PRESETS:
+            for offline in (True, False):
+                answer = direct_reply(f'How do I use {model}?', offline=offline)
+                self.assertIn('p4v relax POSCAR --model ' + model, answer)
+        for question in ('/help uma', 'How do I get a UMA licence?', '如何申请UMA授权？', '怎麼取得UMA授權？'):
+            answer = direct_reply(question)
+            for part in ('https://huggingface.co/facebook/UMA', 'https://huggingface.co/settings/tokens',
+                         'hf auth login', 'hf auth whoami', '--task omat --single', '--task oc20'):
+                self.assertIn(part, answer)
+        self.assertIn('令牌', direct_reply('如何申请UMA授权？'))
+        self.assertIn('權杖', direct_reply('怎麼取得UMA授權？'))
+        self.assertEqual(direct_topics('How can I open relax_p4v.json?'), ['mlip-control'])
+        self.assertEqual(direct_topics('How do I submit MLIP jobs using Slurm?'), ['slurm'])
+        for request in ('Run UMA on POSCAR', 'How do I calculate energy with CHGNet?',
+                        'How do I cancel a Slurm allocation?', '帮我运行预优化'):
+            self.assertIsNone(direct_reply(request))
+
     def test_guide_has_no_file_or_window_actions(self):
         from p4vasp.ai.guide import TOPICS
         box = ToolBox(self.folder)

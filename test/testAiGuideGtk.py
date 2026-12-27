@@ -34,6 +34,8 @@ with tempfile.TemporaryDirectory() as directory, patch.object(Path, 'home', retu
                            ('怎么切换深色主题？', '深色'),
                            ('How can I export my DOS as PNG and CSV?', 'python dos.py --save'),
                            ('怎么设置POTCAR路径？', 'p4v pp --library ~/.qrob/potcars'),
+                           ('如何申请UMA授权？', 'https://huggingface.co/facebook/UMA'),
+                           ('How do I use Orb-v3?', 'p4v relax POSCAR --model orb-v3'),
                            ('How do I generate POTCAR from POSCAR?', 'p4v pp Cu O')]:
         chat.entry.set_text(text)
         assert chat.send_button.get_sensitive()
@@ -68,6 +70,7 @@ with tempfile.TemporaryDirectory() as directory, patch.object(Path, 'home', retu
         for text, expected in [('How do I plot Cu d DOS?', 'Select d'),
                                ('如何将DOS范围同步到分析面板？', 'Emin'),
                                ('How do I set the POTCAR repository?', 'p4v pp --library'),
+                               ('How do I get the UMA license?', '.venv-fairchem/bin/hf auth login'),
                                ('How to generate POTCAR?', 'p4v pp Cu O')]:
             chat.entry.set_text(text)
             chat.send_button.clicked()

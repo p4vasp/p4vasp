@@ -5,6 +5,9 @@ command-line tools and scripts.  The text is kept here as data (SECTIONS),
 so a test can check it against the code; commands have a Copy button.
 """
 from p4vasp.gtk3 import Gtk, Gdk
+from p4vasp.ai.guide import TOPICS
+from p4vasp.i18n import tr
+from gi.repository import Pango
 
 GETTING_STARTED_INTRO = (
     "Open a VASP folder or file with File › Load system, or drop it on Show or the main window. "
@@ -68,12 +71,12 @@ SECTIONS = [
         ("p4v DOSCAR 1-4 d both -6 0 out.csv", "d-band analysis without the window (p4v --dos-analysis --help)"),
         ("p4v bulk Cu fcc cubic --a 3.615 -o POSCAR", "Build a bulk cell (p4v bulk --help)"),
         ("p4v relax --help", "Show pre-relax models and checkpoint options"),
-        ("p4v relax POSCAR --model chgnet", "Pre-relax with CHGNet in its own environment"),
         ("p4v relax POSCAR", "Pre-relax with a machine-learned force field (MACE; --model, --task)"),
         ("p4v POSCAR -o top.png --view top", "Save a picture of the structure without opening the window"),
         ("p4v energy . --json", "Any tool with --json prints one JSON object for scripts and AI agents"),
         ("p4v.exe energy", "Windows exe: the command is p4v.exe (plain p4v in cmd when the p4vasp folder is on PATH)"),
     ]),
+    ("MLIP · AI pre-relax", "guide", ["mlip", "mlip-files", "uma", "mlip-control", "slurm"]),
     ("p4v pp — POTCAR commands", "commands", [
         ("p4v pp --library ~/.qrob/potcars", "Save your library path for the desktop and CLI"),
         ("p4v pp --list Cu", "List Cu variants (* marks the current choice)"),
@@ -128,10 +131,45 @@ class HelpPage(Gtk.Box):
             body.pack_start(text, False, False, 2)
 
         self.copy_buttons = {}
+        self.guide_sections = {}
+
+        def copy_button(text):
+            button = Gtk.Button(label='Copy')
+            button.set_relief(Gtk.ReliefStyle.NONE)
+            button.set_tooltip_text('Copy this command')
+            button.connect('clicked', lambda _b: copy_text(text))
+            self.copy_buttons[text] = button
+            return button
+
         for heading, kind, rows in SECTIONS:
             label = Gtk.Label(xalign=0); label.set_markup('<b>%s</b>' % heading)
             label.get_style_context().add_class('analysis-heading')
             body.pack_start(label, False, False, 0)
+            if kind == 'guide':
+                for topic in rows:
+                    title, *steps = TOPICS[topic]
+                    section = Gtk.Expander(label=f'{tr(title)}   /help {topic}')
+                    self.guide_sections[topic] = section
+                    content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+                    content.set_margin_start(18)
+                    for number, step in enumerate(steps, 1):
+                        text, _, command = step.partition('\n')
+                        label = Gtk.Label(label=f'{number}. {tr(text)}', xalign=0)
+                        label.set_line_wrap(True)
+                        label.set_selectable(True)
+                        content.pack_start(label, False, False, 2)
+                        if command:
+                            row = Gtk.Box(spacing=6)
+                            code = Gtk.Label(label=command, xalign=0, selectable=True)
+                            code.set_line_wrap(True)
+                            code.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
+                            code.get_style_context().add_class('monospace')
+                            row.pack_start(code, True, True, 0)
+                            row.pack_end(copy_button(command), False, False, 0)
+                            content.pack_start(row, False, False, 0)
+                    section.add(content)
+                    body.pack_start(section, False, False, 2)
+                continue
             if kind == 'text':
                 for paragraph in rows:
                     add_paragraph(paragraph)
@@ -146,11 +184,7 @@ class HelpPage(Gtk.Box):
                 key = Gtk.Label(xalign=0); key.set_selectable(True)
                 if kind == 'commands':
                     key.set_markup('<tt>%s</tt>' % left.replace('&', '&amp;').replace('<', '&lt;'))
-                    button = Gtk.Button(label='Copy'); button.set_relief(Gtk.ReliefStyle.NONE)
-                    button.set_tooltip_text('Copy this command')
-                    button.connect('clicked', lambda _b, t=left: copy_text(t))
-                    self.copy_buttons[left] = button
-                    grid.attach(button, 2, row, 1, 1)
+                    grid.attach(copy_button(left), 2, row, 1, 1)
                 else:
                     key.set_markup('<b>%s</b>' % left.replace('&', '&amp;'))
                 if kind != 'overview':

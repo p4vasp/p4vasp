@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-27 • [MLIP chat and Tips](update_history/update_2026_12_27.md#mlip-chat-and-tips) share five topics including UMA access. macOS offscreen checks passed. Live gated download untested. Local only.
+
 2026-12-27 • [Control MLIP playback](update_history/update_2026_12_27.md#control-mlip-playback) handles both default file pairs. macOS GTK CHGNet playback and eight model readbacks passed. Windows build pending. Local only.
 
 2026-12-27 • [CLI relaxation output](update_history/update_2026_12_27.md#cli-relaxation-output) defaults to CONTCAR_p4v, relax_p4v.json and relax_p4v.traj. Local CHGNet and pymatgen checks passed. No push authorized.

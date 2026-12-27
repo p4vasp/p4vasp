@@ -19,9 +19,23 @@ bash install/install-mlip.sh fairchem --cpu   # → .venv-fairchem（Meta UMA）
 - 不加 `--cpu` 时 pip 安装默认 PyTorch（Linux 上为 CUDA 版，数 GB），有 NVIDIA GPU 时用。
 - 若当前 Python 没有可用的 PyTorch 包，指定较旧版本：`PYTHON=python3.12 bash install/install-mlip.sh mace --cpu`。
 - 模型首次使用时自动下载：MACE 存于 `~/.cache/mace`；UMA 存于 Hugging Face 缓存。
-- UMA 权重需授权：先在 <https://huggingface.co/facebook/UMA> 同意许可，再登录一次 `.venv-fairchem/bin/hf auth login`。p4vasp 不保存该 token。请自行确认 UMA 许可条款是否适合你的用途；MACE-MP 为 MIT 许可。
+- 在 AI 聊天输入 `/help mlip` 或 `/help uma`。也可展开 Tips → MLIP · AI pre-relax，点击 Copy 复制网址或命令。无需启用聊天模型。
 - 源码版使用 Linux／WSL／macOS。新模型推荐 Python 3.12。把上例中的 chgnet 换成下表的安装参数，仅安装要用的后端。安装脚本优先使用显式指定的 PYTHON，再尝试已有的 .science-python 中的 Python 3.12，最后使用 python3。每个后端可能占用数 GB。
 - Windows 打包版内置 EMT，机器学习模型另需包含 ASE、PyTorch 和对应包的外部 Python。启动应用前设置环境变量（例如 PowerShell 中 `$env:P4VASP_CHGNET_PYTHON = 'C:\venvs\chgnet\Scripts\python.exe'`）。名称为 P4VASP_安装参数大写_PYTHON。外部 Python 支持取决于上游平台和可用的安装包。
+
+### UMA 访问授权与首次下载
+
+1. 在浏览器登录 [Hugging Face 的 UMA 模型页](https://huggingface.co/facebook/UMA)，阅读 FAIR Chemistry 许可和信息共享条款。确认适用并同意后，按要求填写申请。提交后无法修改表单，请先核对，等待账号获得访问权限。
+2. 用同一账号打开 [Access Tokens](https://huggingface.co/settings/tokens)，创建可读取 facebook/UMA 的令牌。请勿把令牌放进聊天、脚本、命令行参数或日志。
+3. 安装 fairchem 后，从 p4vasp 源码目录运行以下命令。只在登录的隐藏提示中粘贴令牌。Windows 用户在已激活的外部 FAIR Chemistry 环境中直接使用 `hf auth login` 和 `hf auth whoami`。
+
+```bash
+.venv-fairchem/bin/hf auth login
+.venv-fairchem/bin/hf auth whoami
+```
+
+4. 在含体相 POSCAR 的目录联网测试 `p4v relax POSCAR --model uma-s-1p1 --task omat --single`。表面吸附体系改用 `--task oc20`。集群的下载与作业需使用相同的用户和缓存目录。
+5. 若遇到 401 或 403，先用 [hf auth whoami](https://huggingface.co/docs/huggingface_hub/en/guides/cli#hf-auth-whoami) 核对账号，再检查模型申请状态和令牌读取权限。登录成功后仍需模型访问授权。
 
 ### 模型和文件
 

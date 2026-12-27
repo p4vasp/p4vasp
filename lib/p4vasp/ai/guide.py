@@ -97,6 +97,44 @@ TOPICS = {
         'In the calculation folder containing POSCAR, run this to create POTCAR in the same species order. Existing files are protected.\np4v pp',
         'Alternatively, specify the species in POSCAR order, for example Cu then O. Use Cu_pv instead of Cu to request that variant.\np4v pp Cu O',
         'To generate with another library just once, replace PATH below. The saved default stays unchanged.\np4v pp --library PATH --poscar POSCAR'),
+    'mlip': (
+        'Pre-relax a POSCAR with an MLIP',
+        'Open POSCAR, then Models → AI pre-relax. Choose the structure, frame and model. Check the model’s training domain and license. EMT is for testing.',
+        'On Linux or macOS run the matching installer from the checkout with Python 3.12. For CPU only, append --cpu. Windows needs an external model environment.\nbash install/install-mlip.sh chgnet',
+        'Select a force threshold and step limit, then Start pre-relax. For slabs keep the cell fixed. Selective Dynamics F F F keeps an atom fixed. Save to a new folder… writes a relaxed POSCAR.',
+        'In a terminal run one example per calculation folder. Use /help mlip-files for DPA and AlphaNet, /help uma for UMA and /help slurm for clusters.\np4v relax POSCAR --model chgnet',
+        'MACE-MP medium is the default. Install with the mace argument.\np4v relax POSCAR --model mace-mp-medium',
+        'Orb-v3 conservative OMAT uses the orb installer argument.\np4v relax POSCAR --model orb-v3',
+        'SevenNet 7net-0 uses sevennet.\np4v relax POSCAR --model sevennet',
+        'MatterSim 1M uses mattersim.\np4v relax POSCAR --model mattersim',
+        'MatRIS 10M OAM uses matris and requires Git for installation.\np4v relax POSCAR --model matris',
+        'For playback and convergence checks see /help mlip-control. Confirm the final structure with VASP.'),
+    'mlip-files': (
+        'DPA and AlphaNet checkpoints',
+        'In Models → AI pre-relax choose the model and browse for trusted files. Install deepmd for both DPA models or alphanet for AlphaNet. Replace example paths with your files.\nbash install/install-mlip.sh deepmd',
+        'DPA-3 needs a frozen .pth for your chosen branch.\np4v relax POSCAR --model dpa-3 --checkpoint solid3.pth',
+        'DPA-4 needs a .pt2 frozen for the target device and runtime. See doc/mlip-relax-zh.md for freezing commands.\np4v relax POSCAR --model dpa-4 --checkpoint solid4.pt2',
+        'AlphaNet needs a .ckpt or .pt and its matching JSON configuration.\np4v relax POSCAR --model alphanet --checkpoint model.ckpt --config model.json'),
+    'uma': (
+        'UMA license, login and first run',
+        'Sign in to Hugging Face in a browser. Review the FAIR Chemistry license and sharing terms. If you agree, complete the form accurately, check it before submission and wait for access.\nhttps://huggingface.co/facebook/UMA',
+        'With the approved account, create a read token that can access facebook/UMA. Keep it out of chat, scripts and logs.\nhttps://huggingface.co/settings/tokens',
+        'Install FAIR Chemistry from the p4vasp checkout on the machine that downloads the weights.\nbash install/install-mlip.sh fairchem',
+        'Paste the token only at the private terminal prompt. On Windows use hf auth login inside the external FAIR Chemistry environment.\n.venv-fairchem/bin/hf auth login',
+        'Check the account. For 401 or 403 errors also verify model approval and token permissions.\n.venv-fairchem/bin/hf auth whoami',
+        'Test a bulk POSCAR while online. This single point caches the weights without moving atoms.\np4v relax POSCAR --model uma-s-1p1 --task omat --single',
+        'In Models → AI pre-relax select UMA s-1p1 and set Task. Use omat for bulk, oc20 for surfaces with adsorbates, omol for molecules, odac for MOFs or omc for molecular crystals.\np4v relax POSCAR --model uma-s-1p1 --task omat',
+        'For a surface with adsorbates keep the cell fixed.\np4v relax POSCAR --model uma-s-1p1 --task oc20'),
+    'mlip-control': (
+        'Replay MLIP results in Control',
+        'Keep relax_p4v.traj and relax_p4v.json together. The trajectory can play alone. JSON needs its neighboring trajectory. Desktop exports use relax_mlip.traj and relax_mlip.json.\np4v relax_p4v.traj',
+        'Open either file. In Control → Structure step choose MLIP trajectory. Step or play, then hover over the selector for the model, steps, convergence, final energy and maximum force.\np4v relax_p4v.json',
+        'Check result.converged in the JSON and inspect the structure before copying CONTCAR_p4v to POSCAR in a new VASP directory. MLIP energies are separate from DFT results.'),
+    'slurm': (
+        'Run MLIP jobs on Slurm',
+        'On a shared filesystem install the required models once from the checkout. This example uses Python 3.12. Use --models all for all backends.\nPYTHON=python3.12 bash install/install_cluster.sh --models chgnet,orb-v3',
+        'Set the checkout path and adjust the account, partition and resources in bin/relax.slurm. Cache weights online before using offline nodes.\nexport P4VASP_ROOT="$PWD"',
+        'Submit from a new folder containing POSCAR. Set model to another installed model as needed. UMA also requires TASK, DPA requires CHECKPOINT and AlphaNet requires CHECKPOINT and CONFIG.\nsbatch --export=ALL,model=chgnet "$P4VASP_ROOT/bin/relax.slurm"'),
     'assistant': (
         'Use AI chat or copy a summary',
         'Open AI chat → AI assistant. Choose a model and configure it in Settings… on that page. Use the main Settings menu for interface language and theme.',
@@ -154,14 +192,27 @@ def direct_topics(question, *, offline=False):
     if text.replace(' ', '') in ('howtousep4vasp', 'howdoiusep4vasp', 'howcaniusep4vasp',
                                  '怎么用p4vasp', '怎麼用p4vasp', '如何使用p4vasp'):
         return ['open', 'style']
+    if text in ('uma license', 'uma licence', 'uma login', 'uma 401', 'uma 403', 'uma授权', 'uma授權'):
+        return ['uma']
     if text in TOPICS and (offline or explicit):
         return [text]
     if not (offline or explicit):
-        if not re.search(r'^(?:please |can you (?:tell|show) me )?(?:how (?:do i|can i|to|do we)|where (?:is|can i|do i))\b|^(?:what|which) (?:terminal |shell |cli )?command\b|如何|怎么|怎麼|怎样|怎樣|在哪|什么命令|什麼指令', text):
+        if not re.search(r'^(?:please |can you (?:tell|show) me )?(?:how (?:do i|can i|to|do we|can we)|where (?:is|can i|do i))\b|^(?:what|which) (?:terminal |shell |cli )?command\b|如何|怎么|怎麼|怎样|怎樣|在哪|什么命令|什麼指令', text):
             return []
         # Leave scientific questions and mixed calculation requests to the model.
         if re.search(r'\b(?:calculate|compute|analy[sz]e|converge|integrate|incar|kpoints|band gap|fermi)\b|计算(?!目录)|計算(?!目錄)|收敛|收斂|费米|費米|积分|積分', text):
             return []
+
+    if re.search(r'relax_(?:p4v|mlip)\.(?:json|traj)|contcar_p4v|(?:mlip|预优化|預優化).*(?:play|trajectory|回放|轨迹|軌跡)', text):
+        return ['mlip-control']
+    if re.search(r'(?a:\b(?:slurm|sbatch)\b).*(?:relax|mlip|job|提交|预优化)|(?:mlip|relax|submit|预优化|提交).*(?:slurm|sbatch)|(?:集群|叢集).*(?:mlip|预优化|預最佳化)', text):
+        return ['slurm']
+    if re.search(r'(?a:\b(?:uma|fairchem)\b)|facebook/uma|hugging ?face.*uma', text):
+        return ['uma']
+    if re.search(r'(?a:\b(?:dpa[ -]?[34]|deepmd|alphanet)\b)', text):
+        return ['mlip-files']
+    if re.search(r'(?a:\b(?:mlips?|p4v relax|pre[ -]?relax(?:ation)?|chgnet|mace|orb[ -]?v3|sevennet|mattersim|matris)\b)|预优化|預優化|預最佳化|机器学习势|機器學習勢|(?:ai models?|ai模型).*(?:poscar|结构|結構)|(?:poscar|结构|結構).*ai models?', text):
+        return ['mlip']
 
     # ASCII boundaries allow terms next to Chinese text, e.g. 如何生成POTCAR.
     if re.search(r'(?a:\bpotcars?\b|\bp4v\s+(?:pp|potcar)\b)|赝势库|贗勢庫', text):
@@ -201,7 +252,7 @@ def direct_reply(question, *, offline=False):
         return None
     translate = i18n.tr if question.strip().casefold().startswith('/help') else str
     if re.search('[一-鿿]', question) and not re.search('[ぁ-ヿ]', question):
-        code = 'zh_TW' if i18n.language() == 'zh_TW' or re.search('[語體麼題顯變設匯圖檔圍贗庫徑產轉]', question) else 'zh_CN'
+        code = 'zh_TW' if i18n.language() == 'zh_TW' or re.search('[語體麼題顯變設匯圖檔圍贗庫徑產轉權優軌證]', question) else 'zh_CN'
         if code == i18n.language():
             translate = i18n.tr
         else:

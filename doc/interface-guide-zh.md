@@ -779,6 +779,11 @@ Linux/WSL的该窗口通过GLUT使用X11/GLX，需要有效DISPLAY及GLUT/GLU；
 
 | 在对话框中提问 | 直接查看步骤 |
 | --- | --- |
+| 如何用 CHGNet 或 Orb-v3 预优化 POSCAR？ | `/help mlip` |
+| DPA-3、DPA-4 和 AlphaNet 要哪些文件？ | `/help mlip-files` |
+| 如何申请 UMA 授权、登录并选择任务？ | `/help uma` |
+| 如何回放 relax_p4v.traj 并检查收敛？ | `/help mlip-control` |
+| 如何通过 Slurm 提交预优化任务？ | `/help slurm` |
 | 怎么设置 POTCAR 赝势库路径？ | `/help potcar` |
 | 如何从 POSCAR 生成 POTCAR？ | `/help pp` |
 | 怎么把 DOS 能量范围同步到分析面板？ | `/help dos-range` |
