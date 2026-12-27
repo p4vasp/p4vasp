@@ -18,6 +18,7 @@ import time
 from p4vasp.gtk3 import Gtk, GLib
 from p4vasp.gtk3.neb import NebViewer, parse_poscar
 from p4vasp.i18n import tr
+from p4vasp.mlip_models import CHECKPOINTS, PRESETS
 from p4vasp.mlip_task import DEVICES, MODELS, OPTIMIZERS, TASKS
 
 MISSING = re.compile(r'install-mlip|no (mace|fairchem) installation|environment', re.I)
@@ -70,7 +71,7 @@ class RelaxPage(Gtk.Paned):
         self.systems = []
         controls = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         controls.set_border_width(8)
-        intro = Gtk.Label(xalign=0, label='Quickly pre-relax a structure on this computer with a machine-learning force field (MACE, Meta UMA) to get a starting structure for VASP (same as the p4v relax command). Force-field energies are not VASP energies; only the relaxed structure is used, and VASP has the final word.')
+        intro = Gtk.Label(xalign=0, label='Quickly pre-relax a structure on this computer with a machine-learning force field to get a starting structure for VASP (same as the p4v relax command). Force-field energies are not VASP energies; only the relaxed structure is used, and VASP has the final word.')
         intro.set_line_wrap(True); intro.set_max_width_chars(60)
         controls.pack_start(intro, False, False, 0)
 
@@ -90,7 +91,7 @@ class RelaxPage(Gtk.Paned):
         for key, label in MODELS:
             self.model.append(key, label)
         self.model.set_active_id(MODELS[0][0])
-        self.model.set_tooltip_text('The model is downloaded automatically on first use')
+        self.model.set_tooltip_text('Models with local files require trusted checkpoints.')
         self.model.connect('changed', self.model_changed)
         self.task_choice = Gtk.ComboBoxText()
         for key, label in TASKS:
@@ -125,8 +126,25 @@ class RelaxPage(Gtk.Paned):
         self.task_label = Gtk.Label(label='Task', xalign=0)
         for widget in (self.task_label, self.task_choice):
             widget.set_no_show_all(True)  # shown only for UMA (model_changed)
+        self.file_rows = {}
+        self.file_entries = {}
+        for key, title in [('checkpoint', 'Checkpoint'), ('config', 'AlphaNet JSON')]:
+            label = Gtk.Label(label=title, xalign=0)
+            row_box = Gtk.Box(spacing=6)
+            entry = Gtk.Entry(width_chars=12)
+            entry.set_tooltip_text('Models with local files require trusted checkpoints.')
+            entry.connect('changed', self.changed)
+            browse = Gtk.Button(label='Browse…')
+            browse.connect('clicked', self.choose_file, entry, title)
+            row_box.pack_start(entry, True, True, 0)
+            row_box.pack_start(browse, False, False, 0)
+            row_box.show_all()
+            for widget in (label, row_box):
+                widget.set_no_show_all(True)
+            self.file_entries[key] = entry
+            self.file_rows[key] = (label, row_box)
         rows = (('Structure', source_row), ('Frame', self.frame), ('Model', self.model), (self.task_label, self.task_choice),
-                ('Device', self.device), ('fmax (eV/Å)', self.fmax), ('Maximum steps', self.steps), ('Optimizer', self.optimizer))
+                *self.file_rows.values(), ('Device', self.device), ('fmax (eV/Å)', self.fmax), ('Maximum steps', self.steps), ('Optimizer', self.optimizer))
         for row, (label, widget) in enumerate(rows):
             grid.attach(label if isinstance(label, Gtk.Label) else Gtk.Label(label=label, xalign=0), 0, row, 1, 1)
             grid.attach(widget, 1, row, 1, 1)
@@ -204,9 +222,28 @@ class RelaxPage(Gtk.Paned):
         index = self.source.get_active()
         return self.systems[index] if 0 <= index < len(self.systems) else None
 
+    def choose_file(self, button, entry, title):
+        from p4vasp.gtk3.file_dialogs import CompactFileDialog
+        directory = Path(entry.get_text()).expanduser().parent if entry.get_text() else Path.home()
+        path = CompactFileDialog(self.get_toplevel(), directory, tr(title)).run()
+        if path:
+            entry.set_text(path)
+
     def model_changed(self, *_):
-        from p4vasp.mlip_launcher import backend_of
-        fairchem = backend_of(self.model.get_active_id()) == 'fairchem'
+        from p4vasp.mlip_launcher import backend_of, find_python
+        model = self.model.get_active_id()
+        backend = backend_of(model)
+        fairchem = backend == 'fairchem'
+        self.install_box.hide()
+        if model in PRESETS and not find_python(backend):
+            self.show_install(backend)
+        for key, row in self.file_rows.items():
+            visible = model in CHECKPOINTS if key == 'checkpoint' else model == 'alphanet'
+            for widget in row:
+                widget.set_visible(visible)
+            self.file_entries[key].set_text('')
+        if model in CHECKPOINTS:
+            self.file_entries['checkpoint'].set_placeholder_text(' / '.join(CHECKPOINTS[model]))
         self.task_label.set_visible(fairchem)
         self.task_choice.set_visible(fairchem)
         self.changed()
@@ -226,7 +263,8 @@ class RelaxPage(Gtk.Paned):
             raise ValueError('Open a structure first, then choose it.')
         request = options(self.model.get_active_id(), self.task_choice.get_active_id(), self.fmax.get_text(),
                           self.steps.get_text(), self.optimizer.get_active_id(), self.cell.get_active(),
-                          self.single.get_active(), self.device.get_active_id())
+                          self.single.get_active(), self.device.get_active_id(),
+                          **{key: entry.get_text().strip() for key, entry in self.file_entries.items()})
         from p4vasp.Structure import Structure
         structure, description = structure_of(system, self.frame.get_active_id())
         stream = StringIO()
@@ -249,11 +287,15 @@ class RelaxPage(Gtk.Paned):
         script = Path(p4vasp.p4vasp_home).resolve()/'install'/'install-mlip.sh'
         if sys.platform != 'win32' and not getattr(sys, 'frozen', False) and script.is_file():
             self.install_caption.set_text(tr('%s missing? Copy this command and run it in your Linux/macOS terminal:') % (
-                'FAIR Chemistry' if target == 'fairchem' else 'MACE'))
-            self.install_command.set_text('bash %s %s --cpu' % (shlex.quote(str(script)), target))
+                dict(MODELS).get(self.model.get_active_id(), target)))
+            command = 'bash %s %s --cpu' % (shlex.quote(str(script)), target)
+            if self.model.get_active_id() in PRESETS and shutil.which('python3.12'):
+                command = 'PYTHON=python3.12 ' + command
+            self.install_command.set_text(command)
             self.install_command.show()
         else:
-            self.install_caption.set_text('Installing the force fields requires a Linux/macOS source checkout.')
+            from p4vasp.mlip_launcher import missing_message
+            self.install_caption.set_text(missing_message(target))
             self.install_command.hide()
         self.install_caption.show()
         self.install_box.show()
@@ -290,7 +332,7 @@ class RelaxPage(Gtk.Paned):
         if self.task is None or not self.alive:
             self.timer = None
             return False
-        self.status.set_text(tr('%s %d s elapsed; the first run downloads the model first.') % (text, time.monotonic()-self.started))
+        self.status.set_text(tr('%s · %d s') % (text, time.monotonic()-self.started))
         return True
 
     def finished(self, task, result, error):

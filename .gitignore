@@ -44,6 +44,13 @@ odpdom/cODP_wrap.cpp
 
 .venv-mace/
 .venv-fairchem/
+.venv-orb/
+.venv-sevennet/
+.venv-mattersim/
+.venv-chgnet/
+.venv-deepmd/
+.venv-alphanet/
+.venv-matris/
 
 # User-supplied VASP potential libraries stay local.
 POTCAR

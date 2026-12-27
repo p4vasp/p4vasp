@@ -67,6 +67,8 @@ SECTIONS = [
         ("p4v pp --help", "Show POTCAR options. See the p4v pp examples below"),
         ("p4v DOSCAR 1-4 d both -6 0 out.csv", "d-band analysis without the window (p4v --dos-analysis --help)"),
         ("p4v bulk Cu fcc cubic --a 3.615 -o POSCAR", "Build a bulk cell (p4v bulk --help)"),
+        ("p4v relax --help", "Show pre-relax models and checkpoint options"),
+        ("p4v relax POSCAR --model chgnet", "Pre-relax with CHGNet in its own environment"),
         ("p4v relax POSCAR", "Pre-relax with a machine-learned force field (MACE; --model, --task)"),
         ("p4v POSCAR -o top.png --view top", "Save a picture of the structure without opening the window"),
         ("p4v energy . --json", "Any tool with --json prints one JSON object for scripts and AI agents"),

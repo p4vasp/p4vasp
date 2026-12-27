@@ -756,11 +756,11 @@ Linux/WSL的该窗口通过GLUT使用X11/GLX，需要有效DISPLAY及GLUT/GLU；
 
 ## AI 预优化（Models → AI pre-relax，1.3.0 起）
 
-在本机用机器学习力场（MACE、Meta UMA；测试用 EMT）快速预优化结构，得到更好的 VASP 初始结构，与 V2 建模 › AI 预优化相同（共用 `lib/p4vasp/mlip_task.py` 和 `p4v relax`）。
+选择 MACE、UMA、Orb-v3、SevenNet、MatterSim、CHGNet、DPA-4、DPA-3、AlphaNet 或 MatRIS，在本机预优化 VASP 初始结构。EMT 仅用于测试。DPA 需点击 Browse… 选择冻结模型，AlphaNet 需要匹配的权重和 JSON。详见[安装和模型输入](mlip-relax-zh.md)。
 
 1. **Structure** 选一个已打开的体系（**Refresh** 重新读取列表），**Frame** 选 Show 中显示的帧、初始结构或末态结构。
 2. 选模型、设备（CPU / CUDA）、fmax、最大步数、优化器；UMA 需选 Task（oc20 表面+吸附物，omat 体相）。可勾选同时优化晶胞（仅体相）或只做单点。
-3. 点 **Start pre-relax**，后台运行，可 **Cancel**；首次运行先下载模型。POSCAR 中固定的原子（F F F）不动。
+3. 点 **Start pre-relax**，后台运行，可 **Cancel**；部分模型首次运行会下载权重。POSCAR 中固定的原子（F F F）不动。
 4. 结束后右侧逐帧查看或播放优化轨迹（Before relaxation … After relaxation）。**Save to a new folder…** 写入 `POSCAR`（优化后）、`POSCAR_initial`、`relax_mlip.traj` 和 `relax_mlip.json`；**Open in p4vasp** 把保存的 POSCAR 加入 Structures 列表。
 
 力场能量不是 VASP 能量，只用优化后的结构；补 INCAR、KPOINTS、POTCAR 后再用 VASP 继续优化。缺少力场环境时页面给出安装命令（`bash install/install-mlip.sh mace --cpu` 等，需 Linux/macOS 源码目录）；用 `P4VASP_SCIENCE_PYTHON` 指向装有 ASE 的 Python 也可运行 EMT。

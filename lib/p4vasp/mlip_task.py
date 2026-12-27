@@ -16,13 +16,17 @@ import tempfile
 import threading
 try:
     from p4vasp.i18n import tr
+    from p4vasp.mlip_models import PRESETS, model_files
 except ImportError:  # run as a script by the model's Python with -I (trajectory frames): no p4vasp there
+    PRESETS = {}
     def tr(text):
         return text
 
 MODELS = (('mace-mp-medium', tr('MACE-MP medium (default)')), ('mace-mp-small', tr('MACE-MP small (faster)')),
           ('mace-mp-medium-mpa-0', 'MACE-MP medium MPA-0'), ('mace-mp-medium-omat-0', 'MACE-MP medium OMAT-0'),
-          ('uma-s-1p1', tr('UMA s-1p1 (Meta, license required)')), ('emt', tr('EMT (ASE test potential, for testing only)')))
+          ('uma-s-1p1', tr('UMA s-1p1 (Meta, license required)')),
+          *((key, spec[0]) for key, spec in PRESETS.items()),
+          ('emt', tr('EMT (ASE test potential, for testing only)')))
 TASKS = (('oc20', tr('oc20 surface + adsorbate')), ('omat', tr('omat bulk')), ('omol', tr('omol molecule')), ('odac', 'odac MOF'),
          ('omc', tr('omc molecular crystal')))
 OPTIMIZERS = ('BFGS', 'LBFGS', 'FIRE')
@@ -36,7 +40,8 @@ def relax_script():
     return Path(p4vasp.p4vasp_home)/'bin'/'mlip_relax.py'
 
 
-def options(model, task=None, fmax='0.05', steps='500', optimizer='BFGS', cell=False, single=False, device='auto'):
+def options(model, task=None, fmax='0.05', steps='500', optimizer='BFGS', cell=False, single=False, device='auto',
+            checkpoint=None, config=None):
     """Validated relax arguments (without input and output); raises ValueError in Chinese."""
     from p4vasp.mlip_launcher import backend_of
     backend = backend_of(model)
@@ -59,6 +64,8 @@ def options(model, task=None, fmax='0.05', steps='500', optimizer='BFGS', cell=F
     if optimizer not in OPTIMIZERS or device not in DEVICES:
         raise ValueError(tr('Invalid optimizer or device.'))
     args = ['--model', model]
+    for key, path in model_files(model.lower(), checkpoint, config).items():
+        args.extend(['--' + key, path])
     if backend == 'fairchem':
         if task not in dict(TASKS):
             raise ValueError(tr('%s needs a task: oc20 for surface + adsorbate, omat for bulk, omol for molecules.') % model)
@@ -73,7 +80,8 @@ def options(model, task=None, fmax='0.05', steps='500', optimizer='BFGS', cell=F
 
 def install_target(backend):
     """install-mlip.sh argument for a missing environment."""
-    return 'fairchem' if backend == 'fairchem' else 'mace'
+    from p4vasp.mlip_launcher import ENVIRONMENTS
+    return backend if backend in ENVIRONMENTS else 'mace'
 
 
 def thin(count, limit=MAX_FRAMES):
@@ -135,8 +143,8 @@ class RelaxTask:
             command = [self.python, '-I', str(relax_script())] if self.python else relax_command(backend)
             if command is None:
                 if bundled_worker() is not None:
-                    raise RuntimeError(tr('MACE and UMA need PyTorch, which the Windows package does not include; '
-                                          'use EMT here, or run p4vasp from source.'))
+                    from p4vasp.mlip_launcher import missing_message
+                    raise RuntimeError(missing_message(backend))
                 raise RuntimeError(tr('This model needs the %s environment, which is not installed yet. Run bash install/install-mlip.sh %s --cpu') % (
                     install_target(backend), install_target(backend)))
             self.folder = Path(tempfile.mkdtemp(prefix='p4v-relax-'))

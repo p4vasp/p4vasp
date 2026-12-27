@@ -1,6 +1,6 @@
 # 机器学习力场预优化 / Machine-learned force fields（p4v relax）
 
-`p4v relax` 用机器学习力场（MACE、Meta FAIR Chemistry 的 UMA 等）在本机快速优化结构，得到 VASP 的初始结构。无图形界面，可加 `--json` 供脚本和 AI 助手使用。
+`p4v relax` 用机器学习力场在本机快速优化结构，得到 VASP 的初始结构。无图形界面，可加 `--json` 供脚本和 AI 助手使用。
 
 > 力场能量不是 VASP 能量：只用优化后的结构，不要把力场能量与 VASP 能量混在同一张能量图里。最终结果仍以 VASP 为准。
 
@@ -9,6 +9,7 @@
 每种力场单独一个环境（MACE 与 fairchem 依赖的 e3nn／PyTorch 版本冲突），不影响主程序和科学环境：
 
 ```bash
+PYTHON=python3.12 bash install/install-mlip.sh chgnet --cpu
 bash install/install-mlip.sh mace --cpu       # → .venv-mace；--cpu 安装 CPU 版 PyTorch（体积小很多）
 bash install/install-mlip.sh fairchem --cpu   # → .venv-fairchem（Meta UMA）
 ```
@@ -17,11 +18,41 @@ bash install/install-mlip.sh fairchem --cpu   # → .venv-fairchem（Meta UMA）
 - 若当前 Python 没有可用的 PyTorch 包，指定较旧版本：`PYTHON=python3.12 bash install/install-mlip.sh mace --cpu`。
 - 模型首次使用时自动下载：MACE 存于 `~/.cache/mace`；UMA 存于 Hugging Face 缓存。
 - UMA 权重需授权：先在 <https://huggingface.co/facebook/UMA> 同意许可，再登录一次 `.venv-fairchem/bin/hf auth login`。p4vasp 不保存该 token。请自行确认 UMA 许可条款是否适合你的用途；MACE-MP 为 MIT 许可。
-- 目前支持 Linux／WSL／macOS；Windows 安装包不包含 PyTorch，所以 MACE 和 UMA 只能从源码运行；EMT（测试势）在 Windows 安装包中可用（1.7.1 起，经自带的模型 worker 运行）。
+- 源码版使用 Linux／WSL／macOS。新模型推荐 Python 3.12。把上例中的 chgnet 换成下表的安装参数，仅安装要用的后端。安装脚本优先使用显式指定的 PYTHON，再尝试已有的 .science-python 中的 Python 3.12，最后使用 python3。每个后端可能占用数 GB。
+- Windows 打包版内置 EMT，机器学习模型另需包含 ASE、PyTorch 和对应包的外部 Python。启动应用前设置环境变量（例如 PowerShell 中 `$env:P4VASP_CHGNET_PYTHON = 'C:\venvs\chgnet\Scripts\python.exe'`）。名称为 P4VASP_安装参数大写_PYTHON。外部 Python 支持取决于上游平台和可用的安装包。
+
+### 模型和文件
+
+在 **Models → AI pre-relax** 选择 Model。默认仍为 MACE-MP medium。下表列出新增选项。带文件的模型可点击 Browse… 或输入完整路径。仅加载可信来源的模型文件，部分权重和编译文件可能执行代码。权重不随 p4vasp 发布，使用前请查看各模型的许可、适用元素和训练数据。
+
+| --model | 安装参数 | 使用的模型或所需文件 |
+|---|---|---|
+| `orb-v3` | `orb` | [Orb-v3](https://github.com/orbital-materials/orb-models) conservative inf OMAT |
+| `sevennet` | `sevennet` | [SevenNet](https://sevennet.readthedocs.io/en/stable/user_guide/ase_calculator.html) 7net-0 |
+| `mattersim` | `mattersim` | [MatterSim](https://github.com/microsoft/mattersim) v1.0.0 1M |
+| `chgnet` | `chgnet` | [CHGNet](https://github.com/CederGroupHub/chgnet) 自带预训练模型 |
+| `matris` | `matris` | [MatRIS](https://github.com/HPC-AI-Team/MatRIS) matris_10m_oam，efsm，torch 模式，安装需要 Git |
+| `dpa-3` | `deepmd` | [DPA-3.3-1M](https://huggingface.co/deepmodelingcommunity/DPA-3.3-1M) 选定分支后冻结的 .pth |
+| `dpa-4` | `deepmd` | [DPA4-Beta](https://huggingface.co/deepmodelingcommunity/DPA4-Beta) 在目标设备上冻结的 .pt2 |
+| `alphanet` | `alphanet` | [AlphaNet](https://github.com/zmyybc/AlphaNet/tree/jax_and_zbl/pretrained/MATPES) 的 .ckpt 或 .pt 及配套 JSON，需有匹配 PyTorch 的 torch-scatter 安装包 |
+
+下面用两个不同的材料分支演示冻结步骤。先下载对应模型卡中的权重。分支名区分大小写，需按物理体系和训练数据选择。DPA-4 需本机编译工具链，设备或 PyTorch 版本改变后需重新冻结。以下为 CPU 示例，GPU 用户应使用与冻结时相同的设备。每次运行使用独立的计算目录，或指定不同的输出名。
+
+```bash
+DEVICE=cpu .venv-deepmd/bin/dp --pt freeze -c DPA-3.3-1M.pt -o solid3.pth --model-branch Omat24
+DEVICE=cpu .venv-deepmd/bin/dp --pt freeze -c DPA4-Beta.pt -o solid4 --model-branch MPTrj
+p4v relax POSCAR --model dpa-3 --checkpoint solid3.pth --device cpu -o POSCAR_dpa3
+p4v relax POSCAR --model dpa-4 --checkpoint solid4.pt2 --device cpu -o POSCAR_dpa4
+p4v relax POSCAR --model alphanet --checkpoint r2scan_1021.ckpt --config matpes.json -o POSCAR_alpha
+```
+
+保存原始权重、配置、分支名、冻结命令和设备信息以便重现。JSON 记录文件路径或预设名称以及实际后端版本，未复制权重。
 
 ## 2. 用法
 
 ```bash
+p4v relax POSCAR --model chgnet --device cpu --single
+p4v relax POSCAR --model orb-v3 --steps 100 --json
 p4v relax POSCAR                                    # 默认 mace-mp-medium，fmax 0.05 eV/Å
 p4v relax CONTCAR --model mace-mp-medium-mpa-0 --fmax 0.03
 p4v relax POSCAR --model uma-s-1p1 --task oc20      # 表面＋吸附物

@@ -14,6 +14,10 @@
 
 平台脚本仍是执行层依据：Ubuntu/Debian看`install/ubuntu-bootstrap.sh`，macOS看`install/macos-bootstrap.sh`；统一科学环境看`install/install-science.sh`和`install/science-requirements.txt`，旧install-ase/rdkit/pymatgen脚本转发到同一入口。Windows使用`prepare_model_env.py`及spec，将ASE/RDKit/pymatgen放入独立官方CPython科学worker，不与UCRT64 GTK运行时混装。精确版本只在执行源维护。
 
+## 可选预优化环境
+
+[预优化指南](../mlip-relax-zh.md)列出模型、输入和运行方式。各后端由 `install/install-mlip.sh` 安装到独立环境，两个 DPA 版本共用 DeePMD。安装脚本指定兼容的 PyTorch、PyG 和模型版本。Windows 打包保留外部解释器所需的脚本，模型权重和 PyTorch 由用户单独配置。
+
 ## 统一科学环境
 
 ```bash

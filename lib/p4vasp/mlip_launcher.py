@@ -1,18 +1,19 @@
 """p4v relax: run bin/mlip_relax.py with the Python of the model's environment.
 
 MACE and FAIR Chemistry pin different e3nn/torch versions, so each back end has its own
-virtual environment (install/install-mlip.sh mace|fairchem). The test potential `emt`
+virtual environment (install/install-mlip.sh BACKEND). The test potential `emt`
 only needs ASE and also runs with the science environment.
 
 In the Windows package there are no such environments: EMT (and --help) run in the bundled
-model worker (p4vasp-model-worker.exe --relax), which carries ASE; MACE and UMA need
-PyTorch, which the package does not include, unless P4VASP_MACE_PYTHON /
-P4VASP_FAIRCHEM_PYTHON point to a Python that has them.
+model worker (p4vasp-model-worker.exe --relax), which carries ASE. Neural models
+use an external P4VASP_<BACKEND>_PYTHON interpreter.
 """
 import os
 from pathlib import Path
 import subprocess
 import sys
+
+from p4vasp.mlip_models import PRESETS
 
 DEFAULT_MODEL = 'mace-mp-medium'
 FAIRCHEM_PREFIXES = ('uma-', 'esen-', 'eqv2-')
@@ -20,6 +21,8 @@ ENVIRONMENTS = {  # back end: (override variable, venv folder)
     'mace': ('P4VASP_MACE_PYTHON', '.venv-mace'),
     'fairchem': ('P4VASP_FAIRCHEM_PYTHON', '.venv-fairchem'),
 }
+ENVIRONMENTS.update({backend: (f'P4VASP_{backend.upper()}_PYTHON', f'.venv-{backend}')
+                     for _, backend, _ in PRESETS.values()})
 
 
 def model_of(args):
@@ -30,6 +33,8 @@ def model_of(args):
 
 
 def backend_of(model):
+    if not model: return None
+    if model.lower() in PRESETS: return PRESETS[model.lower()][1]
     if model == 'emt': return 'emt'
     if model.startswith('mace-'): return 'mace'
     if model.startswith(FAIRCHEM_PREFIXES): return 'fairchem'
@@ -85,6 +90,8 @@ def missing_message(backend):
     from p4vasp.model_worker import bundled_worker
     name = backend or 'mace'
     if bundled_worker() is not None:
+        if backend in ENVIRONMENTS:
+            return f'This model requires an external PyTorch environment. Set {ENVIRONMENTS[backend][0]} to its python.exe.'
         return NO_TORCH
     return f'p4v relax with this model needs the {name} environment. Run: bash install/install-mlip.sh {name}'
 
@@ -94,6 +101,9 @@ def main(args):
     wants_help = any(a in ('-h', '--help') for a in args)
     backend = backend_of(model_of(args))
     command = relax_command(None if wants_help or backend is None else backend)
+    if wants_help and command is None and not getattr(sys, 'frozen', False):
+        from p4vasp.mlip_task import relax_script
+        command = [sys.executable, '-I', str(relax_script())]
     if command is None:
         message = missing_message(backend)
         if '--json' in args:

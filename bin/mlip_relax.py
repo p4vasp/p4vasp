@@ -8,6 +8,9 @@ Runs with the Python of the model's own environment (install/install-mlip.sh) an
                    mace-mp-medium-mpa-0, mace-mp-medium-omat-0; or mace-file:/path/x.model
   uma-*, esen-*    Meta FAIR Chemistry models (fairchem-core), need --task, e.g.
                    uma-s-1p1 --task oc20; weights are gated on Hugging Face
+  orb-v3, sevennet, mattersim, chgnet, matris   pretrained potentials
+  dpa-3, dpa-4     --checkpoint frozen.pth (DPA-3) or frozen.pt2 (DPA-4)
+  alphanet         --checkpoint model.ckpt --config model.json
   emt              ASE EMT test potential (Cu, Ag, Au, Ni, Pd, Pt, Al, H, C, N, O); tests only
 Model energies are not VASP energies: use the result as a starting structure for VASP.
 Selective dynamics (F F F) is kept as fixed atoms. Outputs are never replaced without --force.
@@ -20,6 +23,14 @@ import os
 from pathlib import Path
 import sys
 import time
+
+if getattr(sys, 'frozen', False):
+    from p4vasp.mlip_models import PRESETS, model_files
+else:
+    # Load just the stdlib-only registry without adding the checkout to sys.path.
+    import runpy
+    registry = runpy.run_path(str(Path(__file__).resolve().parents[1]/'lib/p4vasp/mlip_models.py'))
+    PRESETS, model_files = registry['PRESETS'], registry['model_files']
 
 SCHEMA = 'p4vasp-cli/1'  # same envelope as lib/p4vasp/cli_json.py (this script runs isolated with -I)
 FAIRCHEM_PREFIXES = ('uma-', 'esen-', 'eqv2-')
@@ -44,10 +55,11 @@ def emit(result=None, error=None, files=(), warnings=()):
 
 
 def backend_of(model):
+    if model in PRESETS: return PRESETS[model][1]
     if model == 'emt': return 'emt'
     if model.startswith('mace-'): return 'mace'
     if model.startswith(FAIRCHEM_PREFIXES): return 'fairchem'
-    raise ValueError(f'Unknown model {model!r}. Use mace-mp-<name>, mace-file:<path>, uma-<name> (with --task) or emt.')
+    raise ValueError(f'Unknown model {model!r}. See p4v relax --help for supported models.')
 
 
 @contextlib.contextmanager
@@ -81,7 +93,51 @@ def missing(backend):
                         f'Run: bash install/install-mlip.sh {backend}')
 
 
-def load_calculator(model, task, device):
+def preset_calculator(model, device, files):
+    from importlib.metadata import version, PackageNotFoundError
+    _, backend, distribution = PRESETS[model]
+    try:
+        release = version(distribution)
+    except PackageNotFoundError as error:
+        raise missing(backend) from error
+    info = dict(backend=distribution, backend_version=release, device=device, **files)
+    if model == 'orb-v3':
+        from orb_models.forcefield import pretrained
+        from orb_models.forcefield.inference.calculator import ORBCalculator
+        network, adapter = pretrained.orb_v3_conservative_inf_omat(device=device, precision='float32-high')
+        calc = ORBCalculator(network, atoms_adapter=adapter, device=device)
+        info['preset'] = 'orb_v3_conservative_inf_omat'
+    elif model == 'sevennet':
+        from sevenn.calculator import SevenNetCalculator
+        calc = SevenNetCalculator(model='7net-0', device=device)
+        info['preset'] = '7net-0'
+    elif model == 'mattersim':
+        from mattersim.forcefield import MatterSimCalculator
+        calc = MatterSimCalculator(device=device, load_path='MatterSim-v1.0.0-1M.pth')
+        info['preset'] = 'MatterSim-v1.0.0-1M'
+    elif model == 'chgnet':
+        from chgnet.model.dynamics import CHGNetCalculator
+        calc = CHGNetCalculator(use_device=device)
+    elif backend == 'deepmd':
+        # DeePMD reads DEVICE on import. This process handles a single job.
+        os.environ['DEVICE'] = device
+        from deepmd.calculator import DP
+        calc = DP(files['checkpoint'])
+    elif model == 'alphanet':
+        from alphanet.config import All_Config
+        from alphanet.infer.calc import AlphaNetCalculator
+        calc = AlphaNetCalculator(ckpt_path=files['checkpoint'], device=device, precision='32',
+                                  config=All_Config().from_json(files['config']))
+    elif model == 'matris':
+        from matris.applications.base import MatRISCalculator
+        calc = MatRISCalculator(model='matris_10m_oam', task='efsm', device=device, mode='torch')
+        info['preset'] = 'matris_10m_oam'
+    else:
+        raise ValueError(f'No calculator for {model}')
+    return calc, info
+
+
+def load_calculator(model, task, device, files=None):
     """Return (calculator, info dict). Imports only the backend that the model needs."""
     backend = backend_of(model)
     if backend == 'emt':
@@ -89,6 +145,12 @@ def load_calculator(model, task, device):
         from ase.calculators.emt import EMT
         return EMT(), dict(backend='ase-emt', backend_version=ase.__version__, device='cpu')
     device = pick_device(device)
+    if model in PRESETS:
+        if device == 'cuda':
+            import torch
+            if not torch.cuda.is_available():
+                raise ValueError('CUDA is unavailable. Choose CPU or Auto.')
+        return preset_calculator(model, device, files or {})
     if backend == 'mace':
         try:
             import mace
@@ -142,7 +204,9 @@ def parser():
     p = argparse.ArgumentParser(prog='p4v relax', description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('input', type=Path, help='structure file readable by ASE (POSCAR, CONTCAR, vasprun.xml, xyz, ...)')
-    p.add_argument('--model', default=DEFAULT_MODEL, help=f'force field (default: {DEFAULT_MODEL})')
+    p.add_argument('--checkpoint', help='trusted frozen DeePMD model or AlphaNet checkpoint')
+    p.add_argument('--config', help='matching AlphaNet JSON configuration')
+    p.add_argument('--model', type=lambda name: name.lower() if name.lower() in PRESETS else name, default=DEFAULT_MODEL, help=f'force field (default: {DEFAULT_MODEL})')
     p.add_argument('--task', choices=FAIRCHEM_TASKS,
                    help='FAIR Chemistry task head (required for uma-*): oc20 surfaces+adsorbates, '
                         'omat bulk materials, omol molecules, odac MOFs, omc molecular crystals')
@@ -162,6 +226,9 @@ def parser():
 
 def check_options(args):
     backend = backend_of(args.model)
+    args.files = model_files(args.model, args.checkpoint, args.config)
+    if args.model in PRESETS and args.device not in ('auto', 'cpu', 'cuda'):
+        raise ValueError('Choose --device auto, cpu or cuda.')
     if backend == 'fairchem' and args.task is None:
         raise ValueError(f'{args.model} needs --task ({", ".join(FAIRCHEM_TASKS)}); oc20 for slabs with adsorbates, '
                          'omat for bulk, omol for molecules.')
@@ -206,7 +273,7 @@ def run(args, say):
         atoms.info.setdefault('charge', 0)
         atoms.info.setdefault('spin', 1)
     say(f'Loading {args.model}{" ("+args.task+")" if args.task else ""} ...')
-    calc, info = load_calculator(args.model, args.task, args.device)
+    calc, info = load_calculator(args.model, args.task, args.device, args.files)
     atoms.calc = calc
     start = time.time()
     e_initial, f_initial = float(atoms.get_potential_energy()), movable_fmax(atoms)
