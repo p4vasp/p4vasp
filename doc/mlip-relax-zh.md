@@ -1,5 +1,7 @@
 # 机器学习力场预优化 / Machine-learned force fields（p4v relax）
 
+集群安装和提交脚本见 [Slurm 指南](cluster.md)。
+
 `p4v relax` 用机器学习力场在本机快速优化结构，得到 VASP 的初始结构。无图形界面，可加 `--json` 供脚本和 AI 助手使用。
 
 > 力场能量不是 VASP 能量：只用优化后的结构，不要把力场能量与 VASP 能量混在同一张能量图里。最终结果仍以 VASP 为准。

@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-27 • Local cluster installer and Slurm template added. [Checks and handoff](update_history/update_2026_12_27.md#cluster-installation-and-slurm). macOS CHGNet CPU job passed in Bash. Linux native build, full environment set and actual Slurm still need target validation. No push authorized.
+
 2026-12-27 • Local 1.x development adds eight pre-relax models to Models → AI pre-relax and p4v relax. [Backends, real macOS CPU checks, limitations and handoff](update_history/update_2026_12_27.md). No push authorized. Leave release metadata at the published version until preparing the next minor release.
 
 2026-12-25 • User approved the 1.26.5_CHRISTMAS release with expanded Tips. The command list now points to p4v pp examples. [Checks](update_history/update_2026_12_25.md#pp-in-tips). Published v1.26.5 at 259147a. Windows packaging succeeded and the published checksum matches the ZIP digest.

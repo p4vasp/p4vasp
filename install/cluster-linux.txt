@@ -1,0 +1,23 @@
+# Linux desktop/native toolchain, isolated from the per-model Python environments.
+python=3.12
+pip
+git
+cxx-compiler
+make
+pkg-config
+swig
+fltk=1.3
+libglu
+libgl-devel
+freeglut
+xorg-libx11
+xorg-libxcursor
+xorg-libxext
+xorg-libxft
+xorg-libxinerama
+xorg-libxrender
+gtk3
+pygobject
+pycairo
+pyopengl
+numpy

@@ -40,6 +40,8 @@ odpdom/cODP_wrap.cpp
 .venv-pymatgen/
 
 .venv-science/
+.venv-cluster/
+/.cluster/
 .science-python
 
 .venv-mace/

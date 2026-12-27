@@ -113,6 +113,9 @@ def main(args):
             print(message, file=sys.stderr)
         return 1
     options = launch_options(command)
+    cpus = os.environ.get('SLURM_CPUS_PER_TASK', '')
+    if cpus.isascii() and cpus.isdigit() and int(cpus) > 0:
+        options['env'].update(OMP_NUM_THREADS=cpus, MKL_NUM_THREADS=cpus)
     options.pop('creationflags', None)  # p4v relax prints its progress in this console
     try:
         return subprocess.call([*command, *args], **options)

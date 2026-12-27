@@ -1,6 +1,10 @@
 p4vasp
 ==========================
 
+## Linux clusters and Slurm
+
+Use `bash install/install_cluster.sh --full` for a Linux native build with all model environments, or `bash install/install_cluster.sh --models all` for headless pre-relaxation. See [cluster setup and job submission](../doc/cluster.md) for prerequisites, checks and weights.
+
 ## Cluster POTCAR
 
 From a source checkout, use `python3 bin/pp.py --help` with plain Python 3.11+.

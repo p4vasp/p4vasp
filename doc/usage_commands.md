@@ -1,5 +1,7 @@
 # p4vasp 常用命令 / Usage commands
 
+集群用户请先看 [Slurm 安装与预优化](cluster.md)，使用 `bash install/install_cluster.sh --full` 或按需安装模型。
+
 先安装并在当前终端加载命令：
 
 ```bash

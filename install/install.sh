@@ -13,6 +13,11 @@ set -euo pipefail
 # This script lives in install/; ROOT is the checkout.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+if [[ "${1:-}" == --cluster ]]; then
+    shift
+    exec bash "$ROOT/install/install_cluster.sh" "$@"
+fi
+
 usage() {
     cat <<'HELP'
 Usage: bash install/install.sh [options] [-- p4vasp arguments]
@@ -25,6 +30,7 @@ Ubuntu/Debian: install apt dependencies, rebuild, then preview the GUI for 2 sec
 Other Linux: use preinstalled dependencies, rebuild, then preview the GUI for 2 seconds if possible.
 macOS: use the existing Homebrew/Python environment installation flow.
 
+  --cluster       First argument only. Use the no-sudo cluster installer (--cluster --help).
   --skip-deps     Skip system package installation (macOS still prepares its venv).
   --skip-apt      Alias for --skip-deps, retained for compatibility.
   --skip-brew     Alias for --skip-deps, retained for compatibility.
