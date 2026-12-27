@@ -90,6 +90,9 @@ class Cluster(unittest.TestCase):
             return result.stdout
         installer = checkout/'install/install_cluster.sh'
         run('bash', installer)
+        self.assertFalse((checkout/'.cluster').exists())
+        self.env['PATH'] = str(checkout/'bin') + os.pathsep + self.env['PATH']
+        self.assertIn('* Cu_pv', run('p4v', 'pp', '--list', 'Cu'))
         commands = self.home/'.local/bin'
         alias = commands/'pp.py'
         self.assertTrue(alias.is_file())

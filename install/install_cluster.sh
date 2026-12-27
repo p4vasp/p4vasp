@@ -99,15 +99,10 @@ fi
 
 if ((!check)); then
     "$python" "$root/install/cluster_potcars.py" "$root/cluster/files/potcars.tar.gz"
-    mkdir -p "$HOME/.local/bin" "$root/.cluster/bin"
-    # Use a checkout-specific command in batch jobs, even with an older p4v on PATH.
-    wrapper="$(mktemp "$root/.cluster/bin/p4v.XXXXXX")"
-    printf '#!/usr/bin/env bash\nexec bash %q "$@"\n' "$root/bin/p4v-cluster.sh" > "$wrapper"
-    chmod 755 "$wrapper"
-    mv -f "$wrapper" "$root/.cluster/bin/p4v"
+    mkdir -p "$HOME/.local/bin"
     launcher="$HOME/.local/bin/p4v"
     if [[ ! -e "$launcher" && ! -L "$launcher" ]]; then
-        (set -C; printf '#!/usr/bin/env bash\nexec bash %q "$@"\n' "$root/bin/p4v-cluster.sh" > "$launcher")
+        (set -C; printf '#!/usr/bin/env bash\nexec %q "$@"\n' "$root/bin/p4v" > "$launcher")
         chmod +x "$launcher"
     else
         echo "Keeping existing $launcher"
@@ -119,13 +114,13 @@ if ((!check)); then
         echo "Keeping existing $alias_path"
     fi
 fi
-if [[ ! -x "$root/.cluster/bin/p4v" ]]; then echo "Install this checkout before --check." >&2; exit 1; fi
-"$root/.cluster/bin/p4v" --version
-"$root/.cluster/bin/p4v" pp --help >/dev/null
+if [[ ! -x "$root/bin/p4v" ]]; then echo "Missing or non-executable launcher: $root/bin/p4v" >&2; exit 1; fi
+"$root/bin/p4v" --version
+"$root/bin/p4v" pp --help >/dev/null
 if ((science)); then
     "$root/.venv-science/bin/python" -I -m pip check
     "$root/.venv-science/bin/python" -I "$root/install/check-science.py"
     "$python" "$root/install/cluster_check.py" --verify "$full" "$cpu" $backends
 fi
 if [[ -n "${failed:-}" ]]; then exit 1; fi
-printf 'Cluster checks passed. For this checkout run: export PATH=%q:"$PATH"\n' "$root/.cluster/bin"
+printf 'Cluster checks passed. For this checkout run: export PATH=%q:"$PATH"\n' "$root/bin"

@@ -55,7 +55,7 @@ def verify(full, cpu, backends):
     with tempfile.TemporaryDirectory() as tmp:
         poscar = Path(tmp)/'POSCAR'
         poscar.write_text('Cu\n1\n4 0 0\n0 4 0\n0 0 4\nCu\n2\nDirect\n0 0 0\n.5 .5 .5\n')
-        subprocess.run([ROOT/'.cluster/bin/p4v', 'relax', 'POSCAR', '--model', 'emt', '--single'],
+        subprocess.run([ROOT/'bin/p4v', 'relax', 'POSCAR', '--model', 'emt', '--single'],
                        cwd=tmp, check=True)
     failed = []
     for backend in backends:

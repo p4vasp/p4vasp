@@ -11,8 +11,8 @@ set -euo pipefail
 root="${P4VASP_ROOT:-$HOME/opt/p4vasp}"
 model="${model:-chgnet}"
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
-export PATH="$root/.cluster/bin:$PATH"
-[[ -x "$root/.cluster/bin/p4v" ]] || { echo "Run bash install/install_cluster.sh --models $model in $root first." >&2; exit 1; }
+export PATH="$root/bin:$PATH"
+[[ -x "$root/bin/p4v" ]] || { echo "Run bash install/install_cluster.sh --models $model in $root first." >&2; exit 1; }
 extra=(--device "${DEVICE:-auto}")
 case "$model" in
     dpa-3|dpa-4) extra+=(--checkpoint "${CHECKPOINT:?Set CHECKPOINT to your frozen model}") ;;

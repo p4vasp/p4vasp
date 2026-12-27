@@ -34,7 +34,7 @@ class ClusterInstall(unittest.TestCase):
 
     def test_slurm(self):
         with tempfile.TemporaryDirectory() as tmp:
-            launcher = Path(tmp)/'.cluster/bin/p4v'
+            launcher = Path(tmp)/'bin/p4v'
             launcher.parent.mkdir(parents=True)
             launcher.write_text('#!/bin/bash\npwd\nprintf "%s\\n" "$@"\nexit 7\n')
             launcher.chmod(0o755)

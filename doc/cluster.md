@@ -15,7 +15,7 @@ From the checkout run
 bash install/install_cluster.sh --full --dry-run
 bash install/install_cluster.sh --full
 export P4VASP_ROOT="$PWD"
-export PATH="$P4VASP_ROOT/.cluster/bin:$PATH"
+export PATH="$P4VASP_ROOT/bin:$PATH"
 p4v relax --help
 ```
 
@@ -28,7 +28,9 @@ for Python 3.12, the native build and GTK3, builds the extension, then runs
 the AI SDK, science and model installers. For CPU-only nodes add `--cpu`.
 Choose the CPU or GPU setup before installation. Use separate checkouts for
 different builds. The installer preserves existing commands in ~/.local/bin.
-Use the checkout-specific PATH above in fresh shells and jobs.
+Use the checkout-specific PATH above in fresh shells and jobs. You can also
+run `"$P4VASP_ROOT/bin/p4v" relax POSCAR --model chgnet` directly without
+changing PATH.
 
 On a compute node repeat the selected mode with `--check`, for example
 
