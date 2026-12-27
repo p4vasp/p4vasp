@@ -37,7 +37,7 @@ def choice(widget):
             cell.set_property('ellipsize',Pango.EllipsizeMode.END)
             cell.set_property('width-chars',10);cell.set_property('max-width-chars',16)
     widget.set_hexpand(True)
-    widget.connect('changed',lambda w:w.set_tooltip_text(w.get_active_text()))
+    widget.connect('changed',lambda w:w.set_tooltip_text(getattr(w, 'choice_details', None) or w.get_active_text()))
     return widget
 
 

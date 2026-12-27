@@ -528,11 +528,22 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     def setSystem(self,s):
         if s is not self.system and self.play_flag:self.on_stop_clicked_handler(None)
         self.system=s
-        self.updateSystem()
+        # Activation can notify Control before the structure window switches.
+        owner=self.getSWinApplet()
+        if owner is not None and owner.system is not s:
+            def refresh():
+                if self.system is s and self.xml is not None and owner.system is s:
+                    self.updateSystem()
+                return False
+            gtk.GLib.idle_add(refresh)
+        else:
+            self.updateSystem()
 
     def updateSystem(self,x=None):
-        s=self.system
         self.createMenuItems()
+        entry=self.xml.get_widget("seq_entry")
+        if entry is not None:
+            entry.set_text(str(self.getSWinApplet().index))
 
 
     def createMenuItems(self):
@@ -544,6 +555,8 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         omenu.show()
         swa=self.getSWinApplet()
         swsystem=swa.system
+        omenu.choice_details = (swsystem.STRUCTURE_SEQUENCE_L.summary
+                                if swsystem is not None and swsystem.PROGRAM == 'MLIP' else None)
 
         if swsystem is not None:
             I=0
@@ -575,7 +588,8 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                     omenu.set_history(I)
                 I+=1
             if swsystem.STRUCTURE_SEQUENCE_L is not None:
-                item=gtk.MenuItem("XDATCAR trajectory" if swsystem.PROGRAM=="XDATCAR" else "Arbitrary Sequence")
+                label = {"XDATCAR": "XDATCAR trajectory", "MLIP": "MLIP trajectory"}
+                item=gtk.MenuItem(label.get(swsystem.PROGRAM, "Arbitrary Sequence"))
                 item.connect("activate",self.on_structureitem_clicked_handler,
                 swa.UNDEFINED_SEQUENCE)
                 menu.append(item)
@@ -944,7 +958,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     def setSeqIndex(self,index):
         owner=self.getSWinApplet()
         switched=False
-        if owner.system is not None and owner.system.PROGRAM=='XDATCAR':
+        if owner.system is not None and owner.system.PROGRAM in ('XDATCAR','MLIP'):
             switched=owner.sequencetype!=owner.UNDEFINED_SEQUENCE
             owner.sequencetype=owner.UNDEFINED_SEQUENCE
         owner.setIndex(index)
@@ -967,7 +981,7 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     def on_play_clicked_handler(self,w):
         if getattr(self,'play_flag',0):self.on_stop_clicked_handler(w)
         owner=self.getSWinApplet()
-        if owner.system is not None and owner.system.PROGRAM=='XDATCAR':
+        if owner.system is not None and owner.system.PROGRAM in ('XDATCAR','MLIP'):
             if owner.sequencetype!=owner.UNDEFINED_SEQUENCE or owner.index>=len(owner.system.STRUCTURE_SEQUENCE_L)-1:
                 self.setSeqIndex(0)
         index=self.getSWinApplet().index

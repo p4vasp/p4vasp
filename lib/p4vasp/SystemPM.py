@@ -1173,21 +1173,33 @@ class PoscarSystemPM(SystemPM):
 
 
 
-class XdatcarSystemPM(SystemPM):
+class TrajectorySystemPM(SystemPM):
     """A trajectory with independent initial/final frames and no inferred results."""
-    def __init__(self,path):
-        from p4vasp.xdatcar import XdatcarSequence
+    def __init__(self,path,sequence,program):
         path=os.path.abspath(os.fspath(path))
-        sequence=XdatcarSequence(path)
         SystemPM.__init__(self,path)
         self.add('PATH',os.path.dirname(path))
         self.add('NAME',os.path.basename(path))
-        self.add('PROGRAM','XDATCAR')
+        self.add('PROGRAM',program)
         self.add('INCAR',Incar())
         self.add('INITIAL_STRUCTURE',sequence[0])
         self.add('FINAL_STRUCTURE',sequence[-1])
         self.add('STRUCTURE_SEQUENCE',sequence)
         self.add('STRUCTURE_SEQUENCE_L',sequence)
+
+
+class XdatcarSystemPM(TrajectorySystemPM):
+    def __init__(self,path):
+        from p4vasp.xdatcar import XdatcarSequence
+        super().__init__(path,XdatcarSequence(path),'XDATCAR')
+
+
+class RelaxSystemPM(TrajectorySystemPM):
+    def __init__(self,path):
+        from p4vasp.relax_sequence import RelaxSequence
+        sequence=RelaxSequence(path)
+        super().__init__(path,sequence,'MLIP')
+        self.add('MLIP_RESULT',read=lambda prop: sequence.result)
 
 
 class DoscarSystemPM(SystemPM):
@@ -1270,6 +1282,8 @@ def getSystem(path):
     path=os.fspath(path)
     if os.path.isdir(path):
         return OldSystemPM(path)
+    elif os.path.basename(path) in ('relax_p4v.traj','relax_p4v.json','relax_mlip.traj','relax_mlip.json'):
+        return RelaxSystemPM(path)
     elif os.path.basename(path).upper()=="XDATCAR":
         return XdatcarSystemPM(path)
     elif os.path.basename(path).upper()=="OUTCAR" or os.path.basename(path).upper().startswith(("OUTCAR_", "OUTCAR-")):

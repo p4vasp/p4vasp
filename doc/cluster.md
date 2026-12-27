@@ -102,3 +102,17 @@ For a VASP calculation, copy the checked `CONTCAR_p4v` to `POSCAR` in a new
 directory. This is a structure for starting a calculation. It contains no
 VASP electronic state or molecular dynamics restart history. Older scripts
 can use `-o POSCAR_mlip` to retain all three previous filenames.
+
+## Replay on a workstation
+
+Copy `relax_p4v.traj` and `relax_p4v.json` into the same directory. Open
+either file with File → Open, then select Control → Structure step → MLIP trajectory.
+Use the step buttons or Play and Stop. Hover over the sequence selector to see
+the model, optimizer, convergence, final energy and maximum force.
+
+The trajectory alone supports playback. JSON alone has no coordinates. The
+reader uses the neighboring file even when the recorded path is on the cluster.
+The same applies to `relax_mlip.traj` and `relax_mlip.json`. Keep the default
+filenames for automatic detection. The desktop requires the ASE worker and
+does not need model weights. Playback imports up to 1,000,000 atom positions
+(atoms × frames) with a 60-second worker timeout.

@@ -86,6 +86,11 @@ p4v relax --help
 
 文件名中的 POSCAR／CONTCAR 在轨迹和记录文件名中替换为 relax，因为 ASE 会把含 POSCAR 的文件名当作 VASP 格式读取。`fmax` 只统计可移动原子。未在步数内收敛时仍写出结构，并给出提示（JSON 中为 `converged: false` 和 `warnings`）。
 
+### 在 Control 回放预优化
+
+将 `relax_p4v.traj` 和 `relax_p4v.json` 放在同一目录，用 File → Open 打开任一文件，再进入 Control → Structure step → MLIP trajectory。可以逐帧查看、播放和停止。鼠标悬停在轨迹选择框上可查看模型、优化器、步数、收敛状态、最终能量和最大力。
+单独的轨迹也可播放。JSON 不含各帧坐标，需配套轨迹。也支持 `relax_mlip.traj` 与 `relax_mlip.json`。请保留默认文件名。导入上限为原子数乘帧数 100 万，超时 60 秒。
+
 ## 4. 注意
 
 - `oc20` 的训练数据为 RPBE、无色散校正；MACE-MP 默认也无色散。弱吸附（如烷烃物理吸附）的几何和能量不可靠。

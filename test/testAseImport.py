@@ -64,6 +64,48 @@ class AseImportTest(unittest.TestCase):
         with patch('p4vasp.ase_bulk.worker_command',return_value=[shutil.which('false') or '/usr/bin/false','unused','--worker']):
             with self.assertRaisesRegex(RuntimeError,'install-science.sh'):load_structure(self.root/'one.xyz')
 
+    def test_relaxation_pair(self):
+        import json
+        from p4vasp.ase_bulk import worker_command
+        traj = self.root/'relax_p4v.traj'
+        meta = traj.with_suffix('.json')
+        script = """
+from ase import Atoms
+from ase.io.trajectory import Trajectory
+from ase.calculators.singlepoint import SinglePointCalculator
+import sys
+with Trajectory(sys.argv[1], 'w') as trajectory:
+    for step in range(3):
+        a = Atoms('Si', positions=[[step,0,0]], cell=[4+step,5,6], pbc=True)
+        a.calc = SinglePointCalculator(a, energy=-float(step))
+        trajectory.write(a)
+"""
+        subprocess.run([worker_command()[0], '-c', script, str(traj)], check=True)
+        self.assertIsNone(getSystem(traj).MLIP_RESULT)
+        result = dict(model='chgnet', mode='relax', optimizer='BFGS', steps=2,
+                      natoms=1, converged=False, e_final_eV=-2, fmax_final_eV_per_A=.1,
+                      trajectory='/cluster/old/relax_p4v.traj')
+        doc = dict(schema='p4vasp-cli/1', command='relax', result=result)
+        meta.write_text(json.dumps(doc))
+        for path in (traj, meta):
+            system = getSystem(path)
+            sequence = system.STRUCTURE_SEQUENCE_L
+            self.assertEqual(len(sequence), 3)
+            self.assertIn('not converged', sequence.summary)
+            self.assertEqual(system.MLIP_RESULT, result)
+            self.assertEqual(sequence[1][0][0], 1)
+            self.assertEqual(system.FINAL_STRUCTURE.basis[0][0], 6)
+            system.INITIAL_STRUCTURE[0][0] = .5
+            self.assertEqual(sequence[0][0][0], 0)
+        result['e_final_eV'] = -3
+        meta.write_text(json.dumps(doc))
+        with self.assertRaisesRegex(ValueError, 'Final energy'):
+            getSystem(meta)
+        self.assertIsNone(getSystem(traj).MLIP_RESULT)
+        traj.unlink()
+        with self.assertRaisesRegex(ValueError, 'relax_p4v.traj'):
+            getSystem(meta)
+
     def test_other_advertised_formats(self):
         from p4vasp.ase_bulk import worker_command
         # Fixture writers run in the same optional ASE environment, not GTK.

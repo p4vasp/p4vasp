@@ -13,16 +13,37 @@ FORMATS = {'.xyz': 'extxyz', '.extxyz': 'extxyz', '.cif': 'cif',
 
 def read_structure(request):
     try:
-        import ase
-        import numpy as np
-        from ase.io import read, write
+        from ase.io import read
     except ImportError as error:
         raise RuntimeError('ASE is unavailable. Run bash install/install-science.sh in the p4vasp checkout.') from error
     path = Path(request['path']).resolve()
     format = FORMATS.get(path.suffix.lower())
     if format is None:
         raise ValueError('Unsupported ASE import extension: '+path.suffix)
-    atoms = read(str(path), format=format, index=-1, do_not_split_by_at_sign=True)
+    if request.get('trajectory') and format == 'traj':
+        from ase.io.trajectory import Trajectory
+        frames = []
+        with Trajectory(str(path), 'r') as images:
+            if not len(images):
+                raise ValueError('Empty relaxation trajectory.')
+            first = images[0]
+            if len(first) * len(images) > 1_000_000:
+                raise ValueError('Trajectory exceeds one million atom positions. Split it into smaller trajectories.')
+            for atoms in images:
+                if len(atoms) != len(first) or not (atoms.numbers == first.numbers).all():
+                    raise ValueError('Atom order changed in the relaxation trajectory.')
+                frames.append(_geometry(atoms)['poscar'])
+        # Only compare saved calculator results. Never run a model during import.
+        energy = getattr(atoms.calc, 'results', {}).get('energy')
+        return {'frames': frames, 'atoms': len(first),
+                'energy': None if energy is None else float(energy)}
+    return _geometry(read(str(path), format=format, index=-1, do_not_split_by_at_sign=True))
+
+
+def _geometry(atoms):
+    import ase
+    import numpy as np
+    from ase.io import write
     if not len(atoms) or len(atoms) > 100000:
         raise ValueError('Import requires 1 to 100000 atoms.')
     if not np.isfinite(atoms.positions).all() or not np.isfinite(atoms.cell.array).all():
@@ -48,7 +69,7 @@ def read_structure(request):
             'ase_version': ase.__version__, 'frame': 'last'}
 
 
-def load_structure(path, timeout=60):
+def load_structure(path, timeout=60, *, trajectory=False):
     from p4vasp.ase_bulk import worker_command
     from p4vasp.model_worker import launch_options
     command = worker_command()
@@ -57,7 +78,7 @@ def load_structure(path, timeout=60):
     else:
         command = [command[0], str(Path(__file__).resolve()), '--worker']
     try:
-        process = subprocess.run(command, input=json.dumps({'path': str(Path(path).resolve())}),
+        process = subprocess.run(command, input=json.dumps({'path': str(Path(path).resolve()), 'trajectory': trajectory}),
                                  capture_output=True, text=True, encoding='utf-8',
                                  timeout=timeout, **launch_options(command))
     except subprocess.TimeoutExpired as error:

@@ -33,7 +33,7 @@ def main():
                     if not Gtk.events_pending():break
                     Gtk.main_iteration_do(False)
                 time.sleep(.003)
-        drain();frame=getAppletFrame()
+        drain(1.5);frame=getAppletFrame()
         assert isinstance(systemlist()[0],XdatcarSystemPM)
         frame.xml.get_widget('astart p4vasp.applet.StructureWindowControlApplet.StructureWindowControlApplet').emit('clicked');drain()
         from p4vasp.applet.StructureWindowApplet import StructureWindowApplet
@@ -84,6 +84,29 @@ def main():
             control.setSeqIndex(499);control.on_play_clicked_handler(None);drain(.25)
             assert owner.index>499
             control.on_stop_clicked_handler(None)
+        if os.environ.get('P4VASP_TEST_RELAX_DIR'):
+            # A p4v relax run with at least two optimization steps.
+            for suffix in ('traj', 'json'):
+                path=Path(os.environ['P4VASP_TEST_RELAX_DIR'])/('relax_p4v.'+suffix)
+                frame.show_load_system_fileselection();chooser=frame.load_system_fileselection
+                chooser.set_filename(str(path));drain();chooser.ok_button.clicked();drain()
+                s=owner.system
+                assert s.PROGRAM=='MLIP' and Path(s.URL)==path,(s.PROGRAM,s.URL)
+                assert owner.index==0 and owner.sequencetype==owner.UNDEFINED_SEQUENCE
+                widget=control.xml.get_widget
+                menu=widget('structuremenu')
+                assert menu.get_active_text()=='MLIP trajectory',menu.get_active_text()
+                assert s.MLIP_RESULT['model'] in menu.get_tooltip_text()
+                assert menu.get_mapped() and menu.get_allocated_width()>1
+                widget('seq_forward').clicked();drain(.05);assert owner.index==1
+                widget('seq_last').clicked();drain(.05);assert owner.index==s.MLIP_RESULT['steps']
+                actual=owner.swin.structure
+                actual.setCartesian()
+                assert abs(actual[-1][0]-s.FINAL_STRUCTURE[-1][0])<1e-6
+                widget('play').clicked();assert owner.index==0
+                drain(.26);widget('stop').clicked();assert owner.index>0 and not control.play_flag
+                widget('seq_first').clicked();assert owner.index==0
+                print('PASS Control',path.name,menu.get_tooltip_text(),flush=True)
         # Switching to a regular POSCAR restores its normal initial-structure view.
         poscar=Path(folder)/'POSCAR';systemlist()[0].INITIAL_STRUCTURE.write(str(poscar))
         (Path(folder)/'CONTCAR').write_bytes(poscar.read_bytes())
