@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-27 • [Persistent MLIP installations](update_history/update_2026_12_27.md#persistent-mlip-installations) use a sibling folder by default. General and Install allow overrides. macOS replacement simulation and offscreen checks passed. Windows upgrade and native dialog interaction pending. Local only.
+
 2026-12-27 • Local [MLIP Model Manager](update_history/update_2026_12_27.md#in-app-mlip-model-manager) added to AI pre-relax. macOS CHGNet CPU install and GUI run passed. Live UMA, GPU, Linux and Windows verification pending. No push authorized.
 
 2026-12-27 • [MLIP chat and Tips](update_history/update_2026_12_27.md#mlip-chat-and-tips) share five topics including UMA access. macOS offscreen checks passed. Live gated download untested. Local only.

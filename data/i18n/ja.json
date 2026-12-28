@@ -2,6 +2,11 @@
  "language": "ja",
  "name": "日本語",
  "strings": {
+  "Installation folder": "インストール先",
+  "MLIP installation folder": "MLIP のインストール先",
+  "Keep MLIPs outside the p4vasp folder so updates do not delete them.": "更新時に削除されないよう、MLIP は p4vasp フォルダーの外に保存してください。",
+  "This choice applies only to this installation.": "この選択は今回のみ有効です。",
+  "Settings → General → MLIP sets the default folder. Install lets you choose a different folder for one installation. Keep MLIPs outside p4vasp to protect them during updates.": "設定 → 一般 → MLIP で既定のフォルダーを指定できます。インストール時に今回だけ変更できます。 更新時に削除されないよう、MLIP は p4vasp フォルダーの外に保存してください。",
   "Check": "確認",
   "Install": "インストール",
   "Use existing": "既存環境を使用",

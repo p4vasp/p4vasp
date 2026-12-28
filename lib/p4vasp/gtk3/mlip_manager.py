@@ -63,6 +63,7 @@ class ModelManager(Gtk.Expander):
         self.cpu = Gtk.CheckButton(label='CPU only')
         self.cpu.set_active(True)
         self.install = button('Install', lambda: self.start('install'))
+        self.install.set_no_show_all(True)
         self.use = button('Use existing', lambda: self.start('connect'))
         self.setup.add(line(self.cpu, self.install, self.use))
         self.setup.add(note('Install downloads packages into a new private environment. Allow several GB.'))
@@ -98,12 +99,15 @@ class ModelManager(Gtk.Expander):
         self.model = self.page.model.get_active_id()
         self.backend = backend_of(self.model)
         if self.backend == 'emt':
+            self.page.install_model.hide()
             self.hide()
             return
         self.show()
         self.override = ENVIRONMENTS[self.backend][0]
         overridden = bool(os.environ.get(self.override))
         python = find_python(self.backend)
+        self.page.install_model.set_visible(not python and not overridden)
+        self.install.set_visible(bool(python) and not overridden)
         self.path.set_text(python or '')
         self.path.set_tooltip_text(python)
         self.current.set_visible(bool(python))
@@ -144,6 +148,16 @@ class ModelManager(Gtk.Expander):
         python = self.path.get_text()
         selected = self.python.get_text().strip()
         cpu = self.cpu.get_active()
+        root = None
+        if action == 'install':
+            from p4vasp.gtk3.mlip_folder import install_dialog
+            choice = install_dialog(self.page.parent_window(), self.model, selected, cpu)
+            if choice is None:
+                return
+            root, selected, cpu = choice
+            self.set_expanded(True)
+            self.python.set_text(selected)
+            self.cpu.set_active(cpu)
         token = self.token.get_text().strip() if action == 'login' else ''
         self.token.set_text('')
         if action == 'login' and not token:
@@ -162,7 +176,7 @@ class ModelManager(Gtk.Expander):
         def worker():
             try:
                 if action == 'install':
-                    result = job.install(backend, selected, cpu)
+                    result = job.install(backend, selected, cpu, root=root)
                 elif action == 'connect':
                     result = job.connect(backend, selected)
                 elif action == 'verify':

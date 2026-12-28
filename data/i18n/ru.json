@@ -2,6 +2,11 @@
  "language": "ru",
  "name": "Русский",
  "strings": {
+  "Installation folder": "Папка установки",
+  "MLIP installation folder": "Папка установки MLIP",
+  "Keep MLIPs outside the p4vasp folder so updates do not delete them.": "Храните MLIP вне папки p4vasp, чтобы обновления их не удалили.",
+  "This choice applies only to this installation.": "Выбор действует только для этой установки.",
+  "Settings → General → MLIP sets the default folder. Install lets you choose a different folder for one installation. Keep MLIPs outside p4vasp to protect them during updates.": "Задайте папку по умолчанию в настройках → Общие → MLIP. При установке можно выбрать другую папку один раз. Храните MLIP вне папки p4vasp, чтобы обновления их не удалили.",
   "Check": "Проверить",
   "Install": "Установка",
   "Use existing": "Выбрать среду",

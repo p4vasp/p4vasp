@@ -4,6 +4,9 @@ from pathlib import Path
 
 from p4vasp.gtk3 import Gtk
 from p4vasp.gtk3.file_dialogs import entry
+from p4vasp.gtk3.mlip_folder import WARNING, browse_folder
+from p4vasp import mlip_manager
+from p4vasp.i18n import tr
 from p4vasp.resource_data import SPHERE_SIZE_RANGE
 from p4vasp.general_settings import CELL_LINE_WIDTH_RANGE
 
@@ -101,6 +104,31 @@ class GeneralSettings(Gtk.Box):
         grid.attach(self.mp_info, 2, 9, 2, 1)
         for row in (3, 7, 10):   # a line between sections, like a table
             grid.attach(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL), 0, row, 4, 1)
+        # Insert after POTCAR without changing the layout of its save controls.
+        for _ in range(3):
+            grid.insert_row(4)
+        grid.attach(self.heading('MLIP'), 0, 4, 1, 2)
+        grid.attach(Gtk.Label(label='Installation folder', xalign=0), 1, 4, 1, 1)
+        self.mlip_folder = entry('')
+        self.mlip_folder.connect('activate', self.save_mlip)
+        self.mlip_folder.connect('changed', lambda w: w.set_tooltip_text(w.get_text()))
+        grid.attach(self.mlip_folder, 2, 4, 1, 1)
+        self.mlip_save = Gtk.Button(label='Save')
+        self.mlip_save.connect('clicked', self.save_mlip)
+        browse = Gtk.Button(label='Browse…')
+        browse.connect('clicked', lambda *_: browse_folder(self.parent_window(), self.mlip_folder))
+        self.mlip_auto = Gtk.Button(label='Auto')
+        self.mlip_auto.connect('clicked', lambda *_: self.mlip_folder.set_text(str(mlip_manager.default_root())))
+        buttons = Gtk.Box(spacing=6)
+        for button in (self.mlip_save, browse, self.mlip_auto):
+            buttons.add(button)
+        grid.attach(buttons, 3, 4, 1, 1)
+        self.mlip_info = Gtk.Label(xalign=0)
+        self.mlip_info.set_line_wrap(True)
+        self.mlip_info.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        self.mlip_info.set_max_width_chars(60)
+        grid.attach(self.mlip_info, 2, 5, 2, 1)
+        grid.attach(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL), 0, 6, 4, 1)
         self.pack_start(grid, False, False, 0)
 
         actions = Gtk.Box(spacing=6)
@@ -144,7 +172,28 @@ class GeneralSettings(Gtk.Box):
         return label
 
     # Values ---------------------------------------------------------------------
+    def load_mlip(self):
+        self.mlip_original = str(mlip_manager.install_root())
+        self.mlip_folder.set_text(self.mlip_original)
+        self.mlip_info.set_text(tr(WARNING))
+
+    def store_mlip(self):
+        text = self.mlip_folder.get_text().strip()
+        if text == self.mlip_original:
+            return False
+        mlip_manager.set_install_root(text)
+        self.load_mlip()
+        return True
+
+    def save_mlip(self, *_):
+        try:
+            changed = self.store_mlip()
+            self.mlip_info.set_text(tr('Saved' if changed else 'No changes to save.') + '  ' + tr(WARNING))
+        except (OSError, ValueError, RuntimeError) as error:
+            self.mlip_info.set_text(tr(str(error), log=False))
+
     def load(self):
+        self.load_mlip()
         from p4vasp.general_settings import load
         try:
             self.potcar_text, self.potcar_original = self.store.read('potcar')
@@ -241,6 +290,8 @@ class GeneralSettings(Gtk.Box):
         try:
             if key: mp_key.validate(key)
             saved = []
+            if self.store_mlip():
+                saved.append('MLIP installation folder')
             if self.store_library():
                 saved.append('POTCAR library')
             size = round(self.sphere.get_value(), 1)

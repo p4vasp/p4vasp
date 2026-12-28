@@ -83,6 +83,21 @@ with tempfile.TemporaryDirectory() as tmp:
         assert 0 <= y < window.get_allocated_height() < page.save_button.translate_coordinates(window, 0, 0)[1]
         assert page.library.get_allocated_width() > 80
         assert page.library.get_text() == '' and page.sphere.get_value() == 3.0
+        from p4vasp import mlip_manager
+        with patch.object(Path, 'home', return_value=tmp):
+            page.load_mlip()
+            assert page.mlip_folder.get_text() == str(mlip_manager.default_root())
+            assert page.mlip_save.get_mapped() and page.mlip_folder.get_allocated_width() > 80
+            page.mlip_folder.set_text(str(tmp/'ML models'))
+            page.mlip_save.clicked()
+            assert mlip_manager.install_root() == (tmp/'ML models').resolve()
+            page.mlip_folder.set_text(str(mlip_manager.application_dir()/'unsafe'))
+            page.mlip_save.clicked()
+            assert 'outside' in page.mlip_info.get_text()
+            assert mlip_manager.install_root() == (tmp/'ML models').resolve()
+            page.mlip_auto.clicked()
+            assert page.save()
+            assert mlip_manager.install_root() == mlip_manager.default_root()
         with patch('p4vasp.potcar.library_root', return_value=tmp/'potcars'):
             page.describe_library()
             assert 'PBE.64' in page.library_info.get_text() and '3 potentials' in page.library_info.get_text()

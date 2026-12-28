@@ -3,6 +3,11 @@
  "name": "简体中文",
  "note": "English shown text -> Simplified Chinese. %s/%d/%g/%.Nf placeholders keep their order; an entry ending in ': ' or ' — ' also matches text that continues after it.",
  "strings": {
+  "Installation folder": "安装目录",
+  "MLIP installation folder": "MLIP 安装目录",
+  "Keep MLIPs outside the p4vasp folder so updates do not delete them.": "请将 MLIP 安装在 p4vasp 文件夹之外，以免更新时被删除。",
+  "This choice applies only to this installation.": "此选择仅用于本次安装。",
+  "Settings → General → MLIP sets the default folder. Install lets you choose a different folder for one installation. Keep MLIPs outside p4vasp to protect them during updates.": "在设置 → 常规 → MLIP 中设置默认目录。点击安装可单独选择本次安装目录。请将 MLIP 安装在 p4vasp 文件夹之外，以免更新时被删除。",
   "Check": "检查",
   "Install": "安装",
   "Use existing": "使用现有环境",

@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from p4vasp.gtk3 import Gtk
 from p4vasp.gtk3.relax import RelaxPage
+from p4vasp.gtk3.mlip_folder import InstallForm
 from p4vasp import mlip_manager as setup
 
 
@@ -23,7 +24,8 @@ def pump(done=lambda: True):
 
 
 with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_value=Path(tmp)), \
-        patch.dict(os.environ, P4VASP_FAIRCHEM_PYTHON=''):
+        patch.dict(os.environ, P4VASP_FAIRCHEM_PYTHON='', P4VASP_DEEPMD_PYTHON=''), \
+        patch('p4vasp.mlip_launcher.venv_python', return_value=None):
     host = Gtk.OffscreenWindow()
     host.set_size_request(960, 770)
     page = RelaxPage()
@@ -32,11 +34,11 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     page.model.set_active_id('uma-s-1p1')
     m = page.manager
     m.set_expanded(True)
-    pump(lambda: m.install.get_mapped())
+    pump(lambda: m.use.get_mapped())
     end = time.monotonic() + .3
     pump(lambda: time.monotonic() > end)
     assert m.uma.get_mapped() and not m.token.get_visibility()
-    assert m.install.get_allocated_width() > 10
+    assert page.install_model.get_allocated_width() > 10 and not m.install.get_visible()
     assert not m.files.get_visible()
     if os.getenv('P4VASP_MANAGER_SCREENSHOT'):
         host.get_pixbuf().savev(os.environ['P4VASP_MANAGER_SCREENSHOT'], 'png', [], [])
@@ -45,6 +47,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         m.use.clicked()
         assert not page.build_button.get_sensitive()
         pump(lambda: not m.job)
+    assert m.install.get_visible() and not page.install_model.get_visible()
     assert m.path.get_text() == sys.executable and m.login.get_sensitive()
     with patch.object(setup.Operation, 'auth', return_value='verified') as auth:
         m.token.set_text('placeholder')
@@ -67,10 +70,33 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     assert page.file_entries['checkpoint'].get_text() == str(path.resolve())
     m.remember(False)
     assert path.exists() and not page.file_entries['checkpoint'].get_text()
-    with patch.object(setup.Operation, 'install', return_value='ok') as install:
-        m.install.clicked()
+    global_dir = setup.set_install_root(Path(tmp)/'global')
+    custom = Path(tmp).resolve()/'custom location'
+    form_host = Gtk.OffscreenWindow()
+    form_host.set_size_request(560, 390)
+    form = InstallForm(form_host, 'dpa-3', sys.executable, True)
+    form_host.add(form)
+    form_host.show_all()
+    pump(lambda: form.warning.get_mapped())
+    assert form.folder.get_text() == str(global_dir)
+    assert form.folder.get_allocated_width() > 150
+    with patch('p4vasp.gtk3.mlip_folder.FolderDialog') as picker:
+        picker.return_value.run.return_value = custom
+        form.folder.get_parent().get_children()[1].clicked()
+        assert form.folder.get_text() == str(custom)
+    choice = form.selection()
+    form_host.destroy()
+    assert page.install_model.get_mapped()
+    with patch('p4vasp.gtk3.mlip_folder.install_dialog', return_value=None), \
+            patch.object(setup.Operation, 'install') as canceled:
+        page.install_model.clicked()
+        assert m.job is None and not canceled.called
+    with patch('p4vasp.gtk3.mlip_folder.install_dialog', return_value=choice), \
+            patch.object(setup.Operation, 'install', return_value='ok') as install:
+        page.install_model.clicked()
         pump(lambda: not m.job)
-        install.assert_called_once_with('deepmd', sys.executable, True)
+        install.assert_called_once_with('deepmd', sys.executable, True, root=custom)
+        assert setup.install_root() == global_dir
     page.model.set_active_id('emt')
     assert not m.get_visible() and page.build_button.get_sensitive()
     host.destroy()

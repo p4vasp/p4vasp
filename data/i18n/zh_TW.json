@@ -3,6 +3,11 @@
  "name": "繁體中文",
  "note": "Generated from zh_CN.json with OpenCC s2twp (Taiwan phrases); mathematical 函式 changed to 函數 and 影象 to 影像, 常規 to 一般, “” to 「」.",
  "strings": {
+  "Installation folder": "安裝資料夾",
+  "MLIP installation folder": "MLIP 安裝資料夾",
+  "Keep MLIPs outside the p4vasp folder so updates do not delete them.": "請將 MLIP 安裝在 p4vasp 資料夾之外，以免更新時被刪除。",
+  "This choice applies only to this installation.": "此選擇僅適用於本次安裝。",
+  "Settings → General → MLIP sets the default folder. Install lets you choose a different folder for one installation. Keep MLIPs outside p4vasp to protect them during updates.": "在設定 → 一般 → MLIP 設定預設資料夾。按下安裝可單獨選擇本次安裝資料夾。請將 MLIP 安裝在 p4vasp 資料夾之外，以免更新時被刪除。",
   "Check": "檢查",
   "Install": "安裝",
   "Use existing": "使用現有環境",

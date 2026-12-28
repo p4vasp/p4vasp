@@ -2,6 +2,11 @@
  "language": "ar",
  "name": "العربية",
  "strings": {
+  "Installation folder": "مجلد التثبيت",
+  "MLIP installation folder": "مجلد تثبيت MLIP",
+  "Keep MLIPs outside the p4vasp folder so updates do not delete them.": "احفظ النماذج خارج مجلد p4vasp كي لا تحذفها التحديثات.",
+  "This choice applies only to this installation.": "يسري هذا الاختيار على هذا التثبيت فقط.",
+  "Settings → General → MLIP sets the default folder. Install lets you choose a different folder for one installation. Keep MLIPs outside p4vasp to protect them during updates.": "حدّد المجلد الافتراضي في الإعدادات ← عام ← MLIP. يمكنك تغييره لمرة واحدة عند التثبيت. احفظ النماذج خارج مجلد p4vasp كي لا تحذفها التحديثات.",
   "Check": "تحقق",
   "Install": "تثبيت",
   "Use existing": "استخدام بيئة",

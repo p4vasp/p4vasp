@@ -41,13 +41,65 @@ class ManagerTest(unittest.TestCase):
             self.assertEqual(find_python('chgnet'), sys.executable)
             os.environ[key] = '/override'
             self.assertEqual(find_python('chgnet'), '/override')
-        with patch.object(self.job, 'run', side_effect=['', RuntimeError('venv failed')]):
+        manager.set_install_root(self.root/'mlips')
+        with patch.object(self.job, 'run', side_effect=[sys.base_prefix, RuntimeError('venv failed')]):
             with self.assertRaisesRegex(RuntimeError, 'venv failed'):
                 self.job.install('chgnet', sys.executable)
-        self.assertFalse(list((manager.settings_path().parent/'models').iterdir()))
+        self.assertFalse(list((manager.install_root()/'environments').iterdir()))
         self.assertEqual(manager.selected_python('chgnet'), sys.executable)
         manager.forget_python('chgnet')
         self.assertIsNone(manager.selected_python('chgnet'))
+
+    def test_frozen_install_location(self):
+        app = self.root.resolve()/'p4vasp'
+        app.mkdir()
+        with patch.object(sys, 'frozen', True, create=True), patch.object(sys, 'executable', str(app/'p4vasp.exe')):
+            self.assertEqual(manager.default_root(), app.parent/'p4vasp_mlips')
+            for path in (app, app/'models', app.parent/'p4vasp.previous-1'/'models', 'relative'):
+                with self.assertRaises(ValueError):
+                    manager.set_install_root(path)
+            custom = app.parent/'other models'
+            manager.set_install_root(custom)
+            self.assertEqual(manager.install_root(), custom)
+            self.assertFalse(custom.exists())
+            with patch.object(self.job, 'run', return_value=str(app/'python')):
+                with self.assertRaisesRegex(ValueError, 'outside'):
+                    self.job.install('chgnet', sys.executable)
+            self.assertFalse(custom.exists())
+            manager.set_install_root('')
+            self.assertEqual(manager.install_root(), manager.default_root())
+
+    def test_one_off_install_and_app_replacement(self):
+        app = self.root.resolve()/'p4vasp'
+        app.mkdir()
+        other = app.parent/'models with spaces'
+        def fake_run(python, args, **kwargs):
+            if args[:2] == ['-m', 'venv']:
+                exe = Path(args[2])/('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+                exe.parent.mkdir()
+                exe.touch()
+            return sys.base_prefix
+        with patch.object(manager, 'application_dir', return_value=app), \
+                patch.object(self.job, 'run', side_effect=fake_run), \
+                patch.object(self.job, 'verify', return_value='ok'), \
+                patch.dict(os.environ, P4VASP_CHGNET_PYTHON=''):
+            manager.set_install_root(app.parent/'global')
+            self.job.install('chgnet', sys.executable, root=other)
+            app.rename(app.with_name('p4vasp.previous-42'))
+            app.mkdir()
+            self.assertEqual(manager.install_root(), app.parent/'global')
+            self.assertTrue(Path(find_python('chgnet')).is_relative_to(other/'environments'))
+            manager.set_install_root('')
+            self.assertTrue(Path(find_python('chgnet')).is_relative_to(other/'environments'))
+
+    @unittest.skipIf(os.name == 'nt', 'symlink privileges vary')
+    def test_redirected_environments(self):
+        app = self.root/'p4vasp'
+        app.mkdir()
+        (self.root/'environments').symlink_to(app, target_is_directory=True)
+        with patch.object(manager, 'application_dir', return_value=app.resolve()):
+            with self.assertRaisesRegex(ValueError, 'outside'):
+                manager.validate_root(self.root)
 
     def test_checkpoint_paths(self):
         checkpoint = self.root/'test model.pt'

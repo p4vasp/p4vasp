@@ -44,6 +44,58 @@ def _save(key, value):
         Path(out.name).unlink(missing_ok=True)
 
 
+def application_dir():
+    # A PyInstaller build keeps its data in _internal, inside the replaced folder.
+    if getattr(sys, 'frozen', False):
+        return Path(sys.executable).resolve().parent
+    import p4vasp
+    return Path(p4vasp.p4vasp_home).resolve()
+
+
+def default_root():
+    return application_dir().parent/'p4vasp_mlips'
+
+
+def install_root():
+    try:
+        value = settings().get('install_root')
+        if isinstance(value, str) and Path(value).is_absolute():
+            return Path(value)
+    except (ValueError, OSError):
+        pass
+    return default_root()
+
+
+def check_location(path):
+    app = application_dir()
+    path = path.resolve()
+    if path == app or app in path.parents:
+        raise ValueError('Choose a folder outside p4vasp. An update could delete files here.')
+    if app.parent in path.parents:
+        first = path.relative_to(app.parent).parts[0]
+        if first.casefold().startswith(app.name.casefold() + '.previous-'):
+            raise ValueError('Choose a folder outside the p4vasp update backups.')
+    return path
+
+
+def validate_root(value):
+    path = Path(value).expanduser()
+    if not path.is_absolute():
+        raise ValueError('Enter an absolute MLIP folder path.')
+    root = check_location(path)
+    environments = check_location(root/'environments')
+    for directory in (root, environments):
+        if directory.exists() and not directory.is_dir():
+            raise ValueError('Expected a folder: ' + str(directory))
+    return root
+
+
+def set_install_root(value):
+    root = validate_root(value) if value else default_root()
+    _save('install_root', None if root == default_root() else str(root))
+    return root
+
+
 def selected_python(backend):
     try:
         value = settings().get('python.' + backend)
@@ -187,15 +239,21 @@ class Operation:
         _save('python.' + backend, python)
         return status
 
-    def install(self, backend, base, cpu=True):
+    def install(self, backend, base, cpu=True, root=None):
         if backend not in PACKAGES:
             raise ValueError('Unknown backend')
+        root = validate_root(install_root() if root is None else root)
         self.progress('Checking Python 3.12…')
-        self.run(base, ['-c', 'import sys, venv, ensurepip; sys.exit(0 if sys.version_info[:2] == (3,12) '
-                        'else "Choose Python 3.12 with venv and pip.")'])
-        root = settings_path().parent/'models'
-        root.mkdir(parents=True, exist_ok=True)
-        folder = Path(tempfile.mkdtemp(prefix=backend+'-', dir=root))
+        # A venv still depends on its base Python after the app is replaced.
+        runtime = self.run(base, ['-c', 'import sys, venv, ensurepip; '
+                            'print(sys.base_prefix) if sys.version_info[:2] == (3,12) '
+                            'else sys.exit("Choose Python 3.12 with venv and pip.")'])
+        if not runtime.strip() or not Path(runtime.strip().splitlines()[-1]).is_absolute():
+            raise ValueError('Unable to locate the base Python installation.')
+        check_location(Path(runtime.strip().splitlines()[-1]))
+        environments = root/'environments'
+        environments.mkdir(parents=True, exist_ok=True)
+        folder = Path(tempfile.mkdtemp(prefix=backend+'-', dir=environments))
         try:
             self.progress('Creating an isolated environment…')
             self.run(base, ['-m', 'venv', str(folder)])

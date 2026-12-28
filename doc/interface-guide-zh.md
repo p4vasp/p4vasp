@@ -756,7 +756,7 @@ Linux/WSL的该窗口通过GLUT使用X11/GLX，需要有效DISPLAY及GLUT/GLU；
 
 ## AI 预优化（Models → AI pre-relax，1.3.0 起）
 
-选择模型后展开 **Model Manager**。可安装新环境、连接现有 Python、检查导入、记住权重文件，或申请 UMA 访问并登录。详见[管理器操作指南](mlip-relax-zh.md#在应用内管理模型)。
+选择未安装的模型后，点击旁边的 **Install** 可选择安装路径。**设置 → 常规 → MLIP** 可保存默认路径。请将模型安装在 p4vasp 文件夹之外，以免升级时被删除。展开 **Model Manager**。可安装新环境、连接现有 Python、检查导入、记住权重文件，或申请 UMA 访问并登录。详见[管理器操作指南](mlip-relax-zh.md#在应用内管理模型)。
 
 选择 MACE、UMA、Orb-v3、SevenNet、MatterSim、CHGNet、DPA-4、DPA-3、AlphaNet 或 MatRIS，在本机预优化 VASP 初始结构。EMT 仅用于测试。DPA 需点击 Browse… 选择冻结模型，AlphaNet 需要匹配的权重和 JSON。详见[安装和模型输入](mlip-relax-zh.md)。
 

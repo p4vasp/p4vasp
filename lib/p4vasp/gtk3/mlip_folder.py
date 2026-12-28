@@ -1,0 +1,87 @@
+"""Shared MLIP directory controls for General and the per-install dialog."""
+from pathlib import Path
+
+from p4vasp import mlip_manager as manager
+from p4vasp.gtk3 import Gtk
+from p4vasp.gtk3.file_dialogs import FolderDialog, CompactFileDialog, entry, error_label, fit_dialog
+from p4vasp.i18n import tr
+
+WARNING = 'Keep MLIPs outside the p4vasp folder so updates do not delete them.'
+
+
+def browse_folder(parent, field):
+    try:
+        start = Path(field.get_text().strip()).expanduser()
+        if not start.is_absolute():
+            start = manager.default_root()
+        # The proposed folder may not exist until the first installation.
+        start = next((p for p in (start, *start.parents) if p.is_dir()), Path.home())
+    except (OSError, ValueError, RuntimeError):
+        start = Path.home()
+    chooser = FolderDialog(parent, start)
+    chooser.dialog.set_title(tr('MLIP installation folder'))
+    selected = chooser.run()
+    if selected:
+        field.set_text(str(selected))
+
+
+class InstallForm(Gtk.Box):
+    def __init__(self, parent, model, python, cpu):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        self.set_border_width(14)
+        self.parent_window = parent
+        self.add(Gtk.Label(label=model, xalign=0))
+        self.folder = self.path_row('MLIP installation folder', str(manager.install_root()),
+                                    lambda *_: browse_folder(parent, self.folder))
+        self.warning = error_label()
+        self.warning.set_text(tr(WARNING) + ' ' + tr('This choice applies only to this installation.'))
+        self.add(self.warning)
+        self.python = self.path_row('Python 3.12', python, self.browse_python)
+        self.cpu = Gtk.CheckButton(label='CPU only')
+        self.cpu.set_active(cpu)
+        self.add(self.cpu)
+        self.error = error_label()
+        self.add(self.error)
+
+    def path_row(self, title, text, callback):
+        self.add(Gtk.Label(label=title, xalign=0))
+        row = Gtk.Box(spacing=6)
+        field = entry(text)
+        field.set_tooltip_text(text)
+        field.connect('changed', lambda w: w.set_tooltip_text(w.get_text()))
+        row.pack_start(field, True, True, 0)
+        browse = Gtk.Button(label='Browse…')
+        browse.connect('clicked', callback)
+        row.add(browse)
+        self.add(row)
+        return field
+
+    def browse_python(self, *_):
+        directory = Path(self.python.get_text()).parent
+        selected = CompactFileDialog(self.parent_window, directory if directory.is_dir() else Path.home(),
+                                     'Python 3.12').run()
+        if selected:
+            self.python.set_text(str(selected))
+
+    def selection(self):
+        root = manager.validate_root(self.folder.get_text().strip())
+        python = manager.external_python(self.python.get_text().strip())
+        return root, python, self.cpu.get_active()
+
+
+def install_dialog(parent, model, python, cpu):
+    dialog = Gtk.Dialog(title=tr('Install') + ' · ' + model, transient_for=parent,
+                        modal=True, destroy_with_parent=True, use_header_bar=False)
+    dialog.add_buttons('Cancel', Gtk.ResponseType.CANCEL, 'Install', Gtk.ResponseType.OK)
+    fit_dialog(dialog, parent, 560, 360)
+    form = InstallForm(dialog, model, python, cpu)
+    dialog.get_content_area().add(form)
+    dialog.show_all()
+    try:
+        while dialog.run() == Gtk.ResponseType.OK:
+            try:
+                return form.selection()
+            except (OSError, ValueError, RuntimeError) as error:
+                form.error.set_text(tr(str(error), log=False))
+    finally:
+        dialog.destroy()

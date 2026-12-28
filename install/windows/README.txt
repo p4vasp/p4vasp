@@ -5,6 +5,11 @@ Do not move only the EXE: _internal and model-worker contain required libraries/
 No separate Python, GTK or MSYS2 installation should be needed.
 An independent clean-machine acceptance check is still required.
 
+Optional AI pre-relax models require a separate 64-bit Python 3.12.
+Choose a missing model and click Install. Settings > General > MLIP sets
+the default folder (p4vasp_mlips beside the app). Keep it and Python
+outside the app folder so replacing p4vasp preserves the environments.
+
 For errors or command-line PNG export, use p4v.exe.
   p4v.exe POSCAR -o image.png
 

@@ -2,6 +2,11 @@
  "language": "de",
  "name": "Deutsch",
  "strings": {
+  "Installation folder": "Installationsordner",
+  "MLIP installation folder": "MLIP-Installationsordner",
+  "Keep MLIPs outside the p4vasp folder so updates do not delete them.": "Speichern Sie MLIPs außerhalb von p4vasp, damit Updates sie nicht löschen.",
+  "This choice applies only to this installation.": "Diese Auswahl gilt nur für diese Installation.",
+  "Settings → General → MLIP sets the default folder. Install lets you choose a different folder for one installation. Keep MLIPs outside p4vasp to protect them during updates.": "Unter Einstellungen → Allgemein → MLIP legen Sie den Standardordner fest. Mit Installieren können Sie ihn einmalig ändern. Speichern Sie MLIPs außerhalb von p4vasp, damit Updates sie nicht löschen.",
   "Check": "Prüfen",
   "Install": "Installieren",
   "Use existing": "Vorhandene nutzen",
