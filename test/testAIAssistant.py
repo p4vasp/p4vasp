@@ -96,6 +96,8 @@ class ToolTests(Folder):
     def test_relaxation_guide(self):
         from p4vasp.ai.guide import direct_topics, direct_reply
         from p4vasp.mlip_models import PRESETS
+        for question in ('/help models', '/help mlip-manager', '如何安装CHGNet？', 'How do I install an MLIP?'):
+            self.assertEqual(direct_topics(question), ['mlip-manager'])
         for model in PRESETS:
             for offline in (True, False):
                 answer = direct_reply(f'How do I use {model}?', offline=offline)

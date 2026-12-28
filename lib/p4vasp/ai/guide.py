@@ -97,6 +97,12 @@ TOPICS = {
         'In the calculation folder containing POSCAR, run this to create POTCAR in the same species order. Existing files are protected.\np4v pp',
         'Alternatively, specify the species in POSCAR order, for example Cu then O. Use Cu_pv instead of Cu to request that variant.\np4v pp Cu O',
         'To generate with another library just once, replace PATH below. The saved default stays unchanged.\np4v pp --library PATH --poscar POSCAR'),
+    'mlip-manager': (
+        'Model Manager',
+        'In Models → AI pre-relax select a model and expand Model Manager. Choose a trusted Python 3.12 and click Install, or select a model environment’s Python and click Use existing.',
+        'Check tests imports and shows versions. Reset clears the saved Python path and keeps files on disk.',
+        'For DPA or AlphaNet browse for the required files, then choose Remember files. Forget files clears only the saved paths.',
+        'For UMA request access and create a read token. After approval, use the masked field, Sign in and Check access. Hugging Face stores the token on this computer. Never paste it into chat. See /help uma.'),
     'mlip': (
         'Pre-relax a POSCAR with an MLIP',
         'Open POSCAR, then Models → AI pre-relax. Choose the structure, frame and model. Check the model’s training domain and license. EMT is for testing.',
@@ -192,6 +198,8 @@ def direct_topics(question, *, offline=False):
     if text.replace(' ', '') in ('howtousep4vasp', 'howdoiusep4vasp', 'howcaniusep4vasp',
                                  '怎么用p4vasp', '怎麼用p4vasp', '如何使用p4vasp'):
         return ['open', 'style']
+    if explicit and text in ('models', 'manager', 'model manager'):
+        return ['mlip-manager']
     if text in ('uma license', 'uma licence', 'uma login', 'uma 401', 'uma 403', 'uma授权', 'uma授權'):
         return ['uma']
     if text in TOPICS and (offline or explicit):
@@ -203,6 +211,8 @@ def direct_topics(question, *, offline=False):
         if re.search(r'\b(?:calculate|compute|analy[sz]e|converge|integrate|incar|kpoints|band gap|fermi)\b|计算(?!目录)|計算(?!目錄)|收敛|收斂|费米|費米|积分|積分', text):
             return []
 
+    if re.search(r'model manager|模型管理|(?:install|安装|安裝|配置).*(?:mlip|chgnet|mace|orb-v3|sevennet|mattersim|matris|alphanet|dpa|机器学习势|機器學習勢)', text) and 'slurm' not in text:
+        return ['mlip-manager']
     if re.search(r'relax_(?:p4v|mlip)\.(?:json|traj)|contcar_p4v|(?:mlip|预优化|預優化).*(?:play|trajectory|回放|轨迹|軌跡)', text):
         return ['mlip-control']
     if re.search(r'(?a:\b(?:slurm|sbatch)\b).*(?:relax|mlip|job|提交|预优化)|(?:mlip|relax|submit|预优化|提交).*(?:slurm|sbatch)|(?:集群|叢集).*(?:mlip|预优化|預最佳化)', text):

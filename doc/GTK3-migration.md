@@ -1,5 +1,13 @@
 # GTK3 runtime migration
 
+## Model Manager
+
+The Models toolbar opens ModelsApplet. Its lazy AI pre-relax page builds the
+GTK3 ModelManager expander in Python, below model-specific fields. No Glade
+change is required. The GTK-free mlip_manager module runs subprocesses on a
+worker thread. GTK updates use GLib idle callbacks. Check testMlipManager.py,
+testMlipManagerGtk.py and testMlipPresetsGtk.py with the latter two offscreen.
+
 ## Windows vasprun.xml paths (1.26.3)
 
 File → Load system uses frame.glade and gtk3.FileSelection. File URIs and

@@ -55,7 +55,7 @@ class LauncherTest(unittest.TestCase):
                          ['emt', 'mace', 'fairchem', None])
         import p4vasp
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(p4vasp, 'p4vasp_home', tmp), \
-                mock.patch.dict(os.environ, {}, clear=False):
+                mock.patch.dict(os.environ, {}, clear=False), mock.patch.object(Path, 'home', return_value=Path(tmp)):
             for name in ('P4VASP_MACE_PYTHON', 'P4VASP_FAIRCHEM_PYTHON'): os.environ.pop(name, None)
             self.assertIsNone(launcher.find_python('mace'))
             self.assertIsNone(launcher.find_python('fairchem'))

@@ -8,6 +8,17 @@
 
 ## 1. 安装（可选）
 
+### 在应用内管理模型
+
+1. 在 **Models → AI pre-relax** 选择模型，展开 **Model Manager（模型管理器）**。EMT 使用 ASE 测试势，无需管理器。点击 **Check** 可测试环境能否导入所需模块，并查看版本和 CUDA 可用性。该检查不会下载权重。
+2. **安装新环境**。选择可信的 Python 3.12 可执行文件，需要 venv 和 pip。Windows 可选择独立安装的 64 位 Python 3.12 的 `python.exe`。默认选择 CPU only。取消勾选使用上游默认软件包，CUDA 还取决于显卡、驱动和所选软件包。点击 **Install**，下载和检查在后台执行，可取消。需要网络和数 GB 空间，MatRIS 还需要 Git。具体模型在 Windows 上是否可用取决于上游提供的软件包。
+3. **使用已安装环境**。选择对应环境的 `bin/python` 或 `Scripts/python.exe`，点击 **Use existing**。验证通过才会切换。只有安装包与模块通过检查后才会启用新安装。首次预优化可能还需要下载权重。
+4. 对 DPA 和 AlphaNet，在上方选择可信文件后点击 **Remember files** 保存路径。DPA-3 与 DPA-4 共用 deepmd 环境，分别保存权重路径。**Forget files** 只清除路径。命令行仍须显式指定权重。
+5. 对 UMA，在管理器中点击 **Request UMA access**，核对许可与表单后提交。获批后点击 **Create read token**，用同一账号创建可访问 facebook/UMA 的只读令牌。在管理器的密码框中输入令牌，点击 **Sign in**，随后点击 **Check access**。已有登录可直接检查。Hugging Face 会缓存登录凭证，p4vasp 配置只保存文件路径。请勿在共享账号中保存个人令牌。
+6. 本机 GUI 和 `p4v relax` 优先使用显式设置的 `P4VASP_<后端>_PYTHON`，其次使用 `~/.p4vasp/mlip.json` 保存的环境，最后查找源码目录的 `.venv-<后端>`。设置环境变量时管理器会显示变量名称，请取消该变量后重启以更换环境。**Reset** 取消保存的解释器路径。每次安装都会在 `~/.p4vasp/models/` 创建新目录，不删除旧环境。
+
+### 终端安装
+
 每种力场单独一个环境（MACE 与 fairchem 依赖的 e3nn／PyTorch 版本冲突），不影响主程序和科学环境：
 
 ```bash

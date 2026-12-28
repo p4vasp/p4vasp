@@ -1,5 +1,7 @@
 # 依赖维护入口
 
+模型管理器与 `install/install-mlip.sh` 共用 `lib/p4vasp/mlip_packages.py` 中的安装参数及版本。管理器将软件包安装在用户目录的独立环境。FAIR Chemistry 环境中的 huggingface-hub 负责 UMA 授权与登录。
+
 集群安装见 [Slurm 指南](../cluster.md)。全功能模式用 `install/cluster-linux.txt` 建立独立的 GUI 与编译环境，科学计算、AI SDK 和各模型依赖仍由各自安装脚本管理。
 
 本目录用于长期维护依赖信息，不负责安装、不自动升级，也不取代平台安装脚本。初版于2026年11月14日建立。

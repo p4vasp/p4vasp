@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-27 • Local [MLIP Model Manager](update_history/update_2026_12_27.md#in-app-mlip-model-manager) added to AI pre-relax. macOS CHGNet CPU install and GUI run passed. Live UMA, GPU, Linux and Windows verification pending. No push authorized.
+
 2026-12-27 • [MLIP chat and Tips](update_history/update_2026_12_27.md#mlip-chat-and-tips) share five topics including UMA access. macOS offscreen checks passed. Live gated download untested. Local only.
 
 2026-12-27 • [Control MLIP playback](update_history/update_2026_12_27.md#control-mlip-playback) handles both default file pairs. macOS GTK CHGNet playback and eight model readbacks passed. Windows build pending. Local only.

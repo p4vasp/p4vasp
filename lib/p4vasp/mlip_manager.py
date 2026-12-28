@@ -1,0 +1,217 @@
+"""Per-user MLIP environments. All Python and model imports run in child processes."""
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+
+from p4vasp.mlip_models import model_files
+from p4vasp.mlip_packages import IMPORTS, PACKAGES, install_packages
+from p4vasp.model_worker import launch_options, scientific_python
+
+
+def settings_path():
+    return Path.home()/'.p4vasp'/'mlip.json'
+
+
+def settings():
+    try:
+        data = json.loads(settings_path().read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        return {}
+    if not isinstance(data, dict):
+        raise ValueError('Invalid MLIP settings')
+    return data
+
+
+def _save(key, value):
+    data = settings()
+    if value:
+        data[key] = value
+    else:
+        data.pop(key, None)
+    path = settings_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=path.parent, delete=False) as out:
+        json.dump(data, out, indent=2)
+    try:
+        os.replace(out.name, path)
+    finally:
+        Path(out.name).unlink(missing_ok=True)
+
+
+def selected_python(backend):
+    try:
+        value = settings().get('python.' + backend)
+        if isinstance(value, str) and Path(value).is_absolute() and Path(value).is_file():
+            return value
+    except (ValueError, OSError):
+        pass
+    return None
+
+
+def forget_python(backend):
+    _save('python.' + backend, None)
+
+
+def save_files(model, files):
+    paths = model_files(model, **files) if files else {}
+    if 'config' in paths:
+        if not isinstance(json.loads(Path(paths['config']).read_text(encoding='utf-8')), dict):
+            raise ValueError('AlphaNet requires a JSON object.')
+    _save('files.' + model, paths)
+    return paths
+
+
+def saved_files(model):
+    try:
+        value = settings().get('files.' + model, {})
+        if isinstance(value, dict):
+            return {k: v for k, v in value.items() if k in ('checkpoint', 'config') and isinstance(v, str)}
+    except (ValueError, OSError):
+        pass
+    return {}
+
+
+def bootstrap_python():
+    if os.name == 'nt':
+        for base in (Path.home()/'AppData'/'Local'/'Programs'/'Python', Path(os.environ.get('ProgramFiles', r'C:\Program Files'))):
+            candidate = base/'Python312'/'python.exe'
+            if candidate.is_file():
+                return str(candidate)
+    for path in (shutil.which('python3.12'), scientific_python('ase'),
+                 shutil.which('python') if os.name == 'nt' else shutil.which('python3')):
+        if path and Path(path).is_absolute() and Path(path).is_file() and 'WindowsApps' not in str(path):
+            return path
+    return ''
+
+
+def external_python(path):
+    # Keep the venv symlink intact. Resolving it selects the base interpreter.
+    python = Path(path).expanduser()
+    if not python.is_absolute() or not python.is_file():
+        raise ValueError('Select the full path to a trusted Python executable.')
+    return str(python)
+
+
+# Credentials are supplied on stdin only. No remote error text is returned to GTK.
+AUTH = """
+import sys
+from huggingface_hub import HfApi, login
+token = sys.stdin.read().strip() or None
+api = HfApi(endpoint='https://huggingface.co')
+api.auth_check('facebook/UMA', token=token)
+if token:
+    login(token=token, add_to_git_credential=False)
+    api.auth_check("facebook/UMA")
+"""
+
+
+class Operation:
+    """One cancellable operation. Call from a worker thread."""
+    def __init__(self, progress):
+        self.progress = progress
+        self.cancelled = threading.Event()
+        self.process = None
+
+    def cancel(self):
+        self.cancelled.set()
+        process = self.process
+        if process is not None:
+            try:
+                process.terminate()
+            except ProcessLookupError:
+                pass
+
+    def check_cancelled(self):
+        if self.cancelled.is_set():
+            raise RuntimeError('Canceled.')
+
+    def run(self, python, args, *, secret=None, timeout=180):
+        self.check_cancelled()
+        command = [external_python(python), '-I', '-X', 'utf8', *args]
+        opts = launch_options(command)
+        env = opts['env']
+        for key in ('PYTHONHOME', 'PYTHONPATH', 'PIP_TARGET', 'PIP_PREFIX', 'PIP_USER'):
+            env.pop(key, None)
+        env['PYINSTALLER_RESET_ENVIRONMENT'] = '1'
+        env['GIT_TERMINAL_PROMPT'] = '0'
+        env['PIP_NO_INPUT'] = '1'
+        if secret is not None:
+            if secret and (env.get('HF_TOKEN') or env.get('HUGGING_FACE_HUB_TOKEN')):
+                raise ValueError('An environment token overrides saved login. Check access instead.')
+            env['HF_ENDPOINT'] = 'https://huggingface.co'
+        with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, **opts) as proc:
+            self.process = proc
+            try:
+                if self.cancelled.is_set():
+                    proc.terminate()
+                output = proc.communicate((secret or '').encode(), timeout=timeout)[0]
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.communicate()
+                raise RuntimeError('Operation timed out.') from None
+            finally:
+                self.process = None
+        self.check_cancelled()
+        if secret is not None:
+            if proc.returncode:
+                raise RuntimeError('UMA access failed. Check the license approval, token, network and huggingface_hub version.')
+            return 'UMA access verified.'
+        text = output.decode('utf-8', 'replace').strip()
+        if proc.returncode:
+            detail = re.sub(r'https?://\S+|hf_[\w-]+', '[redacted]', text[-800:])
+            raise RuntimeError(detail or f'Python exited with code {proc.returncode}')
+        return text
+
+    def verify(self, backend, python):
+        self.progress('Checking model imports…')
+        package = re.match(r'[\w.-]+', PACKAGES[backend][1]).group()
+        code = ('from importlib.metadata import version\nimport ase, torch\n' + IMPORTS[backend] +
+                f'\nprint("{package}", version("{package}"), "· PyTorch", torch.__version__, '
+                '"· CUDA" if torch.cuda.is_available() else "· CPU")')
+        output = self.run(python, ['-c', code])
+        if not output or not output.splitlines()[-1].startswith(package + ' '):
+            raise ValueError('The selected interpreter returned no version information.')
+        return output.splitlines()[-1]
+
+    def connect(self, backend, python):
+        python = external_python(python)
+        status = self.verify(backend, python)
+        self.check_cancelled()
+        _save('python.' + backend, python)
+        return status
+
+    def install(self, backend, base, cpu=True):
+        if backend not in PACKAGES:
+            raise ValueError('Unknown backend')
+        self.progress('Checking Python 3.12…')
+        self.run(base, ['-c', 'import sys, venv, ensurepip; sys.exit(0 if sys.version_info[:2] == (3,12) '
+                        'else "Choose Python 3.12 with venv and pip.")'])
+        root = settings_path().parent/'models'
+        root.mkdir(parents=True, exist_ok=True)
+        folder = Path(tempfile.mkdtemp(prefix=backend+'-', dir=root))
+        try:
+            self.progress('Creating an isolated environment…')
+            self.run(base, ['-m', 'venv', str(folder)])
+            python = str(folder/('Scripts/python.exe' if os.name == 'nt' else 'bin/python'))
+
+            def run(args):
+                self.progress('Installing packages…' if args[0] == '-m' else 'Checking PyTorch…')
+                return self.run(python, args, timeout=3600)
+
+            install_packages(backend, cpu, run)
+            self.progress('Checking dependencies…')
+            self.run(python, ['-m', 'pip', 'check'])
+            return self.connect(backend, python)
+        except Exception:
+            shutil.rmtree(folder, ignore_errors=True)
+            raise
+
+    def auth(self, python, token=''):
+        return self.run(python, ['-c', AUTH], secret=token.strip(), timeout=60)

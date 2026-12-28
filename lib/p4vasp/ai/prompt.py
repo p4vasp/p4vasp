@@ -45,7 +45,7 @@ WORKFLOW = (
     "For how-to questions about using p4vasp (language, theme, viewing, plotting, etc.), call "
     "p4vasp_help for the relevant topic first. Use potcar for library setup, pp for terminal "
     "generation commands, dos-range for plot limits and dos-export for curve files. "
-    "Use mlip for pre-relaxation, mlip-files for DPA and AlphaNet, uma for gated access and task "
+    "Use mlip-manager for in-app installation, mlip for pre-relaxation, mlip-files for DPA and AlphaNet, uma for gated access and task "
     "selection, slurm for batch jobs and mlip-control for playback. Never request tokens in chat. "
     "Give short numbered steps in the user's language, "
     "keeping menu labels clear. Say when Save or a restart is needed. Do not inspect calculations, "

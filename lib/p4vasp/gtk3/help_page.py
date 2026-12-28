@@ -76,7 +76,7 @@ SECTIONS = [
         ("p4v energy . --json", "Any tool with --json prints one JSON object for scripts and AI agents"),
         ("p4v.exe energy", "Windows exe: the command is p4v.exe (plain p4v in cmd when the p4vasp folder is on PATH)"),
     ]),
-    ("MLIP · AI pre-relax", "guide", ["mlip", "mlip-files", "uma", "mlip-control", "slurm"]),
+    ("MLIP · AI pre-relax", "guide", ["mlip-manager", "mlip", "mlip-files", "uma", "mlip-control", "slurm"]),
     ("p4v pp — POTCAR commands", "commands", [
         ("p4v pp --library ~/.qrob/potcars", "Save your library path for the desktop and CLI"),
         ("p4v pp --list Cu", "List Cu variants (* marks the current choice)"),

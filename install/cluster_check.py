@@ -7,20 +7,9 @@ import tempfile
 
 from p4vasp.mlip_launcher import ENVIRONMENTS, backend_of
 from p4vasp.mlip_models import PRESETS
+from p4vasp.mlip_packages import IMPORTS
 
 ROOT = Path(__file__).absolute().parents[1]
-IMPORTS = {
-    'mace': 'from mace.calculators import mace_mp',
-    'fairchem': 'from fairchem.core import FAIRChemCalculator, pretrained_mlip',
-    'orb': ('from orb_models.forcefield.pretrained import orb_v3_conservative_inf_omat\n'
-            'from orb_models.forcefield.inference.calculator import ORBCalculator'),
-    'sevennet': 'from sevenn.calculator import SevenNetCalculator',
-    'mattersim': 'from mattersim.forcefield import MatterSimCalculator',
-    'chgnet': 'from chgnet.model.dynamics import CHGNetCalculator',
-    'deepmd': 'from deepmd.calculator import DP',
-    'alphanet': 'from alphanet.config import All_Config\nfrom alphanet.infer.calc import AlphaNetCalculator',
-    'matris': 'from matris.applications.base import MatRISCalculator',
-}
 
 
 def resolve(spec):

@@ -143,9 +143,16 @@ class RelaxPage(Gtk.Paned):
                 widget.set_no_show_all(True)
             self.file_entries[key] = entry
             self.file_rows[key] = (label, row_box)
+        from p4vasp.gtk3.mlip_manager import ModelManager
+        self.manager = ModelManager(self)
+        self.manager.show_all()
+        self.manager.set_no_show_all(True)
         rows = (('Structure', source_row), ('Frame', self.frame), ('Model', self.model), (self.task_label, self.task_choice),
-                *self.file_rows.values(), ('Device', self.device), ('fmax (eV/Å)', self.fmax), ('Maximum steps', self.steps), ('Optimizer', self.optimizer))
+                *self.file_rows.values(), (None, self.manager), ('Device', self.device), ('fmax (eV/Å)', self.fmax), ('Maximum steps', self.steps), ('Optimizer', self.optimizer))
         for row, (label, widget) in enumerate(rows):
+            if label is None:
+                grid.attach(widget, 0, row, 2, 1)
+                continue
             grid.attach(label if isinstance(label, Gtk.Label) else Gtk.Label(label=label, xalign=0), 0, row, 1, 1)
             grid.attach(widget, 1, row, 1, 1)
         grid.attach(self.cell, 0, len(rows), 2, 1)
@@ -230,18 +237,19 @@ class RelaxPage(Gtk.Paned):
             entry.set_text(path)
 
     def model_changed(self, *_):
-        from p4vasp.mlip_launcher import backend_of, find_python
+        from p4vasp.mlip_launcher import backend_of
         model = self.model.get_active_id()
         backend = backend_of(model)
         fairchem = backend == 'fairchem'
         self.install_box.hide()
-        if model in PRESETS and not find_python(backend):
-            self.show_install(backend)
+        from p4vasp.mlip_manager import saved_files
+        files = saved_files(model) if model in CHECKPOINTS else {}
+        self.manager.refresh()
         for key, row in self.file_rows.items():
             visible = model in CHECKPOINTS if key == 'checkpoint' else model == 'alphanet'
             for widget in row:
                 widget.set_visible(visible)
-            self.file_entries[key].set_text('')
+            self.file_entries[key].set_text(files.get(key, '') if visible else '')
         if model in CHECKPOINTS:
             self.file_entries['checkpoint'].set_placeholder_text(' / '.join(CHECKPOINTS[model]))
         self.task_label.set_visible(fairchem)
@@ -275,8 +283,10 @@ class RelaxPage(Gtk.Paned):
     def set_busy(self, busy):
         relaxed = self.result is not None and 'frames' in self.result
         self.settings.set_sensitive(not busy)
+        self.model.set_sensitive(self.manager.job is None)
+        busy = busy or self.manager.job is not None
         self.build_button.set_sensitive(not busy)
-        self.cancel_button.set_sensitive(busy)
+        self.cancel_button.set_sensitive(self.task is not None)
         self.save_button.set_sensitive(not busy and relaxed)
         self.open_button.set_sensitive(not busy and self.saved is not None)
 
@@ -302,7 +312,7 @@ class RelaxPage(Gtk.Paned):
 
     def build(self, *_):
         from p4vasp.mlip_task import RelaxTask
-        if self.task is not None:
+        if self.task is not None or self.manager.job is not None:
             return None
         try:
             request, poscar, system, description = self.request()
@@ -440,6 +450,7 @@ class RelaxPage(Gtk.Paned):
 
     def destroyed(self, *_):
         self.alive = False
+        self.manager.cancel()
         self.viewer.stop()
         if self.task is not None:
             self.task.cancel()

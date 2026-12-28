@@ -55,7 +55,8 @@ def find_python(backend):
     from p4vasp.model_worker import scientific_python
     if backend in ENVIRONMENTS:
         variable, folder = ENVIRONMENTS[backend]
-        return os.environ.get(variable) or venv_python(folder)
+        from p4vasp.mlip_manager import selected_python
+        return os.environ.get(variable) or selected_python(backend) or venv_python(folder)
     candidates = [os.environ.get(v) for v, _ in ENVIRONMENTS.values()]
     candidates += [venv_python(f) for _, f in ENVIRONMENTS.values()] + [scientific_python('ase')]
     return next((c for c in candidates if c), None)
