@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-28 • User approved one push for [1.27.0](update_history/update_2026_12_28.md). Includes the local 2026-12-27 work through 9130f68. Release metadata and 39 checks passed on macOS. Verify GitHub branch, workflow and Windows assets after push. Any further push needs fresh approval.
+
 2026-12-27 • [Wavefunction Explorer](update_history/update_2026_12_27.md#wavefunction-explorer) in Density and p4v wave list/vbm/cbm/near. Browse EIGENVAL locally and generate state-checked cluster commands. macOS checks passed. Real Slurm and frozen Windows not tested. Local only.
 
 2026-12-27 • [WAVECAR export](update_history/update_2026_12_27.md#wavecar-export) in Density and p4v wave. One-state FFT checked on macOS against 60 states from public fixtures plus synthetic non-Gamma inputs. No live VASP, Linux, Windows binary or real Gamma-Z verification. Local only.

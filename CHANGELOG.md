@@ -30,6 +30,17 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.27.0] - 2026-12-28
+
+- **Wavefunction Explorer** browses EIGENVAL without a local WAVECAR. Filter by energy, spin and optional PROCAR projections, export CSV, or generate checked cluster extraction commands.
+- **Density** exports VASP grids, charge differences and selected WAVECAR states to Cube, XSF, NPZ or HDF5. Use `p4v convert`, `p4v chgdiff` and `p4v wave` from a terminal.
+- **AI pre-relax** adds eight optional potential presets, in-app environment management and a persistent MLIP installation folder. Model packages, weights and any required access remain separate downloads.
+- **Cluster workflows** include `bin/p4v`, a Linux installer and a Slurm template. The default relaxed structure is now `CONTCAR_p4v`. Control replays trajectories and reads paired JSON summaries.
+- **波函数浏览器**可在没有本地 WAVECAR 时浏览 EIGENVAL，按能量、自旋和可选 PROCAR 投影筛选，导出 CSV 或生成带校验的集群提取脚本。
+- **电子密度导出**支持 VASP 网格、差分电荷密度和选定态波函数，可输出 Cube、XSF、NPZ 和 HDF5。
+- **AI 预优化**新增八种可选势函数预设和应用内模型管理器。独立安装目录可跨版本保留，模型包、权重和授权需另行获取。
+- **集群工作流**提供 Linux 安装脚本、Slurm 模板和 `bin/p4v` 入口。默认输出改为 `CONTCAR_p4v`，Control 支持轨迹回放和配套 JSON 摘要。
+
 ## [1.26.5] - 2026-12-25
 
 - **p4vasp 1.26.5_CHRISTMAS** adds `p4v pp --help` to the main command list in Tips. The 17 copyable POTCAR examples cover library setup, defaults, one-time choices, JSON, output files and cluster use.
