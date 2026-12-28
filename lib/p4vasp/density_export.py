@@ -207,6 +207,9 @@ def convert(sources, output, kind='auto', component='total', force=False):
 
 def main(args):
     try:
+        if args[0] == 'wave-preview':
+            from p4vasp.wavecar import preview
+            return preview(args[1:])
         if args[0] == 'wave':
             from p4vasp.wavecar import main as wave_main
             return wave_main(args[1:])

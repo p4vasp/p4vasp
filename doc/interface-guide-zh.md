@@ -152,6 +152,26 @@ p4v chgdiff AB/CHGCAR A/CHGCAR B/CHGCAR -o difference.cube
 - NPZ 和 HDF5 用 `density`、`potential` 或 `elf` 保存所选分量的三维数组，按 x、y、z 编号，另存晶胞行向量 `lattice`、分数坐标 `positions`、原子序数 `atomic_numbers`、原点 `origin` 及网格尺寸 `grid`。单位见 NPZ 的 `units` 或 HDF5 根属性 `units`。电荷密度为 e/Å³，电势为 eV，ELF 无量纲。电荷积分为密度平均值乘晶胞体积。
 - Cube 使用 Bohr 和 e/Bohr³，电势保留 eV。XSF 使用 Å 和 e/Å³，末端重复周期边界，做积分前应去掉各轴最后一层。定量分析优先使用 NPZ 或 HDF5。默认不覆盖文件，命令行可用 `--force` 替换已有输出。
 
+### 波函数浏览器
+
+**DOS + bands → Density → Wavefunction Explorer（波函数浏览器）** 或 **Analysis → 电子密度导出 → 波函数浏览器**。只复制 EIGENVAL 即可查看能量、占据数、自旋、k 点坐标及权重。输入路径后点击加载，或直接浏览选择文件。支持 EIGENVAL.gz。每页显示 300 个态。
+
+1. **查找带边**。VBM 和 CBM 列出采样点上的价带顶和导带底，保留能量相差不超过 0.00001 eV 的简并态。HOMO、LUMO 是面向分子计算的同义快捷方式。选择自旋后只分析该通道。占据数距满占据或空态超过 0.001、占据带数随 k 点改变、能带重叠或缺少空带等情况下不报确定带边。带隙只反映文件给出的 k 点（包括零权重点），不能保证覆盖整个布里渊区。高对称标签只在同目录倒空间线模式 KPOINTS 与 EIGENVAL 逐点匹配时附加，原点直接标为 Γ。
+2. **费米能附近**。Ef 优先使用手动输入的 eV 值，其次读同目录 DOSCAR 或 DOSCAR.gz 第六行，最后查找 OUTCAR 末尾 1 MiB 的最后一个 E-fermi。确认文件属于同一计算。能带路径计算建议手填对应自洽计算的费米能级。输入 E−Ef 下限和上限后点 Near Ef，默认 ±1 eV。缺少 Ef 仍能看绝对能量。
+3. **元素和轨道**。填入 Cu、d、50 后点击全部或能量筛选按钮。此时才逐行读取 PROCAR（或 PROCAR.gz），按各离子轨道投影总和计算百分比。50 表示至少占已投影权重的一半。元素筛选需要同目录带元素名的 POSCAR。程序核验 k 点、能量和维数，请另核对原子顺序。轨道可用 s/p/d/f 或文件中的具体列名。留空并将阈值恢复为 0 即关闭投影筛选。
+4. **本地操作**。选择一行，若同目录有 WAVECAR，可预览沿 c 平均的 |ψ|²（a/b 分数坐标，独立归一化平方根色阶，亮色代表高值）。这不是等值面或定量比较图。导出密度还需匹配 POSCAR，按输出文件后缀选 Cube、NPZ、HDF5 或 XSF。Gamma-only 存储默认 X，旧版按需选 Z。实部、虚部请用密度页的 WAVECAR 模式。
+5. **集群操作**。复制命令针对选中一行，保存脚本和导出 CSV 针对全部筛选结果（含其他页）。把脚本放到有 WAVECAR 和匹配 POSCAR 的计算目录，确保集群 PATH 中的 p4v 支持 wave，再运行 `bash extract_states.sh`，或在自己的 Slurm 脚本中调用。无需上传 EIGENVAL。执行前检查行数、磁盘空间和文件名，已有输出会触发停止。
+
+```bash
+p4v wave list EIGENVAL --csv states.csv
+p4v wave vbm EIGENVAL --spin 1
+p4v wave cbm EIGENVAL --script extract_states.sh
+p4v wave near EIGENVAL --emin -1 --emax 1
+p4v wave near EIGENVAL --fermi 5.32 --element Cu --orbital d --min-percent 50
+```
+
+浏览器生成的命令携带 `--expect-state`。本地预览、浏览器导出及脚本提取前均验证 k 点数、能带数、自旋通道数、三个编号、k 点坐标（容差 0.000002）与能量（容差 0.0001 eV）。这有助于发现选错计算目录，仍需核对结构、计算步骤和简并态。手动执行不带此参数的旧版提取命令时没有 EIGENVAL 比对。
+
 ### WAVECAR 单态波函数
 
 进入 **DOS + bands → Density（密度）** 或 **Analysis → 电子密度导出**。选择 WAVECAR，改名的文件可手动指定输入类型 WAVECAR。结构默认取同目录的 POSCAR。请核对原子位置是否对应同一步，必要时选择匹配的 CONTCAR。程序会检查晶胞，无法从 WAVECAR 判断原子位置是否正确。

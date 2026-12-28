@@ -2,6 +2,8 @@
 from p4vasp.applet.Applet import Applet
 from p4vasp.gtk3.analysis_hub import system_folder
 from p4vasp.gtk3.density_export import ExportPage
+from p4vasp.gtk3.wave_explorer import Explorer
+from p4vasp.gtk3 import Gtk
 
 
 class DensityExportApplet(Applet):
@@ -16,10 +18,18 @@ class DensityExportApplet(Applet):
 
     def initUI(self):
         self.page = ExportPage()
-        self.xml.get_widget('analysis_host').pack_start(self.page, True, True, 0)
+        self.explorer = Explorer()
+        self.tabs = Gtk.Notebook()
+        self.tabs.append_page(self.page, Gtk.Label(label='Density'))
+        viewport = Gtk.ScrolledWindow()
+        viewport.add(self.explorer)
+        self.tabs.append_page(viewport, Gtk.Label(label='Wavefunction Explorer'))
+        self.xml.get_widget('analysis_host').pack_start(self.tabs, True, True, 0)
         self.panel.show_all()
         self.updateSystem()
 
     def updateSystem(self, *_):
         if self.page is not None:
-            self.page.set_folder(system_folder(self.system))
+            folder = system_folder(self.system)
+            self.page.set_folder(folder)
+            self.explorer.set_folder(folder)

@@ -87,6 +87,16 @@ class Waves(unittest.TestCase):
         with (self.root/'d.cube').open() as stream:
             np.testing.assert_allclose(read_cube(stream, read_data=True)['data'], Bohr**3/64, rtol=1e-6)
 
+    def test_selected_state_validation(self):
+        p = fixture(self.root)
+        ok = '2,2,2,2,2,2,0.25,0,0,2'
+        state(p,2,2,2,expect_state=ok)
+        for idx in range(10):
+            fields = ok.split(',')
+            fields[idx] = '9'
+            with self.assertRaisesRegex(ValueError,'EIGENVAL'):
+                state(p,2,2,2,expect_state=','.join(fields))
+
     def test_bad_input(self):
         p = fixture(self.root)
         for args in ((0,), (3,), (1,3), (1,1,3)):

@@ -12,6 +12,10 @@ if __name__ == "__main__":
         from p4vasp.version import version_text
         print(version_text(display=True))
         raise SystemExit(0)
+    if len(cli_args) >= 2 and cli_args[0] == 'wave' and cli_args[1] in (
+            'list', 'vbm', 'cbm', 'homo', 'lumo', 'near'):
+        from p4vasp.wave_states import main
+        raise SystemExit(main(cli_args[1:]))
     if cli_args and cli_args[0] in ('convert', 'chgdiff', 'wave'):
         from p4vasp.density_launcher import main
         raise SystemExit(main(cli_args))

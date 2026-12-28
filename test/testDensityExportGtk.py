@@ -81,5 +81,25 @@ with tempfile.TemporaryDirectory() as tmp:
     assert 'wave_imag_b1_k1_s1' in page.status.get_text()
     page.source.set_text(str(src))
     assert page.component.get_visible() and not page.state.get_visible()
+    eigen = root/'EIGENVAL'
+    eigen.write_text('1 1 1 1\na\nb\nc\nd\n1 1 1\n\n.25 0 0 1\n1 -2 1\n')
+    applet.tabs.set_current_page(1)
+    explorer = applet.explorer
+    explorer.set_folder(root)
+    explorer.search('list')
+    pump(lambda: not explorer.busy)
+    assert explorer.selected and explorer.selected.energy == -2, explorer.status.get_text()
+    assert explorer.preview.get_sensitive()
+    explorer.preview.clicked()
+    pump(lambda: not explorer.busy)
+    assert explorer.image.get_pixbuf(), explorer.status.get_text()
+    if os.getenv('DENSITY_SCREENSHOT'):
+        until = time.monotonic()+.25
+        pump(lambda: time.monotonic() > until)
+        host.get_pixbuf().savev(os.environ['DENSITY_SCREENSHOT']+'.states.png', 'png', [], [])
+    wave.rename(root/'elsewhere')
+    explorer.search('list')
+    pump(lambda: not explorer.busy)
+    assert explorer.copy.get_sensitive() and not explorer.preview.get_sensitive()
     host.destroy()
 print('Offscreen density applet and export OK')

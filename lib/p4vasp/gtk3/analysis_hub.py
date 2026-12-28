@@ -19,7 +19,7 @@ GROUPS = [
     ("Electronic structure", "dos", [
         ("DOS + bands", "Total and projected density of states, band structure", ["vasprun.xml", "DOSCAR"]),
         ("Local DOS+bands control", "Choose atoms, orbitals and spin for the local DOS", ["vasprun.xml", "DOSCAR"]),
-        ("Electronic density export", "Export grids, WAVECAR states or charge differences", ["CHGCAR", "PARCHG", "CHG", "LOCPOT", "ELFCAR", "WAVECAR"]),
+        ("Electronic density export", "Export grids, WAVECAR states or charge differences", ["CHGCAR", "PARCHG", "CHG", "LOCPOT", "ELFCAR", "WAVECAR", "EIGENVAL"]),
         ("Local potential", "Plane-averaged electrostatic potential, work function", ["LOCPOT"]),
         ("Dielectric function", "Real and imaginary dielectric function (LOPTICS)", ["vasprun.xml"]),
     ]),

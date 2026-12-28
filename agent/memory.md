@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-27 • [Wavefunction Explorer](update_history/update_2026_12_27.md#wavefunction-explorer) in Density and p4v wave list/vbm/cbm/near. Browse EIGENVAL locally and generate state-checked cluster commands. macOS checks passed. Real Slurm and frozen Windows not tested. Local only.
+
 2026-12-27 • [WAVECAR export](update_history/update_2026_12_27.md#wavecar-export) in Density and p4v wave. One-state FFT checked on macOS against 60 states from public fixtures plus synthetic non-Gamma inputs. No live VASP, Linux, Windows binary or real Gamma-Z verification. Local only.
 
 2026-12-27 • [Electronic density export](update_history/update_2026_12_27.md#electronic-density-export) via DOS + bands → Density, Analysis, p4v convert and chgdiff. macOS science environment now includes h5py. Offscreen UI, Li CHG and synthetic spin/difference checks passed. Windows frozen and Linux tests pending. Local only.
