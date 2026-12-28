@@ -448,7 +448,7 @@ class ElectronicApplet(GraphWindowApplet):
 
         from p4vasp.i18n import tr
         density = gtk.MenuItem("Density")
-        density.set_tooltip_text(tr("Convert grids or subtract fragment densities"))
+        density.set_tooltip_text(tr("Export grids, WAVECAR states or charge differences"))
         density.connect("activate", self.open_density_export)
         self.menubar.append(density)
         density.show()

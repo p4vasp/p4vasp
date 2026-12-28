@@ -2,6 +2,8 @@
 
 ## Electronic density export
 
+WAVECAR mode shares the Density page. wave_header.py reads fixed-size records without scientific libraries for the selector limits. wavecar.py runs in the science worker. Run testWavecar.py with the science interpreter and testDensityExportGtk.py offscreen to check transitions and the worker.
+
 ElectronicApplet appends Density to graphwindowapplet.glade's menubar. It activates the same Analysis menu item as the Electronic structure card. DensityExportApplet reuses the empty analysis.glade host. gtk3/density_export.py launches the ASE worker via density_launcher.py on a background thread. Run testDensityExport.py with the science interpreter and testDensityExportGtk.py and testLocalDosGtk.py with GTK offscreen.
 
 

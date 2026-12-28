@@ -4,7 +4,12 @@
  "strings": {
   "Density": "密度",
   "Electronic density export": "電子密度の出力",
-  "Convert grids or subtract fragment densities": "グリッドを変換またはフラグメント密度を減算",
+  "Band": "バンド",
+  "k-point": "k 点",
+  "Wavefunction": "波動関数",
+  "Spinor": "スピノル",
+  "Γ half": "Γ 半格子",
+  "Export grids, WAVECAR states or charge differences": "格子、WAVECAR の状態、差電荷密度を出力",
   "Charge density difference (AB − A − B)": "差電荷密度 (AB − A − B)",
   "Source": "入力ファイル",
   "Fragment A": "フラグメント A",

@@ -468,3 +468,5 @@ This installs the official `anthropic` SDK for the cloud AI assistant (**AI chat
 ## Electronic density export
 
 The **DOS + bands → Density** shortcut and **Analysis → Electronic density export** share the same worker as `p4v convert CHGCAR -o charge.cube` and `p4v chgdiff AB/CHGCAR A/CHGCAR B/CHGCAR -o difference.h5`. Use the science environment. For an older installation missing h5py, rerun the matching science installer (`bash install/install-science.sh` or `bash install/install-science-conda.sh`). Clusters can use `bash install/install_cluster.sh --science`. Windows needs a package built with the updated model worker. See [formats, spin options and units](../doc/interface-guide-zh.md#电子密度导出).
+
+The same science environment supports `p4v wave WAVECAR --band 1 --density -o state.cube` and **Density → WAVECAR**. Keep a matching POSCAR beside WAVECAR or pass `--structure PATH`. See [state selection and normalization](../doc/interface-guide-zh.md#wavecar-单态波函数).

@@ -5,7 +5,12 @@
  "strings": {
   "Density": "密度",
   "Electronic density export": "電子密度匯出",
-  "Convert grids or subtract fragment densities": "轉換網格資料或計算差分電荷密度",
+  "Band": "能帶",
+  "k-point": "k 點",
+  "Wavefunction": "波函數",
+  "Spinor": "旋量分量",
+  "Γ half": "Γ 半網格",
+  "Export grids, WAVECAR states or charge differences": "匯出網格、WAVECAR 波函數或差分電荷密度",
   "Charge density difference (AB − A − B)": "差分電荷密度 (AB − A − B)",
   "Source": "輸入檔案",
   "Fragment A": "片段 A",

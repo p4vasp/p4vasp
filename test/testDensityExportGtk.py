@@ -1,5 +1,6 @@
 """Offscreen applet and real scientific subprocess."""
 import os
+import struct
 from pathlib import Path
 import tempfile
 import time
@@ -54,5 +55,31 @@ with tempfile.TemporaryDirectory() as tmp:
     pump(lambda: page.grid.get_sensitive())
     assert (root/'output.npz').is_file(), page.status.get_text()
     assert 'integral = 1 e' in page.status.get_text()
+    # One complex plane wave with nonzero k. Build without science packages in GTK.
+    (root/'POSCAR').write_text(src.read_text().split('\n\n')[0] + '\n')
+    wave = root/'WAVECAR'
+    records = [[128, 1, 45210], [1, 1, 8, 2,0,0, 0,2,0, 0,0,2, 0],
+               [1,.25,0,0,-2,0,1], [1,0]]
+    wave.write_bytes(b''.join(struct.pack('<%dd' % len(row), *row).ljust(128, b'\0') for row in records))
+    host.set_size_request(630, 670)
+    page.source.set_text(str(wave))
+    pump(lambda: page.band.get_mapped() and page.spin.get_allocated_width() > 20)
+    pump(lambda: page.band.get_adjustment().get_upper() == 1)
+    assert not page.spin.get_sensitive() and page.kpoint.get_tooltip_text() == '1 – 1'
+    assert not page.status.get_text()
+    assert not page.component.get_visible() and not page.diff.get_sensitive()
+    assert page.structure.get_text() == str(root/'POSCAR')
+    page.part.set_active_id('imag')
+    page.destination.set_text(str(root/'imag.npz'))
+    if os.getenv('DENSITY_SCREENSHOT'):
+        until = time.monotonic()+.25
+        pump(lambda: time.monotonic() > until)
+        host.get_pixbuf().savev(os.environ['DENSITY_SCREENSHOT']+'.wave.png', 'png', [], [])
+    page.export.clicked()
+    pump(lambda: page.grid.get_sensitive())
+    assert (root/'imag.npz').is_file(), page.status.get_text()
+    assert 'wave_imag_b1_k1_s1' in page.status.get_text()
+    page.source.set_text(str(src))
+    assert page.component.get_visible() and not page.state.get_visible()
     host.destroy()
 print('Offscreen density applet and export OK')

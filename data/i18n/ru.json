@@ -4,7 +4,12 @@
  "strings": {
   "Density": "Плотность",
   "Electronic density export": "Экспорт электронной плотности",
-  "Convert grids or subtract fragment densities": "Преобразование сеток или вычитание плотностей фрагментов",
+  "Band": "Зона",
+  "k-point": "k-точка",
+  "Wavefunction": "Волновая функция",
+  "Spinor": "Спинор",
+  "Γ half": "Полусетка Γ",
+  "Export grids, WAVECAR states or charge differences": "Экспорт сеток, состояний WAVECAR или разности зарядов",
   "Charge density difference (AB − A − B)": "Разность плотностей заряда (AB − A − B)",
   "Source": "Источник",
   "Fragment A": "Фрагмент A",

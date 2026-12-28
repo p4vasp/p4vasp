@@ -4,7 +4,12 @@
  "strings": {
   "Density": "घनत्व",
   "Electronic density export": "इलेक्ट्रॉन घनत्व निर्यात",
-  "Convert grids or subtract fragment densities": "ग्रिड बदलें या खंडों के घनत्व घटाएँ",
+  "Band": "बैंड",
+  "k-point": "k बिंदु",
+  "Wavefunction": "तरंग फलन",
+  "Spinor": "स्पिनर",
+  "Γ half": "Γ आधी ग्रिड",
+  "Export grids, WAVECAR states or charge differences": "ग्रिड, WAVECAR अवस्थाएँ या आवेश अंतर निर्यात करें",
   "Charge density difference (AB − A − B)": "आवेश घनत्व अंतर (AB − A − B)",
   "Source": "स्रोत",
   "Fragment A": "खंड A",

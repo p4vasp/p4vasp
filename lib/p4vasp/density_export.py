@@ -106,12 +106,15 @@ def subtract(atoms, data, paths, kind, component):
         raise ValueError('Fragments do not cover all atoms')
 
 
-def write(path, suffix, atoms, data, field, unit, sources):
+def write(path, suffix, atoms, data, field, unit, sources, extra=None):
     if suffix == '.cube':
         from ase.io.cube import write_cube
         if unit == 'e/angstrom^3':
             data *= Bohr**3
             unit = 'e/bohr^3'
+        elif unit in ('1/angstrom^3', '1/angstrom^1.5'):
+            data *= Bohr**(3 if unit.endswith('^3') else 1.5)
+            unit = unit.replace('angstrom', 'bohr')
         with path.open('w') as stream:
             write_cube(stream, atoms, data, comment=f'p4vasp {field} [{unit}]')
     elif suffix == '.xsf':
@@ -136,6 +139,10 @@ def write(path, suffix, atoms, data, field, unit, sources):
         metadata = dict(field=field, units=unit, length_unit='angstrom', coordinates='fractional',
                         axes='xyz', sources='\n'.join(p.name for p in sources))
         key = {'elfcar': 'elf', 'locpot': 'potential'}.get(field, 'density')
+        if extra:
+            metadata.update(extra)
+            if field.startswith(('wave_real_', 'wave_imag_')):
+                key = 'amplitude'
         if suffix == '.npz':
             with path.open('wb') as stream:
                 np.savez_compressed(stream, **arrays, **metadata, **{key: data})
@@ -151,7 +158,7 @@ def write(path, suffix, atoms, data, field, unit, sources):
                 h.create_dataset(key, data=data, compression='gzip', shuffle=True)
 
 
-def convert(sources, output, kind='auto', component='total', force=False):
+def check_output(output, sources, force):
     suffix = output.suffix.lower()
     if suffix not in ('.npz', '.cube', '.xsf', '.h5', '.hdf5'):
         raise ValueError('Choose .cube, .xsf, .npz, .h5 or .hdf5')
@@ -159,6 +166,23 @@ def convert(sources, output, kind='auto', component='total', force=False):
         raise ValueError('Output must differ from inputs')
     if output.exists() and not force:
         raise FileExistsError('Output exists. Choose a new name or use --force.')
+
+
+def save_grid(output, sources, force, atoms, data, field, unit, extra=None):
+    with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as tmp:
+        staged = Path(tmp.name)
+    try:
+        write(staged, output.suffix.lower(), atoms, data, field, unit, sources, extra)
+        if force:
+            os.replace(staged, output)
+        else:
+            os.link(staged, output)
+    finally:
+        staged.unlink(missing_ok=True)
+
+
+def convert(sources, output, kind='auto', component='total', force=False):
+    check_output(output, sources, force)
     kinds = {detect(p) for p in sources}
     if kind == 'auto':
         if None in kinds:
@@ -177,20 +201,22 @@ def convert(sources, output, kind='auto', component='total', force=False):
     summary = f'{field} {data.shape}'
     if unit == 'e/angstrom^3':
         summary += f'  integral = {data.mean()*atoms.get_volume():.9g} e'
-    with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as tmp:
-        staged = Path(tmp.name)
-    try:
-        write(staged, suffix, atoms, data, field, unit, sources)
-        if force:
-            os.replace(staged, output)
-        else:
-            os.link(staged, output)
-    finally:
-        staged.unlink(missing_ok=True)
+    save_grid(output, sources, force, atoms, data, field, unit)
     return f'{summary}  ->  {output}'
 
 
 def main(args):
+    try:
+        if args[0] == 'wave':
+            from p4vasp.wavecar import main as wave_main
+            return wave_main(args[1:])
+        return grid_main(args)
+    except Exception as error:
+        print(str(error) or type(error).__name__, file=sys.stderr)
+        return 1
+
+
+def grid_main(args):
     parser = argparse.ArgumentParser(prog='p4v ' + args[0])
     parser.add_argument('sources', type=Path, nargs=3 if args[0] == 'chgdiff' else 1,
                         help='AB A B in that order' if args[0] == 'chgdiff' else 'VASP grid')
@@ -198,13 +224,10 @@ def main(args):
     parser.add_argument('--kind', choices=('auto', *KINDS), default='auto')
     parser.add_argument('--component', choices=('total', 'up', 'down', 'magnetization'), default='total')
     parser.add_argument('--force', action='store_true', help='replace an existing output')
-    try:
-        print(convert(**vars(parser.parse_args(args[1:]))))
-    except Exception as error:
-        print(str(error) or type(error).__name__, file=sys.stderr)
-        return 1
+    print(convert(**vars(parser.parse_args(args[1:]))))
     return 0
 
 
 if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     sys.exit(main(sys.argv[1:]))

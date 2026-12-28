@@ -152,6 +152,25 @@ p4v chgdiff AB/CHGCAR A/CHGCAR B/CHGCAR -o difference.cube
 - NPZ 和 HDF5 用 `density`、`potential` 或 `elf` 保存所选分量的三维数组，按 x、y、z 编号，另存晶胞行向量 `lattice`、分数坐标 `positions`、原子序数 `atomic_numbers`、原点 `origin` 及网格尺寸 `grid`。单位见 NPZ 的 `units` 或 HDF5 根属性 `units`。电荷密度为 e/Å³，电势为 eV，ELF 无量纲。电荷积分为密度平均值乘晶胞体积。
 - Cube 使用 Bohr 和 e/Bohr³，电势保留 eV。XSF 使用 Å 和 e/Å³，末端重复周期边界，做积分前应去掉各轴最后一层。定量分析优先使用 NPZ 或 HDF5。默认不覆盖文件，命令行可用 `--force` 替换已有输出。
 
+### WAVECAR 单态波函数
+
+进入 **DOS + bands → Density（密度）** 或 **Analysis → 电子密度导出**。选择 WAVECAR，改名的文件可手动指定输入类型 WAVECAR。结构默认取同目录的 POSCAR。请核对原子位置是否对应同一步，必要时选择匹配的 CONTCAR。程序会检查晶胞，无法从 WAVECAR 判断原子位置是否正确。
+
+能带、k 点和自旋都从 1 开始，按文件中的顺序编号。界面从文件头读取上限。选择 |ψ|²（默认）、Re(ψ) 或 Im(ψ)，再选格式和输出文件。非共线计算的自旋通道为 1，旋量分量选自动时对两个分量的密度求和。导出实部或虚部时必须指定分量 1 或 2。Γ 专用版本的半网格默认按 X 读取，旧版使用 Z 存储时请手动指定。仅凭系数个数无法区分这两种排列。
+
+```bash
+p4v wave WAVECAR --band 56 --kpoint 1 --spin 1 --density -o state.cube
+p4v wave WAVECAR --band 56 --kpoint 2 --real -o real.npz
+p4v wave WAVECAR --band 56 --kpoint 2 --imag -o imag.h5
+p4v wave WAVECAR --structure CONTCAR --band 5 --spinor 2 --real -o spinor2.cube
+p4v wave WAVECAR --band 5 --gamma-half z -o gamma.xsf
+```
+
+- 导出的是平面波赝波函数，保留原始系数与布洛赫相位。绝对相位取决于输入文件。单态密度未乘占据数、k 点权重或自旋简并度，未加入 PAW 增广项。其积分等于所选系数模平方之和，无需强制调成 1。请勿将结果当作 CHGCAR 或重启文件。
+- NPZ 和 HDF5 的 `density` 单位为 Å⁻³，`amplitude` 单位为 Å⁻³ᐟ²。另存能量、占据数、k 点分数坐标、能带与自旋编号等信息。Cube 使用相应的 Bohr 单位。XSF 用于周期数据，非 Γ 点的实部、虚部请用其余三种格式。
+- 仅支持未压缩的小端定长记录，精度标签 45200、45210、53300、53310。按实际 G 向量范围生成 FFT 网格，可能与 CHGCAR 的采样不同。为控制内存，当前限制为 3200 万 FFT 网格点和 5000 万候选平面波。详见 [VASP WAVECAR](https://vasp.at/wiki/WAVECAR) 及 [Γ 半网格说明](https://github.com/QijingZheng/VaspBandUnfolding)。
+
+
 
 顶部 **System** 用于识别／切换当前系统。打开多个结构时，编辑和保存前先核对当前系统。
 

@@ -4,7 +4,12 @@
  "strings": {
   "Density": "الكثافة",
   "Electronic density export": "تصدير الكثافة الإلكترونية",
-  "Convert grids or subtract fragment densities": "تحويل الشبكات أو طرح كثافات الأجزاء",
+  "Band": "النطاق",
+  "k-point": "نقطة k",
+  "Wavefunction": "الدالة الموجية",
+  "Spinor": "السبينور",
+  "Γ half": "نصف شبكة Γ",
+  "Export grids, WAVECAR states or charge differences": "تصدير الشبكات أو حالات WAVECAR أو فروق الشحنة",
   "Charge density difference (AB − A − B)": "فرق كثافة الشحنة (AB − A − B)",
   "Source": "المصدر",
   "Fragment A": "الجزء A",

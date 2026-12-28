@@ -4,7 +4,12 @@
  "strings": {
   "Density": "Densidade",
   "Electronic density export": "Exportar densidade eletrônica",
-  "Convert grids or subtract fragment densities": "Converter grades ou subtrair densidades dos fragmentos",
+  "Band": "Banda",
+  "k-point": "Ponto k",
+  "Wavefunction": "Função de onda",
+  "Spinor": "Espinor",
+  "Γ half": "Meia grade Γ",
+  "Export grids, WAVECAR states or charge differences": "Exportar grades, estados WAVECAR ou diferenças de carga",
   "Charge density difference (AB − A − B)": "Diferença de densidade de carga (AB − A − B)",
   "Source": "Origem",
   "Fragment A": "Fragmento A",
