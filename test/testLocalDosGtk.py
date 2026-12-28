@@ -54,13 +54,22 @@ def main():
         applets().notify_on_append.append(host)
         plot = applets().getActive(ElectronicApplet)
         drain()
-        graph_menu, show, shortcut = plot.menubar.get_children()
+        graph_menu, show, shortcut, density = plot.menubar.get_children()
         assert graph_menu.get_submenu() and show.get_label() == 'Show'
         assert shortcut.get_label() == 'Local DOS+bands control'
         assert shortcut.get_mapped() and shortcut.get_sensitive()
         bounds = shortcut.get_allocation()
         assert bounds.x >= show.get_allocation().x + show.get_allocated_width()
         assert bounds.x + bounds.width <= plot.menubar.get_allocated_width()
+        assert density.get_label() == 'Density' and density.get_mapped()
+        box = density.get_allocation()
+        assert bounds.x + bounds.width <= box.x
+        assert box.x + box.width <= plot.menubar.get_allocated_width()
+        with patch('p4vasp.applet.getAppletFrame') as frame:
+            density.activate()
+            item = frame.return_value.getMenuItem
+            item.assert_called_once_with(['Analysis', 'Electronic density export'])
+            item.return_value.activate.assert_called_once()
         shortcut.activate()
         drain()
         control = applets().findActive(ElectronicControlApplet)

@@ -1,5 +1,10 @@
 # GTK3 runtime migration
 
+## Electronic density export
+
+ElectronicApplet appends Density to graphwindowapplet.glade's menubar. It activates the same Analysis menu item as the Electronic structure card. DensityExportApplet reuses the empty analysis.glade host. gtk3/density_export.py launches the ASE worker via density_launcher.py on a background thread. Run testDensityExport.py with the science interpreter and testDensityExportGtk.py and testLocalDosGtk.py with GTK offscreen.
+
+
 ## Model Manager
 
 The Models toolbar opens ModelsApplet. Its lazy AI pre-relax page builds the

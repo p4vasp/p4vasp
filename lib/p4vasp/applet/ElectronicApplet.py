@@ -446,6 +446,13 @@ class ElectronicApplet(GraphWindowApplet):
         self.menubar.append(local_dos)
         local_dos.show()
 
+        from p4vasp.i18n import tr
+        density = gtk.MenuItem("Density")
+        density.set_tooltip_text(tr("Convert grids or subtract fragment densities"))
+        density.connect("activate", self.open_density_export)
+        self.menubar.append(density)
+        density.show()
+
         if self.worlds is None:
             self.worlds=[]
             for x in self.world_names:
@@ -487,6 +494,11 @@ class ElectronicApplet(GraphWindowApplet):
             self.export.destroy()
             self.export = Export()
         return super().on_quick_export_button_clicked_handler(*args)
+
+    def open_density_export(self, item):
+        from p4vasp.applet import getAppletFrame
+        from p4vasp.applet.DensityExportApplet import DensityExportApplet
+        getAppletFrame().getMenuItem(DensityExportApplet.menupath).activate()
 
     def open_local_dos(self,item,control_class):
         from p4vasp.applet import applets

@@ -194,12 +194,12 @@ for gone in ('Electronic', 'Convergence', 'Mechanics'):
     assert gone not in names, names
 menu = frame.getMenuItem(['Analysis']).get_submenu()
 labels = [i.get_label() or '---' for i in menu.get_children()]
-assert labels == ['DOS + bands', 'Local DOS+bands control', 'Local potential', 'Dielectric function', '---',
+assert labels == ['DOS + bands', 'Local DOS+bands control', 'Electronic density export', 'Local potential', 'Dielectric function', '---',
                   'Energy convergence', 'Forces convergence', 'Selected forces convergence', '---',
                   'Vibrations', 'Phonon dispersion', 'VAC', '---', 'STM', '---',
                   'View k-points', 'Phonon k-points path'], labels
 assert 'STM Window' not in labels
-for label, cls in (('DOS + bands', 'ElectronicApplet'), ('STM', 'STMWindowControlApplet'),
+for label, cls in (('DOS + bands', 'ElectronicApplet'), ('Electronic density export', 'DensityExportApplet'), ('STM', 'STMWindowControlApplet'),
                    ('Vibrations', 'VibrationsApplet')):
     frame.getMenuItem(['Analysis', label]).activate()
     pump(2.5)

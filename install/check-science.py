@@ -1,5 +1,6 @@
 """Fail early if any scientific environment component cannot load or calculate."""
 from importlib.metadata import version
+import h5py
 import numpy as np
 from ase.build import bulk
 from rdkit import Chem
@@ -24,6 +25,6 @@ complete = CompleteDos(structure, Dos(0., energies, densities),
 assert abs(complete.get_band_center() + 1.) < 1e-10
 assert abs(complete.get_band_width() - np.sqrt(4./3.)) < 1e-4
 
-for name in ('ase', 'rdkit', 'pymatgen'):
+for name in ('ase', 'rdkit', 'pymatgen', 'h5py'):
     print(name, version(name))
 print('PASS: ASE bulk, RDKit embedding/optimization, pymatgen DOS/VASP imports')

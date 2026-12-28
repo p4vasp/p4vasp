@@ -10,7 +10,7 @@ import urllib.request
 import zipfile
 
 PYTHON_VERSION='3.13.17'
-PACKAGES=['ase==3.29.0','rdkit==2026.9.1','pymatgen==2026.10.24','anthropic==2.21.0','pyinstaller==6.22.3']
+PACKAGES=['h5py==3.15.1','ase==3.29.0','rdkit==2026.9.1','pymatgen==2026.10.24','anthropic==2.21.0','pyinstaller==6.22.3']
 
 
 def environment_path():
@@ -45,7 +45,7 @@ def prepare():
     for name in ('PYTHONHOME','PYTHONPATH'):env.pop(name,None)
     subprocess.run([str(python),'-m','pip','--isolated','install','--only-binary=:all:',
                     '--disable-pip-version-check','--no-warn-script-location','--index-url','https://pypi.org/simple',*PACKAGES],env=env,check=True)
-    subprocess.run([str(python),'-c','import ase,rdkit,PyInstaller; print("Model build environment:",ase.__version__,rdkit.__version__,PyInstaller.__version__)'],env=env,check=True)
+    subprocess.run([str(python),'-c','import h5py,ase,rdkit,PyInstaller; print("Model build environment:",ase.__version__,rdkit.__version__,PyInstaller.__version__)'],env=env,check=True)
     with (folder/'PACKAGES.json').open('w') as handle:
         subprocess.run([str(python),'-m','pip','list','--format=json'],stdout=handle,env=env,check=True)
     return python

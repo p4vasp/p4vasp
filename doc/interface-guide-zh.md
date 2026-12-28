@@ -126,13 +126,32 @@ Show的Shift＋左键框选属于结构编辑功能，振动预览不增加框�
 | File → Save system as | 保存当前系统的初始／Build 结构等内容 |
 
 左侧 **Analysis** 按钮（2026-12-11 起取代左侧的 DOS+bands、Vibrations、STM 三个按钮）在主窗口显示分组卡片，每张卡片有简短说明和当前计算目录的文件提示（绿色 “✓ vasprun.xml found”，灰色 “Needs LOCPOT” 等），点卡片进入对应分析；缺文件的卡片仍可点击。顶部 **Analysis 菜单**列出同样的工具、同样的分组（2026-12-11 起取代原 Electronic、Convergence、Mechanics 三个菜单），熟练时可一步直达：
-- 电子结构：DOS + bands、Local DOS+bands control、Local potential、Dielectric function
+- 电子结构：DOS + bands、Local DOS+bands control、Electronic density export、Local potential、Dielectric function
 - 收敛：Energy convergence、Forces convergence、Selected forces convergence
 - 振动与动力学：Vibrations、Phonon dispersion、VAC
 - STM
 - 独立窗口：View k-points、Phonon k-points path（需要系统 freeglut，Ubuntu 安装脚本已包含 `freeglut3-dev`）
 
 原生 FLTK 的旧 “STM Window” 已从菜单移除，STM 用 Analysis → STM。
+
+### 电子密度导出
+
+在 **DOS + bands → Density（密度）** 或 **Analysis → Electronic structure → Electronic density export（电子密度导出）** 打开同一页面。选择实际网格文件、分量、格式和输出文件名，点击导出。DOSCAR 和 vasprun.xml 中的态密度曲线不能还原空间电荷密度。勾选差分电荷密度时依次指定完整体系 AB、片段 A 和片段 B。
+
+```bash
+p4v convert CHGCAR -o charge.cube
+p4v convert CHGCAR --component magnetization -o spin.h5
+p4v convert PARCHG.0001.ALLK -o band.npz
+p4v convert LOCPOT -o potential.xsf
+p4v convert ELFCAR -o elf.h5
+p4v chgdiff AB/CHGCAR A/CHGCAR B/CHGCAR -o difference.cube
+```
+
+- 使用单帧文本文件。若文件改名无法自动识别，请指定输入类型，例如 `--kind chgcar`。默认导出第一组网格。共线双组电荷网格支持 `--component up`、`down` 和 `magnetization`。四组非共线电荷数据仅导出总量。ELFCAR 和 LOCPOT 仅取第一组。保留原始文件用于 VASP 续算，导出不含 PAW 占据数和 WAVECAR 波函数相位。
+- 差分为 AB − A − B。两个片段的原子必须恰好组成 AB，坐标按周期边界匹配（容差 0.0001 Å），晶胞向量分量容差 0.000001 Å，FFT 网格尺寸必须一致。请使用相同的赝势、截断能、k 点和相容的自旋设置，并保持吸附构型的坐标。程序无法从网格文件确认这些计算参数。
+- NPZ 和 HDF5 用 `density`、`potential` 或 `elf` 保存所选分量的三维数组，按 x、y、z 编号，另存晶胞行向量 `lattice`、分数坐标 `positions`、原子序数 `atomic_numbers`、原点 `origin` 及网格尺寸 `grid`。单位见 NPZ 的 `units` 或 HDF5 根属性 `units`。电荷密度为 e/Å³，电势为 eV，ELF 无量纲。电荷积分为密度平均值乘晶胞体积。
+- Cube 使用 Bohr 和 e/Bohr³，电势保留 eV。XSF 使用 Å 和 e/Å³，末端重复周期边界，做积分前应去掉各轴最后一层。定量分析优先使用 NPZ 或 HDF5。默认不覆盖文件，命令行可用 `--force` 替换已有输出。
+
 
 顶部 **System** 用于识别／切换当前系统。打开多个结构时，编辑和保存前先核对当前系统。
 

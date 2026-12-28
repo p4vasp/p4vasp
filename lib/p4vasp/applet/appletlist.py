@@ -22,6 +22,7 @@ def appletlist():
     'p4vasp.applet.RotateApplet.RotateApplet',
     'p4vasp.applet.ExportApplet.ExportApplet',
     'p4vasp.applet.SelForcesConvergenceApplet.SelForcesConvergenceApplet',
+    'p4vasp.applet.DensityExportApplet.DensityExportApplet',
     'p4vasp.applet.LocalPotentialApplet.LocalPotentialApplet',
     'p4vasp.applet.STMWindowControlApplet.STMWindowControlApplet',
     'p4vasp.applet.PhononApplet.PhononApplet',

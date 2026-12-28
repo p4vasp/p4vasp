@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-27 • [Electronic density export](update_history/update_2026_12_27.md#electronic-density-export) via DOS + bands → Density, Analysis, p4v convert and chgdiff. macOS science environment now includes h5py. Offscreen UI, Li CHG and synthetic spin/difference checks passed. Windows frozen and Linux tests pending. Local only.
+
 2026-12-27 • [Persistent MLIP installations](update_history/update_2026_12_27.md#persistent-mlip-installations) use a sibling folder by default. General and Install allow overrides. macOS replacement simulation and offscreen checks passed. Windows upgrade and native dialog interaction pending. Local only.
 
 2026-12-27 • Local [MLIP Model Manager](update_history/update_2026_12_27.md#in-app-mlip-model-manager) added to AI pre-relax. macOS CHGNet CPU install and GUI run passed. Live UMA, GPU, Linux and Windows verification pending. No push authorized.

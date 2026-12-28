@@ -1,0 +1,58 @@
+"""Offscreen applet and real scientific subprocess."""
+import os
+from pathlib import Path
+import tempfile
+import time
+
+from p4vasp.gtk3 import Gtk
+from p4vasp.gtk3.analysis_hub import menu_order
+from p4vasp.applet.DensityExportApplet import DensityExportApplet
+from p4vasp.applet.appletlist import appletlist
+
+
+def pump(done):
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline:
+        while Gtk.events_pending():
+            Gtk.main_iteration_do(False)
+        if done():
+            return
+        time.sleep(.01)
+    raise AssertionError('GTK timed out')
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    src = root/'CHGCAR'
+    src.write_text('Li\n1\n2 0 0\n0 2 0\n0 0 2\nLi\n1\nDirect\n0 0 0\n\n2 1 1\n0.5 1.5\n')
+    applet = DensityExportApplet()
+    assert applet.menupath[1] in menu_order()
+    assert applet.__module__ + '.DensityExportApplet' in appletlist()
+    host = Gtk.OffscreenWindow()
+    host.set_size_request(630, 510)
+    host.add(applet.createPanel())
+    applet.initUI()
+    page = applet.page
+    page.set_folder(root)
+    host.show_all()
+    pump(lambda: page.export.get_mapped())
+    assert page.source.get_text() == str(src)
+    assert not page.a.get_mapped() and not page.b.get_mapped()
+    page.diff.set_active(True)
+    pump(lambda: page.a.get_allocated_width() > 80)
+    assert page.a.get_mapped() and page.b.get_mapped()
+    assert page.export.translate_coordinates(host, 0, 0)[1] + page.export.get_allocated_height() < host.get_allocated_height()
+    if os.getenv('DENSITY_SCREENSHOT'):
+        until = time.monotonic() + .2
+        pump(lambda: time.monotonic() > until)
+        host.get_pixbuf().savev(os.environ['DENSITY_SCREENSHOT'], 'png', [], [])
+    page.diff.set_active(False)
+    page.destination.set_text(str(root/'output.cube'))
+    page.format.set_active_id('npz')
+    page.export.clicked()
+    assert not page.grid.get_sensitive()
+    pump(lambda: page.grid.get_sensitive())
+    assert (root/'output.npz').is_file(), page.status.get_text()
+    assert 'integral = 1 e' in page.status.get_text()
+    host.destroy()
+print('Offscreen density applet and export OK')
