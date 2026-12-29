@@ -1,0 +1,141 @@
+"""Local launcher tests: fake executable, no licensed VASP/POTCAR required."""
+import json
+import base64
+import os
+from pathlib import Path
+import sys
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+
+from p4vasp import vasp_run as run
+
+POSCAR = 'Cu\n1\n4 0 0\n0 4 0\n0 0 4\nCu\n1\nCartesian\n2 2 2\n'
+
+
+class VaspRunTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        home = patch.object(Path, 'home', return_value=self.root)
+        home.start(); self.addCleanup(home.stop)
+        self.folder = self.root/'calculation space 中文'
+        self.folder.mkdir()
+        for name, text in dict(INCAR='ENCUT = 300\n', POSCAR=POSCAR,
+                               POTCAR='synthetic test marker only', KPOINTS='Gamma\n0\nGamma\n1 1 1\n0 0 0\n').items():
+            (self.folder/name).write_text(text)
+        self.exe = self.root/'fake-vasp'
+        self.exe.write_text('#!' + sys.executable + '\nimport pathlib, time\n'
+                            'print("FAKE VASP running", flush=True)\n'
+                            'while not pathlib.Path("STOPCAR").exists(): time.sleep(.02)\n'
+                            'pathlib.Path("CONTCAR").write_text(pathlib.Path("POSCAR").read_text())\n'
+                            'print("FAKE VASP finished", flush=True)\n')
+        self.exe.chmod(0o755)
+        self.settings = dict(run.DEFAULTS, program=str(self.exe), ranks=1, folder=str(self.folder))
+
+    def test_settings_and_command(self):
+        run.save_settings(self.settings)
+        self.assertEqual(run.load_settings(), self.settings)
+        run.settings_path().write_text('{bad')
+        self.assertEqual(run.load_settings(), run.DEFAULTS)
+        run.settings_path().write_text('{"ranks":"invalid"}')
+        self.assertEqual(run.load_settings(), run.DEFAULTS)
+        argv, env = run.command(self.settings, self.folder)
+        self.assertEqual(argv, [str(self.exe)])
+        self.assertEqual(env['OMP_NUM_THREADS'], '1')
+        mpi = self.root/'mpiexec'; mpi.write_text('fake'); mpi.chmod(0o755)
+        argv, _ = run.command(dict(self.settings, ranks=2, threads=3, mpi=str(mpi)), self.folder)
+        self.assertEqual(argv, [str(mpi), '-n', '2', str(self.exe)])
+        for ranks in (0, -1, '1;echo bad', 100000):
+            with self.assertRaises(ValueError):
+                run.command(dict(self.settings, ranks=ranks), self.folder)
+
+    def test_preflight_and_protection(self):
+        run.preflight(self.folder, self.settings)
+        (self.folder/'KPOINTS').unlink()
+        with self.assertRaisesRegex(ValueError, 'KPOINTS'):
+            run.preflight(self.folder, self.settings)
+        (self.folder/'INCAR').write_text('KSPACING = 0.2\n')
+        run.preflight(self.folder, self.settings)
+        (self.folder/'POTCAR').write_text('')
+        with self.assertRaisesRegex(ValueError, 'POTCAR'):
+            run.preflight(self.folder, self.settings)
+        (self.folder/'POTCAR').write_text('synthetic')
+        (self.folder/'OUTCAR').write_text('keep this result')
+        with self.assertRaisesRegex(ValueError, 'Existing results'):
+            run.preflight(self.folder, self.settings)
+        run.preflight(self.folder, self.settings, restart=True)
+        self.assertEqual((self.folder/'OUTCAR').read_text(), 'keep this result')
+        (self.folder/'STOPCAR').write_text('user stop file')
+        with self.assertRaisesRegex(ValueError, 'STOPCAR'):
+            run.preflight(self.folder, self.settings, restart=True)
+
+    def test_variant_checks(self):
+        gamma = dict(self.settings, variant='gam')
+        run.preflight(self.folder, gamma)
+        (self.folder/'KPOINTS').write_text('mesh\n0\nGamma\n2 2 2\n')
+        with self.assertRaisesRegex(ValueError, 'single Gamma'):
+            run.preflight(self.folder, gamma)
+        (self.folder/'INCAR').write_text('LSORBIT = .TRUE.\n')
+        with self.assertRaisesRegex(ValueError, 'ncl'):
+            run.preflight(self.folder, self.settings)
+        run.preflight(self.folder, dict(self.settings, variant='ncl'))
+
+    def test_windows_wrapper_arguments(self):
+        wrapper = self.root/'Windows wrapper'/ 'Run-VASP.cmd'
+        wrapper.parent.mkdir(); wrapper.write_text('dummy'); wrapper.chmod(0o755)
+        cfg = dict(self.settings, program=str(wrapper), ranks=8)
+        with patch.object(run, 'WINDOWS', True):
+            argv, _ = run.command(cfg, self.folder)
+        self.assertEqual(argv[1:4], ['-NoProfile', '-NonInteractive', '-EncodedCommand'])
+        self.assertIn("Run-VASP.cmd' std 8", base64.b64decode(argv[-1]).decode('utf-16-le'))
+        with patch.object(run.subprocess, 'check_output', side_effect=[r'C:\VASP\Run-VASP.cmd', r'\\wsl.localhost\Ubuntu\home\user\job']):
+            with self.assertRaisesRegex(ValueError, 'Windows drive'):
+                run.command(cfg, self.folder)
+        with self.assertRaisesRegex(ValueError, 'one thread'):
+            run.command(dict(cfg, threads=2), self.folder)
+
+    def test_native_variant_selection_and_nonzero_exit(self):
+        for variant in ('std', 'gam', 'ncl'):
+            (self.root/('vasp_' + variant + '.exe')).write_text('stand-in')
+        with patch.object(run, 'WINDOWS', True):
+            argv, _ = run.command(dict(self.settings, program=str(self.root/'vasp_std.exe'), variant='ncl'), self.folder)
+        self.assertEqual(argv, [str(self.root/'vasp_ncl.exe')])
+        self.exe.write_text('#!' + sys.executable + '\nprint("test failure")\nraise SystemExit(7)\n')
+        job = run.RunSession(); job.start(self.folder, self.settings)
+        self.assertEqual(job.process.wait(timeout=5), 7)
+        self.assertEqual(job.poll(), 7)
+        self.assertIn('test failure', job.tail())
+        self.assertEqual(json.loads(job.record.read_text())['returncode'], 7)
+
+    def test_actual_process_logging_stop_and_record(self):
+        job = run.RunSession()
+        job.start(self.folder, self.settings)
+        self.addCleanup(lambda: job.process.poll() is None and job.process.kill())
+        deadline = time.monotonic()+5
+        while 'FAKE VASP running' not in job.tail() and time.monotonic() < deadline:
+            time.sleep(.02)
+        self.assertIn('FAKE VASP running', job.tail())
+        self.assertTrue(job.running())
+        with self.assertRaisesRegex(ValueError, 'already running'):
+            job.start(self.folder, self.settings)
+        job.stop()
+        self.assertEqual((self.folder/'STOPCAR').read_text(), 'LSTOP = .TRUE.\n')
+        self.assertEqual(job.process.wait(timeout=5), 0)
+        self.assertEqual(job.poll(), 0)
+        self.assertIn('FAKE VASP finished', job.tail())
+        self.assertEqual((self.folder/'CONTCAR').read_text(), POSCAR)
+        record = json.loads(job.record.read_text())
+        self.assertEqual(record['variant'], 'std')
+        self.assertEqual(record['returncode'], 0)
+        self.assertIn('stop_requested', record)
+        self.assertIn('finished', record)
+
+    def test_launch_failure_does_not_leave_log(self):
+        job = run.RunSession()
+        with patch.object(run.subprocess, 'Popen', side_effect=OSError('launch failed')):
+            with self.assertRaises(OSError):
+                job.start(self.folder, self.settings)
+        self.assertFalse(list(self.folder.glob('p4vasp-vasp-*')))

@@ -1,0 +1,56 @@
+# Local VASP calculations / 本地 VASP 计算
+
+Open **VASP** in the left sidebar, between **MLIP** and **AI chat**. This runs an external VASP installation on this computer. It does not install, update or distribute VASP or its potentials. MLIP remains a separate pre-relaxation tool.
+
+点击左侧 **VASP**，位置在 **MLIP** 与 **AI chat** 之间。此页调用本机已有 VASP，进行真正的电子结构计算；不会安装、升级或打包 VASP／赝势。机器学习预优化仍使用独立的 MLIP 页。
+
+## Windows launcher / Windows 启动器
+
+1. Select your installed **Run-VASP.cmd**, or click **Detect VASP**. Detection checks PATH and the common `VASP-build/VASP-6.6.1-Win64` folder under the current user's Local AppData. Browse to another installation if detection fails.
+2. Select a prepared calculation folder containing **INCAR, POSCAR, POTCAR and KPOINTS**. KPOINTS may be omitted when INCAR specifies KSPACING. The files must already be saved to disk: editing an unsaved structure in Show does not prepare this folder.
+3. Choose **std** for standard calculations, **gam** for a single Gamma point, or **ncl** for SOC/noncollinear inputs. Set the **MPI processes**. The bundled launcher configures its own Intel MPI and DLL search path and enforces **one thread per process**; leave Threads at 1 and ignore the separate MPI path.
+4. Click **Save settings**, **Check inputs**, then **Run**. Check inputs only checks files, launcher and a few variant constraints; it does not validate numerical settings or establish scientific correctness.
+
+1. 选择已安装的 **Run-VASP.cmd**，也可点击 **Detect VASP**。自动检测 PATH 和当前用户 Local AppData 下的常见安装目录；找不到时通过 Browse 选择。
+2. 选择已备好 **INCAR、POSCAR、POTCAR、KPOINTS** 的计算文件夹。INCAR 设置 KSPACING 时可不提供 KPOINTS。输入必须已经保存；Show 中尚未保存的编辑不会自动写入这里。
+3. std 为标准版，gam 只接受单 Gamma 点，ncl 用于非共线／SOC。设置 MPI 进程数。启动器自带 Intel MPI 与 DLL 路径设置，**每进程线程数设为 1**，无需填写另外的 MPI 路径。
+4. 依次点击 **Save settings → Check inputs → Run**。输入检查仅检查文件与部分启动条件，不能代替计算参数、收敛性和结果检查。
+
+Windows batch launch uses built-in Windows PowerShell with an encoded command to preserve paths containing spaces or Chinese characters. It does not change execution policy or system PATH. The external launcher receives exactly `std|gam|ncl` and the MPI process count. The three executable variants must belong to your installation.
+
+Windows 批处理通过系统自带 PowerShell 的编码命令调用，保留空格／中文路径，不改变执行策略或系统 PATH。外部启动器仍接收 `std|gam|ncl` 和进程数，三个版本须由用户自己的安装提供。
+
+### Running Windows VASP from WSL / WSL 调用 Windows VASP
+
+Choose the launcher via its `/mnt/c/.../Run-VASP.cmd` path and use a calculation folder on a Windows drive, such as `/mnt/c/.../job`. Windows-style `C:\...` entries are also converted when WSL's wslpath is available. The WSL filesystem under `/home/...` is not supported for this Windows-launcher route. Native Windows p4vasp uses ordinary Windows paths. Linux/macOS executables use native local folders instead.
+
+WSL 下请选择 `/mnt/c/.../Run-VASP.cmd`，并把输入放在 Windows 磁盘文件夹（例如 `/mnt/c/.../job`）。有 wslpath 时也能转换输入的 `C:\...` 路径。此 Windows 启动方式不支持 `/home/...` 内的计算目录；Windows 原生版直接使用 Windows 路径。Linux/macOS 原生 VASP 则使用对应平台的本地目录。
+
+## Native executables / 原生可执行文件
+
+Choose `vasp_std`, `vasp_gam`, `vasp_ncl` or the matching `.exe`. For these names, the selected variant resolves the corresponding sibling executable. With one process it runs directly; with more than one, choose the MPI executable built for that VASP installation, or use `mpiexec` from PATH. Configure required runtime libraries before launching p4vasp. An MPI from a different implementation is not interchangeable. On WSL, native Windows `.exe` files must use the supplied Run-VASP.cmd route so its runtime is configured.
+
+直接选择对应 VASP 可执行文件时，一进程直接运行，多进程使用指定 MPI 或 PATH 中的 mpiexec。标准命名的文件会按所选变体查找同目录的对应版本。MPI 与运行库必须匹配自己的 VASP 构建；不是任意 MPI 都可互换。WSL 下的 Windows VASP 请使用 Run-VASP.cmd，而非直接调用 exe。
+
+## Monitor, stop and results / 查看、停止与结果
+
+- The right side previews POSCAR, then the latest readable CONTCAR, and shows the last 64 KiB of stdout/stderr. A partially written structure leaves the last valid preview visible. This is a current-structure preview, not a full trajectory history.
+- **Stop after ionic step** writes `LSTOP = .TRUE.` to STOPCAR and waits; it does not kill MPI processes immediately. Remove STOPCAR yourself before restarting.
+- Existing OUTCAR/CONTCAR and other results prevent a new run unless **Allow restart here** is explicitly enabled. Restart may replace output files. It does not automatically copy CONTCAR to POSCAR or change ISTART/ICHARG.
+- **Open results in p4vasp** opens a nonempty vasprun.xml, otherwise CONTCAR or OUTCAR, after the process exits. Exit code 0 means the process returned normally, not that energy/forces or SCF converged.
+- Each launch writes a unique `p4vasp-vasp-*.log` and `.json` record beside the input files. The record includes launch paths/arguments, process counts, PID and observed completion status, not potential contents.
+- One active calculation is allowed per p4vasp process. Switching pages keeps the job running; returning to VASP reconnects to that session. Closing the application does not forcibly terminate the launched process. Automatic reattachment after restarting p4vasp, force-kill/process-tree management, cluster submission and multi-image NEB are not implemented. After closing p4vasp, inspect the folder/log and request a graceful stop by writing STOPCAR there if needed. Final exit metadata is recorded only while the application observes completion.
+- Saved settings belong to the current user in `~/.p4vasp/vasp-run.json` and survive git updates. They are independent of other scientific environments.
+
+- 右侧优先显示最新可读的 CONTCAR，未生成时显示 POSCAR；下方显示标准输出／错误末尾 64 KiB。结构未写完时保留上一幅有效预览，不是完整轨迹历史。
+- 停止按钮只写 STOPCAR，等当前离子步结束，不强杀 MPI。再次运行前自行删除 STOPCAR。
+- 默认保护已有结果；明确勾选允许重启后才允许覆盖。不会自动把 CONTCAR 换成 POSCAR，也不会修改 ISTART／ICHARG。
+- 退出后可打开结果；退出码零不代表科学收敛。日志及 JSON 启动记录保存在计算目录，不包含赝势正文。
+- 一个 p4vasp 进程同时运行一个任务，切换页面不终止；关闭程序也不强杀计算。本版没有跨应用重启自动接管、强杀、集群提交或多图像 NEB 功能。关闭后仍可在计算目录查看日志或手动写 STOPCAR。结束状态只在应用实际观察到退出时记录。
+- 设置保存在当前用户配置目录，git 更新不会覆盖。
+
+## Verification scope / 验证范围
+
+2026-12-28: Linux/WSL fake-executable tests cover launch, stdout logging, STOPCAR, result preview, settings and sidebar navigation. A Windows stand-in Run-VASP.cmd passed the complete WSL/PowerShell route with spaces and Chinese paths. The user's real launcher was detected and its contract read, but **no real VASP calculation was launched by this update**. The separate build project's numerical checks are user-project history, not validation of this new p4vasp runner. Native Windows GUI packaging, macOS execution, real MPI jobs and the scientific correctness of the experimental Windows build remain to be verified.
+
+2026-12-28：本次通过 Linux/WSL 合成程序及完整 Windows 启动器替身测试（含空格／中文路径），没有启动真实 VASP。用户构建项目已有的数值验证是历史记录，不等于新界面已完成真实 VASP 验收；Windows 打包 GUI、macOS、真实 MPI 任务及实验 Windows 构建的科学可靠性仍待验证。

@@ -31,6 +31,7 @@ SECTIONS = [
         ("Analysis", "DOS, convergence, vibrations, STM and the other tools."),
         ("Models", "Build bulk, surfaces, molecules, adsorption and NEB images."),
         ("MLIP", "Pre-relax structures with machine-learned force fields."),
+        ("VASP", "Run a local VASP calculation with prepared input files."),
         ("AI chat", "A summary to paste into a chat."),
     ]),
     ("Mouse in the structure view", "keys", [

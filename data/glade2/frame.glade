@@ -254,6 +254,14 @@
                 </widget>
               </child>
               <child>
+                <widget class="GtkToolButton" id="astart p4vasp.applet.VaspRunApplet.VaspRunApplet">
+                  <property name="visible">True</property>
+                  <property name="label">VASP</property>
+                  <property name="tooltip">Run local calculations using your VASP installation</property>
+                  <property name="icon">vasp_i.png</property>
+                </widget>
+              </child>
+              <child>
                 <widget class="GtkToolButton" id="astart p4vasp.applet.ChatContextApplet.ChatContextApplet">
                   <property name="visible">True</property>
                   <property name="label">AI chat</property>

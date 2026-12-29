@@ -478,3 +478,9 @@ The same science environment supports `p4v wave WAVECAR --band 1 --density -o st
 ### Browse states without WAVECAR
 
 Use `p4v wave list EIGENVAL`, `p4v wave vbm EIGENVAL`, `p4v wave cbm EIGENVAL --script extract_states.sh` or `p4v wave near EIGENVAL --emin -1 --emax 1`. The explorer reads small files without the science worker. Supply a matching DOSCAR or `--fermi` for relative energies. The generated Bash script extracts all filtered rows. Run it in the cluster calculation directory with the updated p4v on PATH, the science environment installed and matching WAVECAR and POSCAR present. It does not submit jobs. See the [explorer guide](../doc/interface-guide-zh.md#波函数浏览器).
+
+## Optional local VASP / 可选本地 VASP
+
+The **VASP** sidebar runs your own installation. For the Windows package choose your installed Run-VASP.cmd; it supplies Intel MPI and DLL paths. On native Linux/macOS choose VASP and the matching MPI. On WSL, the Windows launcher requires a Windows-drive job folder. No VASP binary, MPI installation or POTCAR is added to p4vasp packages. See [settings, usage and verification limits](../doc/vasp-run.md).
+
+左侧 VASP 使用用户自己的程序和完整输入文件；Windows 启动器自带运行库设置，原生 Linux/macOS 使用匹配 MPI，WSL 调用 Windows 启动器时须选择 Windows 磁盘目录。p4vasp 不附带或下载 VASP／赝势。

@@ -32,6 +32,9 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.28.0] - 2026-12-28
 
+- Add a **VASP** sidebar for local executable/MPI settings, prepared-input checks, Run, graceful STOPCAR stopping, live logs and current-structure preview. Supports the Windows Run-VASP.cmd launcher and native executables; preserves active jobs across page switches. VASP and potentials remain external.
+- 新增 **VASP** 侧栏：配置本机程序／MPI、检查已保存输入、启动计算、STOPCAR 停止、日志及结构预览；支持 Windows Run-VASP.cmd 和原生程序，切页保持任务，VASP 与赝势不随包分发。
+
 - Give MLIP a distinct teal atomic-network icon in Modern and Classic styles; move AI chat to the bottom of the sidebar.
 - MLIP 使用独立的青绿色原子网络图标（Modern／Classic 均区分），AI chat 移到侧栏最下方。
 

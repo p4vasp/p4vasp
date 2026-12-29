@@ -161,3 +161,7 @@ Surface首版复用现有ASE环境及隔离worker，不新增库或改变版本�
 ### MLIP version checks / MLIP 版本检查
 
 Model Manager 的 Check 在独立模型解释器中使用已由安装器提供的 pip（其内置 PEP 440 解析器）和标准库，读取 [PyPI JSON API](https://docs.pypi.org/api/json/) 的包版本与 Python 要求。GTK 不新增 pip/packaging 导入；兼容版本与 extras 仍由 mlip_packages.py 决定，检查结果不是上游软件包的本机兼容性保证。更新只在新环境通过检查后切换。本轮未更换实际环境或升级依赖，因此保留已有快照，不重复采集。
+
+### Local VASP runner / 本地 VASP 运行器
+
+VASP 是用户自行提供的可选程序，p4vasp 不安装／分发 VASP、MPI 或 POTCAR。Windows Run-VASP.cmd 使用自带 Intel MPI；p4vasp 经系统 PowerShell 调用它，WSL 另需 wslpath 与 Windows 互操作。Linux/macOS 的原生多进程任务使用与其构建匹配的 MPI。详情及验证范围见 [vasp-run.md](../vasp-run.md)。本轮没有更换 Python／系统库环境，无需新增依赖版本快照。

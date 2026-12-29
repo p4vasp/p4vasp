@@ -239,9 +239,9 @@ for needed in ('Mouse in the structure view', 'Keyboard in the structure view',
 rows = {t: r for t, _, r in SECTIONS}
 overview = page.getting_started_grid
 assert overview.get_mapped()
-assert [overview.get_child_at(0, row).get_text() for row in range(8)] == [
-    'Show', 'Control', 'Build', 'INCAR', 'Analysis', 'Models', 'MLIP', 'AI chat']
-assert len(overview.get_children()) == 16
+assert [overview.get_child_at(0, row).get_text() for row in range(9)] == [
+    'Show', 'Control', 'Build', 'INCAR', 'Analysis', 'Models', 'MLIP', 'VASP', 'AI chat']
+assert len(overview.get_children()) == 18
 assert overview.get_child_at(1, 0).get_text() == '3D structure.'
 tools = [c.split()[1] for c, _ in rows['Command-line tools (no window)'] if c.startswith('p4v ')]
 known = set(COMMANDS) | {'tools', 'pp', 'relax', 'bulk', 'DOSCAR', 'POSCAR'}

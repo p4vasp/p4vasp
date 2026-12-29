@@ -11,6 +11,7 @@ def appletlist():
     'p4vasp.applet.DBApplet.UsefulLinksApplet',
     'p4vasp.applet.ModelsApplet.ModelsApplet',
     'p4vasp.applet.MlipApplet.MlipApplet',
+    'p4vasp.applet.VaspRunApplet.VaspRunApplet',
     'p4vasp.applet.EnergyConvergenceApplet.EnergyConvergenceApplet',
     'p4vasp.applet.StructureWindowControlApplet.StructureWindowControlApplet',
     'p4vasp.applet.DielectricApplet.DielectricApplet',

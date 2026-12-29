@@ -42,7 +42,7 @@ assert names[names.index('Community')+1] == 'Tips'
 assert 'Tutorials' not in names
 assert frame.xml.get_widget('astart p4vasp.applet.HelpApplet.HelpApplet') is None
 buttons = frame.toolbar.get_children()
-assert [b.get_label() for b in buttons][-3:] == ['Models', 'MLIP', 'AI chat']
+assert [b.get_label() for b in buttons][-4:] == ['Models', 'MLIP', 'VASP', 'AI chat']
 with patch.object(icons, 'classic', return_value=False):
     icons.style_sidebar(frame.toolbar)
     pump()
@@ -85,7 +85,7 @@ pump()
 assert Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() == 'p4v energy'
 assert {'Getting started', 'Mouse in the structure view', 'Keyboard in the structure view',
         'Command-line tools (no window)', 'Scripts in the p4vasp folder'} <= {s[0] for s in SECTIONS}
-assert page.getting_started_grid.get_child_at(0, 7).get_text() == 'AI chat'
+assert page.getting_started_grid.get_child_at(0, 8).get_text() == 'AI chat'
 commands = MenuWindow()._items()
 assert any(item[0] == 'Tips' for item in commands)
 assert not any(item[0].endswith('Tips') for item in MenuWindow()._sidebar())

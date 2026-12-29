@@ -1,0 +1,96 @@
+"""Private-display VASP runner UI using a fake process and synthetic inputs."""
+import os
+from pathlib import Path
+import sys
+import tempfile
+import time
+from unittest.mock import patch
+
+from p4vasp import vasp_run as runner
+from p4vasp.gtk3 import Gtk
+from p4vasp.gtk3.glade import XML
+from p4vasp.applet import appletfactory, applets, setAppletFrame
+from p4vasp.gtk3.ai_window import MenuWindow
+from p4vasp.gtk3 import icons
+
+ROOT = Path(__file__).resolve().parents[1]
+assert Gtk.init_check()[0], 'Requires private GTK display'
+
+
+def pump(done=lambda: True):
+    deadline = time.monotonic()+8
+    while time.monotonic() < deadline:
+        while Gtk.events_pending():
+            Gtk.main_iteration_do(False)
+        if done():
+            return
+        time.sleep(.02)
+    raise AssertionError('GUI timed out')
+
+
+with tempfile.TemporaryDirectory() as temp, patch.object(Path, 'home', return_value=Path(temp)), \
+     patch.object(runner, 'SESSION', runner.RunSession()):
+    folder = Path(temp)/'job space 中文'; folder.mkdir()
+    poscar = 'Cu\n1\n4 0 0\n0 4 0\n0 0 4\nCu\n1\nCartesian\n2 2 2\n'
+    for name, text in dict(POSCAR=poscar, POTCAR='synthetic marker', INCAR='ENCUT = 300\n',
+                           KPOINTS='Gamma\n0\nGamma\n1 1 1\n').items():
+        (folder/name).write_text(text)
+    exe = Path(temp)/'fake-vasp'
+    exe.write_text('#!' + sys.executable + '\nimport pathlib, time\nprint("FAKE VASP START",flush=True)\n'
+                   'while not pathlib.Path("STOPCAR").exists(): time.sleep(.02)\n'
+                   'pathlib.Path("CONTCAR").write_text(pathlib.Path("POSCAR").read_text())\n')
+    exe.chmod(0o755)
+    runner.save_settings(dict(runner.DEFAULTS, program=str(exe), ranks=1, folder=str(folder)))
+    ns = {'__name__': 'vasp_ui_test', '__file__': str(ROOT/'p4v.py')}
+    exec(compile((ROOT/'p4v.py').read_text().split('\nschedule(init())')[0], str(ROOT/'p4v.py'), 'exec'), ns)
+    frame = ns['Frame']()
+    frame.xml = XML(str(ROOT/'data/glade2/frame.glade'), 'frame_box')
+    frame.applet_box = frame.xml.get_widget('applet_box')
+    frame.toolbar = frame.xml.get_widget('toolbar')
+    frame.menubar = frame.xml.get_widget('menubar')
+    host = Gtk.OffscreenWindow(); host.set_size_request(1160, 900)
+    host.add(frame.xml.get_widget('frame_box')); frame.root_window = host
+    setAppletFrame(frame); appletfactory().registerApplets()
+    applets().notify_on_append.append(lambda repo, applet: frame.showApplet(applet))
+    frame.createHelpMenu()
+    for button in frame.toolbar.get_children():
+        if button.get_name().startswith('astart '):
+            button.connect('clicked', ns['startApplet'], button.get_name().split()[1], frame)
+    with patch.object(icons, 'classic', return_value=False):
+        icons.style_sidebar(frame.toolbar)
+    host.show_all(); pump()
+    labels = [b.get_label() for b in frame.toolbar.get_children()]
+    assert labels[-3:] == ['MLIP', 'VASP', 'AI chat']
+    vasp = frame.xml.get_widget('astart p4vasp.applet.VaspRunApplet.VaspRunApplet')
+    vasp.emit('clicked'); pump()
+    page = frame.embedded_applet.page
+    assert page.program.get_text() == str(exe) and page.ranks.get_value_as_int() == 1
+    assert page.run_button.get_mapped() and page.viewer.frames
+    assert any(c[0] == 'Sidebar › VASP' for c in MenuWindow()._sidebar())
+    page.check.clicked(); pump()
+    assert 'Input files and launcher found' in page.status.get_text()
+    page.run_button.clicked()
+    pump(lambda: runner.SESSION.running() and 'FAKE VASP START' in runner.SESSION.tail())
+    assert not page.run_button.get_sensitive() and page.stop_button.get_sensitive()
+    old_page = page
+    frame.getMenuItem(['Tips']).activate(); pump()
+    assert not old_page.alive and runner.SESSION.running()
+    vasp.emit('clicked'); pump()
+    page = frame.embedded_applet.page
+    assert page is not old_page and not page.run_button.get_sensitive()
+    assert 'Running' in page.summary.get_text()
+    page.stop_button.clicked()
+    pump(lambda: runner.SESSION.poll() is not None)
+    page.refresh(); pump()
+    assert runner.SESSION.details['returncode'] == 0
+    assert page.run_button.get_sensitive() and not page.stop_button.get_sensitive()
+    assert 'Finished' in page.summary.get_text() and page.viewer.frames[0][0] == 'CONTCAR'
+    with patch.object(frame, 'openDroppedPaths') as opened:
+        page.open_button.clicked()
+        opened.assert_called_once_with([str(folder/'CONTCAR')])
+    draw_deadline = time.monotonic()+.2
+    pump(lambda: time.monotonic() > draw_deadline)
+    if os.environ.get('P4VASP_VASP_SHOT'):
+        host.get_pixbuf().savev(os.environ['P4VASP_VASP_SHOT'], 'png', [], [])
+    host.destroy()
+print('PASS VASP sidebar settings/check/run/preview/log/STOPCAR/results and page-switch persistence')

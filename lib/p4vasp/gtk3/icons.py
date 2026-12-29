@@ -169,6 +169,13 @@ def draw_mlip(cr, c):
     _dot(cr, 12, 12, 3.6, c['accent'])
 
 
+def draw_vasp(cr, c):
+    # Crystal cell around a V: real electronic-structure calculations.
+    _line(cr, (12, 2), (21, 7), (21, 17), (12, 22), (3, 17), (3, 7), (12, 2))
+    _stroke(cr, c['ink'])
+    _line(cr, (7, 8), (12, 17), (17, 8)); _stroke(cr, c['accent'])
+
+
 def draw_analysis(cr, c):
     # Bar chart under a magnifier: the Analysis page.
     for x, top in ((4, 14), (8.5, 9), (13, 12)):
@@ -436,7 +443,7 @@ DRAW = {name[5:]: function for name, function in globals().items() if name.start
 
 # Main-window sidebar buttons (by label) and structure-toolbar buttons (by widget name).
 SIDEBAR = {'Open': 'open', 'Show': 'show', 'Control': 'control', 'Build': 'build', 'INCAR': 'incar',
-           'Analysis': 'analysis', 'AI chat': 'ai', 'Models': 'models', 'MLIP': 'mlip',
+           'Analysis': 'analysis', 'AI chat': 'ai', 'Models': 'models', 'MLIP': 'mlip', 'VASP': 'vasp',
            # DOS+bands, Vibrations and STM moved into the Analysis page (2026-12-11)
            'DOS+bands': 'dos', 'Vibrations': 'vibrations', 'STM': 'stm'}
 TOOLBAR = {'front_button': 'front', 'bottom_button': 'bottom', 'ortho_button': 'ortho',
@@ -462,6 +469,7 @@ TILE_COLORS = {
     'stm': ((.32, .85, .94), (.03, .59, .76)),          # cyan
     'models': ((.47, .58, 1.), (.22, .33, .95)),        # indigo
     'mlip': ((.30, .82, .72), (.03, .53, .48)),        # teal atomic graph
+    'vasp': ((1., .62, .38), (.85, .26, .14)),        # copper crystal cell
     'ai': ((.95, .49, .86), (.64, .22, .82)),           # magenta-purple
     'analysis': ((1., .48, .55), (.90, .17, .33)),      # pink-red (where DOS+bands was)
     'convergence': ((.40, .87, .78), (.05, .62, .58)),  # teal
@@ -515,7 +523,7 @@ def draw_tile(cr, name, size, lift=0., press=0.):
 # Original p4vasp pictures (data/glade2) for icons drawn in code; others stay vector (without tiles).
 CLASSIC_FILES = {'pin': 'pin_i.png', 'unpin': 'unpin_i.png', 'pop_out': 'External_i.png', 'dock': 'Embedded_i.png',
                  'dos': 'electron_i.png', 'stm': 'tip.png', 'vibrations': 'anim_i.png', 'convergence': 'autoscale_i.png',
-                 'kpoints': 'cubepersp_i.png', 'mlip': 'mlip_i.png'}
+                 'kpoints': 'cubepersp_i.png', 'mlip': 'mlip_i.png', 'vasp': 'vasp_i.png'}
 
 
 def classic():

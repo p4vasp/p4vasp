@@ -67,7 +67,7 @@ page = mlip.page
 buttons = frame.xml.get_widget('astart p4vasp.applet.MlipApplet.MlipApplet').get_parent().get_children()
 mlip_button = frame.xml.get_widget('astart p4vasp.applet.MlipApplet.MlipApplet')
 assert frame.xml.get_widget('astart p4vasp.applet.HelpApplet.HelpApplet') is None
-assert buttons[-2] is mlip_button and mlip_button.get_mapped()
+assert buttons[-3] is mlip_button and mlip_button.get_mapped()
 assert buttons[-1].get_name().endswith('ChatContextApplet.ChatContextApplet')
 shot = os.environ.get('P4VASP_MLIP_SHOT')
 if shot: host.get_pixbuf().savev(shot, 'png', [], [])
