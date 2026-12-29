@@ -161,6 +161,10 @@ class RelaxPage(Gtk.Paned):
             grid.attach(widget, 1, row, 1, 1)
         grid.attach(self.cell, 0, len(rows), 2, 1)
         grid.attach(self.single, 0, len(rows)+1, 2, 1)
+        self.restart = Gtk.CheckButton(label='Allow restart (back up first)')
+        self.restart.get_child().set_line_wrap(True)
+        self.restart.get_child().set_max_width_chars(36)
+        grid.attach(self.restart, 0, len(rows)+2, 2, 1)
         self.settings = grid
         controls.pack_start(grid, False, False, 0)
 
@@ -261,7 +265,10 @@ class RelaxPage(Gtk.Paned):
         self.changed()
 
     def changed(self, *_):
-        if self.result is not None:
+        if self.result is not None and self.saved is None:
+            self.status.set_text(tr('Save the previous result or allow restart to back it up first.')
+                                 if 'frames' in self.result else tr('Allow restart to back up the previous result.'))
+        elif self.result is not None:
             self.discard()
             self.result = None
             self.saved = None
@@ -323,20 +330,25 @@ class RelaxPage(Gtk.Paned):
         except ValueError as error:
             self.status.set_text(str(error))
             return None
-        self.changed()
+        if self.result is not None and self.saved is None and not self.restart.get_active():
+            self.changed()
+            return None
         self.install_box.hide()
-        self.source_name = str(system.NAME)
+        source_name = str(system.NAME)
         try:
-            self.source_folder = Path(system.PATH)
+            source_folder = Path(system.PATH)
         except Exception:
-            self.source_folder = None
+            source_folder = None
         self.backend = request['backend']
-        task = RelaxTask(poscar, request, lambda result, error: GLib.idle_add(self.finished, task, result, error))
+        restart = (self.result, source_folder) if self.restart.get_active() else None
+        self.restart.set_active(False)
+        task = RelaxTask(poscar, request, lambda result, error: GLib.idle_add(
+            self.finished, task, result, error, source_name, source_folder), restart=restart)
         self.task = task
         self.started = time.monotonic()
         mode = tr('Single point') if request['single'] else tr('Pre-relax')
-        text = tr('Running %s: %s (%s)…') % (request['model'], mode, '%s · %s' % (self.source_name, description))
-        self.status.set_text(text)
+        text = tr('Running %s: %s (%s)…') % (request['model'], mode, '%s · %s' % (source_name, description))
+        self.status.set_text(tr('Backing up before restart…') if restart else text)
         self.timer = GLib.timeout_add_seconds(1, self.tick, text)
         self.set_busy(True)
         task.start()
@@ -346,22 +358,33 @@ class RelaxPage(Gtk.Paned):
         if self.task is None or not self.alive:
             self.timer = None
             return False
+        if self.task.restart and self.task.backup is None:
+            text = tr('Backing up before restart…')
         self.status.set_text(tr('%s · %d s') % (text, time.monotonic()-self.started))
         return True
 
-    def finished(self, task, result, error):
+    def finished(self, task, result, error, source_name, source_folder):
         if not self.alive or self.task is not task:
+            task.discard()
+            if not self.alive:
+                self.discard()
             return False
+        if self.timer is not None:
+            GLib.source_remove(self.timer)
+            self.timer = None
         self.task = None
+        backup = '\n' + tr('Backup: %s') % task.backup if task.backup else ''
         if error:
-            self.result = None
-            self.status.set_text(error)
+            self.status.set_text(error + backup)
             if MISSING.search(error):
                 self.show_install(self.backend)
             self.set_busy(False)
             return False
+        self.discard()
+        self.saved = None
+        self.source_name, self.source_folder = source_name, source_folder
         self.result = result
-        self.summary.set_text(self.describe(result))
+        self.summary.set_text(self.describe(result) + backup)
         if result['mode'] == 'single point':
             self.status.set_text(tr('Single point done (no files written, no tab opened).'))
         else:
@@ -458,4 +481,5 @@ class RelaxPage(Gtk.Paned):
         self.viewer.stop()
         if self.task is not None:
             self.task.cancel()
-        self.discard()
+        else:
+            self.discard()

@@ -106,6 +106,29 @@ assert 'Converged' in page.summary.get_text() and 'not VASP energies' in page.su
 assert page.save_button.get_sensitive()
 print('PASS real EMT pre-relax: steps in the viewer, summary, save enabled')
 
+from unittest.mock import patch
+assert page.restart.get_mapped() and not page.restart.get_active()
+page.steps.set_text('200')
+assert page.build() is None and page.result is result
+previous = Path(result['folder'])
+trajectory = (previous/'relax_mlip.traj').read_bytes()
+with patch('p4vasp.run_backup.shutil.copy2', side_effect=OSError('disk full')), patch('p4vasp.mlip_task.RelaxTask.call') as call:
+    page.restart.set_active(True)
+    page.build()
+    assert pump(30, until=lambda: page.task is None)
+    call.assert_not_called()
+    assert page.result is result and page.save_button.get_sensitive() and 'disk full' in page.status.get_text()
+with patch.object(Path, 'home', return_value=folder):
+    page.restart.set_active(True)
+    task = page.build()
+    assert pump(120, until=lambda: page.task is None)
+assert task.backup and str(task.backup) in page.summary.get_text(), page.status.get_text()
+assert not previous.exists() and not page.restart.get_active()
+assert (task.backup/'previous'/'relax_mlip.traj').read_bytes() == trajectory
+assert (task.backup/'POSCAR').read_text() == result['input_text']
+result = page.result
+print('PASS restart guard, failed backup, EMT rerun and retained trajectory')
+
 # Save: the folder dialog writes through its writer; take the dialog out of the loop
 import p4vasp.gtk3.single_atom as single_atom
 target = Path(tempfile.mkdtemp(prefix='p4v-relax-out-'))

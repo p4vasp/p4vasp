@@ -34,6 +34,10 @@ Both horizontal panes must retain their minimum widths. A shrinking first pane c
 Run testVaspRun.py and private offscreen testVaspRunGtk.py, plus testTipsGtk.py
 for neighboring navigation. See doc/vasp-run.md for runtime/NEB/restart limits.
 
+### Restart checks for both runners
+
+The one-shot restart checkboxes use `lib/p4vasp/run_backup.py`. The VASP session stays busy during the background copy. MLIP snapshots the selected input and previous scratch results in `RelaxTask` before launching the worker. Run `test/testVaspRunGtk.py` and `test/testRelaxPageGtk.py` offscreen with an ASE-enabled `P4VASP_SCIENCE_PYTHON`. Both cover copy failure and successful reruns. See [MLIP backup locations](mlip-relax-zh.md).
+
 ## Model Manager
 
 The frame.glade sidebar opens MlipApplet, followed by VASP and the final AI chat button. It reuses

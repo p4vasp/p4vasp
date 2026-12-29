@@ -123,6 +123,25 @@ with tempfile.TemporaryDirectory() as temp, patch.object(Path, 'home', return_va
     with patch.object(frame, 'openDroppedPaths') as opened:
         page.open_button.clicked()
         opened.assert_called_once_with([str(folder/'CONTCAR')])
+    assert page.restart.get_mapped() and not page.restart.get_active()
+    (folder/'STOPCAR').unlink()
+    with patch('p4vasp.run_backup.shutil.copy2', side_effect=OSError('disk full')):
+        page.restart.set_active(True)
+        page.run_button.clicked()
+        pump(lambda: not runner.SESSION.preparing)
+        assert page.run_button.get_sensitive() and 'disk full' in page.status.get_text()
+        assert not runner.SESSION.running()
+    page.restart.set_active(True)
+    page.check.clicked()
+    assert not list((folder/'p4vasp_backups').iterdir())
+    page.run_button.clicked()
+    assert not page.run_button.get_sensitive()
+    pump(lambda: not runner.SESSION.preparing and runner.SESSION.running())
+    backup = Path(runner.SESSION.details['backup'])
+    assert (backup/'CONTCAR').is_file() and str(backup) in page.summary.get_text()
+    assert not page.restart.get_active()
+    page.stop_button.clicked()
+    pump(lambda: runner.SESSION.poll() is not None)
     draw_deadline = time.monotonic()+.2
     pump(lambda: time.monotonic() > draw_deadline)
     if os.environ.get('P4VASP_VASP_SHOT'):

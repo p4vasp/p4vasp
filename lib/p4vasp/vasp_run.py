@@ -10,7 +10,8 @@ import tempfile
 from datetime import datetime, timezone
 
 INPUTS = ('INCAR', 'POSCAR', 'POTCAR')
-OUTPUTS = ('OUTCAR', 'vasprun.xml', 'CONTCAR', 'OSZICAR', 'WAVECAR', 'CHGCAR', 'DOSCAR')
+OUTPUTS = ('OUTCAR', 'vasprun.xml', 'CONTCAR', 'OSZICAR', 'WAVECAR', 'CHGCAR', 'DOSCAR',
+           'vaspout.h5', 'vaspwave.h5', 'PROCAR', 'EIGENVAL', 'CHG', 'LOCPOT', 'XDATCAR')
 VARIANTS = ('std', 'gam', 'ncl')
 DEFAULTS = dict(program='', mpi='', variant='std', ranks=4, threads=1, folder='')
 WINDOWS = os.name == 'nt'
@@ -215,6 +216,8 @@ class RunSession:
     def __init__(self):
         self.process = self.folder = self.log = self.record = None
         self.details = {}
+        self.preparing = False
+        self.restart_message = None
 
     def running(self):
         return self.process is not None and self.process.poll() is None
@@ -225,6 +228,12 @@ class RunSession:
             raise ValueError('A VASP calculation is already running in this p4vasp session.')
         settings = dict(DEFAULTS, **settings)
         folder, argv, env = preflight(folder, settings, restart)
+        backup = None
+        if restart:
+            from p4vasp.run_backup import backup_vasp
+            backup = str(backup_vasp(folder))
+            # Large copies take time. Check inputs and STOPCAR again before launch.
+            folder, argv, env = preflight(folder, settings, restart)
         opts = dict(creationflags=subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP) if WINDOWS else dict(start_new_session=True)
         with tempfile.NamedTemporaryFile(dir=folder, prefix='p4vasp-vasp-', suffix='.log', delete=False) as log:
             try:
@@ -238,7 +247,7 @@ class RunSession:
         self.record = self.log.with_suffix('.json')
         self.details = dict(command=argv, program=settings['program'], mpi=settings['mpi'], variant=settings['variant'], ranks=int(settings['ranks']),
                             threads=int(settings['threads']), pid=process.pid, started=now(),
-                            folder=str(folder), log=str(self.log), returncode=None, restart=restart)
+                            folder=str(folder), log=str(self.log), returncode=None, restart=restart, backup=backup)
         self.write_record()
 
     def write_record(self):

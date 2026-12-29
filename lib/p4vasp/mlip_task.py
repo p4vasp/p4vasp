@@ -97,7 +97,9 @@ class RelaxTask:
     'input_text' and 'warnings'. error mentions install-mlip.sh when the environment is missing.
     """
 
-    def __init__(self, poscar, request, callback, python=None):
+    def __init__(self, poscar, request, callback, python=None, restart=None):
+        self.restart = restart
+        self.backup = None
         self.poscar, self.request, self.callback = poscar, request, callback
         self.python = python
         self.cancelled = threading.Event()
@@ -147,6 +149,9 @@ class RelaxTask:
                     raise RuntimeError(missing_message(backend))
                 raise RuntimeError(tr('This model needs the %s environment, which is not installed yet. Run bash install/install-mlip.sh %s --cpu') % (
                     install_target(backend), install_target(backend)))
+            if self.restart is not None:
+                from p4vasp.run_backup import backup_mlip
+                self.backup = backup_mlip(self.poscar, *self.restart)
             self.folder = Path(tempfile.mkdtemp(prefix='p4v-relax-'))
             source = self.folder/'POSCAR'
             source.write_text(self.poscar, encoding='utf-8')

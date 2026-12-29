@@ -35,6 +35,40 @@ class VaspRunTest(unittest.TestCase):
         self.exe.chmod(0o755)
         self.settings = dict(run.DEFAULTS, program=str(self.exe), ranks=1, folder=str(self.folder))
 
+    def test_restart_backup(self):
+        wave = self.folder/'WAVECAR'
+        wave.write_bytes(b'old wave')
+        session = run.RunSession()
+        root = self.folder/'p4vasp_backups'
+        run.preflight(self.folder, self.settings, restart=True)
+        self.assertFalse(root.exists())
+        with patch('subprocess.Popen') as launch:
+            with patch('p4vasp.run_backup.shutil.copy2', side_effect=OSError('disk full')):
+                with self.assertRaisesRegex(OSError, 'disk full'):
+                    session.start(self.folder, self.settings, restart=True)
+            launch.assert_not_called()
+            self.assertEqual(list(root.iterdir()), [])
+            self.assertEqual(wave.read_bytes(), b'old wave')
+
+            def replace_wave(*args, **kwargs):
+                self.assertEqual(next(root.glob('vasp-*/WAVECAR')).read_bytes(), b'old wave')
+                wave.write_bytes(b'new wave')
+                from types import SimpleNamespace
+                return SimpleNamespace(pid=12, poll=lambda: 0)
+
+            launch.side_effect = replace_wave
+            session.start(self.folder, self.settings, restart=True)
+            backup = Path(session.details['backup'])
+            self.assertEqual((backup/'WAVECAR').read_bytes(), b'old wave')
+            self.assertEqual((backup/'POSCAR').read_text(), POSCAR)
+            launch.side_effect = None
+            launch.return_value.pid = 13
+            session.start(self.folder, self.settings, restart=True)
+            second = Path(session.details['backup'])
+            self.assertNotEqual(backup, second)
+            self.assertFalse((second/root.name).exists())
+            self.assertEqual((second/'WAVECAR').read_bytes(), b'new wave')
+
     def test_settings_and_command(self):
         run.save_settings(self.settings)
         self.assertEqual(run.load_settings(), self.settings)

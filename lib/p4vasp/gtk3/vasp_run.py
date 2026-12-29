@@ -1,6 +1,7 @@
 """VASP sidebar: local settings, input checks, process output and structure preview."""
 from pathlib import Path, PureWindowsPath
 import shlex
+import threading
 
 from p4vasp import vasp_run as runner
 from p4vasp.i18n import tr
@@ -62,10 +63,11 @@ class VaspRunPage(Gtk.Paned):
         self.program.connect('changed', self.update_launcher)
         self.ranks.connect('value-changed', self.update_launcher)
         self.update_launcher()
-        self.restart = Gtk.CheckButton(label='Allow restart here (existing results may be replaced)')
+        self.restart = Gtk.CheckButton(label='Allow restart (back up first)')
         self.restart.get_child().set_line_wrap(True)
         self.restart.get_child().set_max_width_chars(36)
         self.fields.add(self.restart)
+        self.folder.connect('changed', lambda *_: self.restart.set_active(False))
         self.actions = Gtk.Box(spacing=6)
         self.check = self.action('Check inputs', self.check_inputs)
         self.run_button = self.action('Run', self.run)
@@ -235,13 +237,38 @@ class VaspRunPage(Gtk.Paned):
             self.status.set_text(str(error))
 
     def run(self, *_):
+        if self.session.preparing or self.session.running():
+            return
         try:
             runner.save_settings(self.preferences())
-            self.session.start(self.folder.get_text(), self.settings(), self.restart.get_active())
+            folder, settings = self.folder.get_text(), self.settings()
+            if self.restart.get_active():
+                self.session.preparing = True
+                self.restart.set_active(False)
+                self.refresh()
+                try:
+                    threading.Thread(target=self.restart_worker, args=(folder, settings), daemon=True).start()
+                except RuntimeError as error:
+                    self.restart_finished(str(error))
+                return
+            self.session.start(folder, settings)
             self.status.set_text('VASP started. A zero exit code alone does not establish convergence.')
             self.refresh()
         except (ValueError, OSError, RuntimeError) as error:
             self.status.set_text(str(error))
+
+    def restart_worker(self, folder, settings):
+        error = None
+        try:
+            self.session.start(folder, settings, restart=True)
+        except Exception as exc:
+            error = str(exc)
+        GLib.idle_add(self.restart_finished, error)
+
+    def restart_finished(self, error):
+        self.session.preparing = False
+        self.session.restart_message = error or ''
+        self.refresh()
 
     def stop(self, *_):
         try:
@@ -272,6 +299,11 @@ class VaspRunPage(Gtk.Paned):
     def refresh(self):
         if not self.alive:
             return False
+        if self.session.preparing:
+            for widget in (self.fields, self.run_button, self.check, self.stop_button, self.open_button):
+                widget.set_sensitive(False)
+            self.status.set_text(tr('Backing up before restart…'))
+            return True
         code = self.session.poll()
         running = self.session.process is not None and code is None
         self.fields.set_sensitive(not running)
@@ -284,7 +316,9 @@ class VaspRunPage(Gtk.Paned):
             self.preview(folder)
             if self.session.process is not None:
                 self.summary.set_text(('Running' if running else 'Finished · exit code ' + str(code)) +
-                                      '\n' + str(self.session.folder) + '\nLog: ' + str(self.session.log))
+                                      '\n' + str(self.session.folder) + '\nLog: ' + str(self.session.log) +
+                                      ('\n' + tr('Backup: %s') % self.session.details['backup']
+                                       if self.session.details.get('backup') else ''))
                 output = self.session.tail()
                 if output != self.last_output:
                     self.output.get_buffer().set_text(output)
@@ -296,6 +330,12 @@ class VaspRunPage(Gtk.Paned):
                                          else 'VASP exited with code ' + str(code) + '. See the output log.')
         except (OSError, ValueError):
             pass
+        if self.session.restart_message is not None:
+            if self.session.restart_message:
+                self.status.set_text(self.session.restart_message)
+            elif running:
+                self.status.set_text('VASP started. A zero exit code alone does not establish convergence.')
+            self.session.restart_message = None
         return True
 
     def open_results(self, *_):

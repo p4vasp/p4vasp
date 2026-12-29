@@ -36,7 +36,8 @@ Choose `vasp_std`, `vasp_gam`, `vasp_ncl` or the matching `.exe`. For these name
 
 - The right side previews POSCAR, then the latest readable CONTCAR, and shows the last 64 KiB of stdout/stderr. A partially written structure leaves the last valid preview visible. This is a current-structure preview, not a full trajectory history.
 - **Stop after ionic step** writes `LSTOP = .TRUE.` to STOPCAR and waits; it does not kill MPI processes immediately. Remove STOPCAR yourself before restarting.
-- Existing OUTCAR/CONTCAR and other results prevent a new run unless **Allow restart here** is explicitly enabled. Restart may replace output files. It does not automatically copy CONTCAR to POSCAR or change ISTART/ICHARG.
+- Existing OUTCAR/CONTCAR and other recognized results block a fresh run. For one restart, select **Allow restart (back up first)** and click **Run**. Checking inputs alone creates no backup. Before launch, p4vasp copies all top-level files in the calculation folder to a new `p4vasp_backups/vasp-<timestamp>-<id>/` there. Subfolders are excluded. Keep enough free space for large files such as WAVECAR, and keep backups containing POTCAR private. Stop other writers first. If copying fails, VASP does not start.
+- The panel and run record show the backup path. VASP still runs in the original directory and may overwrite files there. To start from CONTCAR, prepare POSCAR yourself. Check ISTART and ICHARG before running. Manage older backups manually.
 - **Open results in p4vasp** opens a nonempty vasprun.xml, otherwise CONTCAR or OUTCAR, after the process exits. Exit code 0 means the process returned normally, not that energy/forces or SCF converged.
 - Each launch writes a unique `p4vasp-vasp-*.log` and `.json` record beside the input files. The record includes launch paths/arguments, process counts, PID and observed completion status, not potential contents.
 - One active calculation is allowed per p4vasp process. Switching pages keeps the job running; returning to VASP reconnects to that session. Closing the application does not forcibly terminate the launched process. Automatic reattachment after restarting p4vasp, force-kill/process-tree management, cluster submission and multi-image NEB are not implemented. After closing p4vasp, inspect the folder/log and request a graceful stop by writing STOPCAR there if needed. Final exit metadata is recorded only while the application observes completion.
@@ -44,7 +45,7 @@ Choose `vasp_std`, `vasp_gam`, `vasp_ncl` or the matching `.exe`. For these name
 
 - 右侧优先显示最新可读的 CONTCAR，未生成时显示 POSCAR；下方显示标准输出／错误末尾 64 KiB。结构未写完时保留上一幅有效预览，不是完整轨迹历史。
 - 停止按钮只写 STOPCAR，等当前离子步结束，不强杀 MPI。再次运行前自行删除 STOPCAR。
-- 默认保护已有结果；明确勾选允许重启后才允许覆盖。不会自动把 CONTCAR 换成 POSCAR，也不会修改 ISTART／ICHARG。
+- 默认保护已有结果。勾选 **允许重启（先备份）** 后点击运行，仅本次有效。程序将计算目录顶层文件复制到该目录下独立的 `p4vasp_backups/vasp-<时间>-<编号>/`，不含子目录。备份失败则不启动。请预留足够空间，妥善保管含 POTCAR 的备份。不会自动把 CONTCAR 换成 POSCAR，也不会修改 ISTART／ICHARG。
 - 退出后可打开结果；退出码零不代表科学收敛。日志及 JSON 启动记录保存在计算目录，不包含赝势正文。
 - 一个 p4vasp 进程同时运行一个任务，切换页面不终止；关闭程序也不强杀计算。本版没有跨应用重启自动接管、强杀、集群提交或多图像 NEB 功能。关闭后仍可在计算目录查看日志或手动写 STOPCAR。结束状态只在应用实际观察到退出时记录。
 - 设置保存在当前用户配置目录，git 更新不会覆盖。
