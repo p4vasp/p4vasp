@@ -336,11 +336,22 @@ class RelaxPage(Gtk.Paned):
         self.install_box.hide()
         source_name = str(system.NAME)
         try:
-            source_folder = Path(system.PATH)
+            path = system.PATH
+            source_folder = Path(path).absolute() if path else None
         except Exception:
             source_folder = None
+        restart = None
+        if self.restart.get_active():
+            if source_folder is None or not source_folder.is_dir():
+                from p4vasp.gtk3.file_dialogs import FolderDialog
+                dialog = FolderDialog(self.parent_window(), self.directory or Path.home())
+                dialog.dialog.set_title(tr('Calculation folder'))
+                selected = dialog.run()
+                if not selected:
+                    return None
+                source_folder = Path(selected)
+            restart = (self.result, source_folder)
         self.backend = request['backend']
-        restart = (self.result, source_folder) if self.restart.get_active() else None
         self.restart.set_active(False)
         task = RelaxTask(poscar, request, lambda result, error: GLib.idle_add(
             self.finished, task, result, error, source_name, source_folder), restart=restart)

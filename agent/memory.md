@@ -1,6 +1,6 @@
 # p4vasp maintenance memory
 
-2026-12-29 • [VASP and MLIP restart backups](update_history/update_2026_12_29.md#restart-backups). Shared run_backup.py plus GTK3 pages, RunSession and RelaxTask. macOS 14 tests and three offscreen checks passed, including copy failures, fake VASP and ASE EMT. Real VASP/MPI, production MLIPs and Windows unverified. Local only. Next release needs fresh approval and a minor version bump.
+2026-12-29 • [VASP and MLIP restart backups](update_history/update_2026_12_29.md#restart-backups). Both runners use [simulation-local backups](update_history/update_2026_12_29.md#simulation-local-backups) under p4vasp_backups/ via run_backup.py. MLIP prompts when no source directory is available. Offscreen reruns and nine launcher tests passed after the path change. macOS 14 tests and three offscreen checks passed, including copy failures, fake VASP and ASE EMT. Real VASP/MPI, production MLIPs and Windows unverified. Local only. Next release needs fresh approval and a minor version bump.
 
 2026-12-29 • [VASP panel and MPI detection](update_history/update_2026_12_29.md) on macOS. Fixed sidebar clipping and launcher-dependent fields. Eight core tests and offscreen runner/Tips passed with stand-ins. Real VASP and MPI pending. User approved one push for 1.29.0. Windows release verified per local/release-verification-v1.29.0 (run 52535009015). Further pushes require fresh approval.
 

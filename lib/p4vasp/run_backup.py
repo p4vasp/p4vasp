@@ -7,7 +7,7 @@ import tempfile
 
 
 def snapshot(root, kind, files, texts=None):
-    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    root.mkdir(mode=0o700, exist_ok=True)
     if root.is_symlink():
         raise OSError('Backup directory cannot be a symbolic link: ' + str(root))
     prefix = datetime.now().strftime(kind + '-%Y%m%d-%H%M%S-')
@@ -46,8 +46,9 @@ def backup_mlip(poscar, previous, source):
         if previous['mode'] == 'single point':
             import json
             texts['single-point.json'] = json.dumps(previous, ensure_ascii=False, indent=2)
-    if source and source.is_dir():
-        names = ('relax_mlip.json', 'relax_mlip.traj', 'relax_p4v.json', 'relax_p4v.traj',
-                 'POSCAR_mlip', 'CONTCAR_p4v', 'POSCAR_initial', 'POSCAR')
-        files.extend((p, Path('source')/p.name) for p in source.iterdir() if p.name in names)
-    return snapshot(Path.home()/'.p4vasp'/'backups', 'mlip', files, texts)
+    if source is None or not source.is_dir():
+        raise OSError('Calculation folder does not exist.')
+    names = ('relax_mlip.json', 'relax_mlip.traj', 'relax_p4v.json', 'relax_p4v.traj',
+             'POSCAR_mlip', 'CONTCAR_p4v', 'POSCAR_initial', 'POSCAR')
+    files.extend((p, Path('source')/p.name) for p in source.iterdir() if p.name in names)
+    return snapshot(source/'p4vasp_backups', 'mlip', files, texts)

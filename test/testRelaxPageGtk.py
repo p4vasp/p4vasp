@@ -118,10 +118,19 @@ with patch('p4vasp.run_backup.shutil.copy2', side_effect=OSError('disk full')), 
     assert pump(30, until=lambda: page.task is None)
     call.assert_not_called()
     assert page.result is result and page.save_button.get_sensitive() and 'disk full' in page.status.get_text()
-with patch.object(Path, 'home', return_value=folder):
-    page.restart.set_active(True)
-    task = page.build()
-    assert pump(120, until=lambda: page.task is None)
+from types import SimpleNamespace
+request, poscar, system, description = page.request()
+unsaved = SimpleNamespace(NAME=system.NAME, PATH=None)
+page.restart.set_active(True)
+with patch.object(page, 'request', return_value=(request, poscar, unsaved, description)), patch(
+        'p4vasp.gtk3.file_dialogs.FolderDialog') as chooser:
+    chooser.return_value.run.return_value = None
+    assert page.build() is None and page.result is result and page.task is None
+    chooser.return_value.run.assert_called_once()
+task = page.build()
+assert pump(120, until=lambda: page.task is None)
+assert task.backup.parent == folder/'p4vasp_backups', task.backup
+assert task.backup.name.startswith('mlip-')
 assert task.backup and str(task.backup) in page.summary.get_text(), page.status.get_text()
 assert not previous.exists() and not page.restart.get_active()
 assert (task.backup/'previous'/'relax_mlip.traj').read_bytes() == trajectory
