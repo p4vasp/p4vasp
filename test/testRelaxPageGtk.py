@@ -1,4 +1,4 @@
-"""Models › AI pre-relax (from V2, 1.3.0): real run with ASE's EMT test potential.
+"""Sidebar MLIP (from V2, 1.3.0): real run with ASE's EMT test potential.
 
 Needs a display and a Python with ASE named by P4VASP_SCIENCE_PYTHON (or
 P4VASP_ASE_PYTHON); without ASE the test checks the page and the missing-environment
@@ -21,7 +21,27 @@ from p4vasp.applet import getAppletFrame, applets
 assert Gtk.init_check()[0], 'no display'
 ns = {'__name__': 'relax_test', '__file__': str(ROOT/'p4v.py')}
 exec(compile((ROOT/'p4v.py').read_text().split('\nschedule(init())')[0], str(ROOT/'p4v.py'), 'exec'), ns)
-ns['schedule'](ns['init']())
+# Exercise the real sidebar resource and applet registry without FLTK/X11 or
+# restoring a user's desktop/session setup.
+from p4vasp.gtk3.glade import XML
+from p4vasp.applet import appletfactory, setAppletFrame
+from p4vasp.SystemPM import PoscarSystemPM, systemlist
+systemlist().activate(PoscarSystemPM(str(folder/'POSCAR')))
+frame = ns['Frame']()
+frame.xml = XML(str(ROOT/'data/glade2/frame.glade'), 'frame_box')
+frame.applet_box = frame.xml.get_widget('applet_box')
+frame.toolbar = frame.xml.get_widget('toolbar')
+host = Gtk.OffscreenWindow()
+host.set_default_size(1100, 850)
+host.add(frame.xml.get_widget('frame_box'))
+frame.root_window = host
+setAppletFrame(frame)
+appletfactory().registerApplets()
+applets().notify_on_append.append(lambda repository, applet: frame.showApplet(applet))
+for button in frame.toolbar.get_children():
+    if button.get_name().startswith('astart '):
+        button.connect('clicked', ns['startApplet'], button.get_name().split()[1], frame)
+host.show_all()
 
 
 def pump(t=1.5, until=None):
@@ -39,13 +59,20 @@ def pump(t=1.5, until=None):
 
 pump(5)
 frame = getAppletFrame()
-frame.xml.get_widget('astart p4vasp.applet.ModelsApplet.ModelsApplet').emit('clicked')
+frame.xml.get_widget('astart p4vasp.applet.MlipApplet.MlipApplet').emit('clicked')
 pump(2)
-models = frame.embedded_applet
-assert models.notebook.get_tab_label_text(models.notebook.get_nth_page(6)) == 'AI pre-relax'
-models.notebook.set_current_page(6)
-pump(2)
-page = models.relax_page
+mlip = frame.embedded_applet
+assert type(mlip).__name__ == 'MlipApplet'
+page = mlip.page
+buttons = frame.xml.get_widget('astart p4vasp.applet.MlipApplet.MlipApplet').get_parent().get_children()
+mlip_button = frame.xml.get_widget('astart p4vasp.applet.MlipApplet.MlipApplet')
+tips_button = frame.xml.get_widget('astart p4vasp.applet.HelpApplet.HelpApplet')
+assert buttons.index(mlip_button) + 1 == buttons.index(tips_button)
+assert mlip_button.get_mapped() and mlip_button.get_allocated_width() == tips_button.get_allocated_width()
+shot = os.environ.get('P4VASP_MLIP_SHOT')
+if shot: host.get_pixbuf().savev(shot, 'png', [], [])
+from p4vasp.gtk3.ai_window import MenuWindow
+assert any(c[0] == 'Sidebar › MLIP' for c in MenuWindow()._sidebar())
 assert page.source.get_active_text() == 'POSCAR' or page.chosen_system() is not None, page.source.get_active_text()
 assert page.frame.get_active_id() == 'shown' and page.model.get_active_id() == 'mace-mp-medium'
 assert not page.task_choice.get_visible()

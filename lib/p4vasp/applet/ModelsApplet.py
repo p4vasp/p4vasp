@@ -1,4 +1,4 @@
-"""Lazy single-atom, molecular, bulk, surface, adsorption, NEB and AI pre-relax pages."""
+"""Lazy single-atom, molecular, bulk, surface, adsorption and NEB pages."""
 from p4vasp.applet.Applet import Applet
 from p4vasp.gtk3 import Gtk
 from p4vasp.gtk3.single_atom import SingleAtomPage
@@ -10,7 +10,7 @@ from p4vasp.gtk3.surface import SurfacePage
 # Tab titles (English ids, also used by the AI assistant's window functions) and search words.
 TABS = (('single atom', 'atom isolated'), ('gas phase', 'molecule SMILES'), ('bulk', 'crystal prototype lattice'),
         ('surface', 'slab cleave Miller hkl layers vacuum'), ('adsorption', 'adsorbate site'),
-        ('NEB', 'transition path images'), ('AI pre-relax', 'force field MACE UMA orb-v3 SevenNet MatterSim CHGNet DPA-4 DPA-3 AlphaNet MatRIS relax'))
+        ('NEB', 'transition path images'))
 
 
 class ModelsApplet(Applet):
@@ -69,10 +69,6 @@ class ModelsApplet(Applet):
             from p4vasp.gtk3.neb import NebPage
             content = NebPage()
             self.neb_page = content
-        elif index == 6:
-            from p4vasp.gtk3.relax import RelaxPage
-            content = RelaxPage()
-            self.relax_page = content
         else:
             return
         host = self._page_hosts[index]

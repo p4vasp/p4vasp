@@ -11,9 +11,10 @@ ElectronicApplet appends Density to graphwindowapplet.glade's menubar. It activa
 
 ## Model Manager
 
-The Models toolbar opens ModelsApplet. Its lazy AI pre-relax page builds the
-GTK3 ModelManager expander in Python, below model-specific fields. No Glade
-change is required. The GTK-free mlip_manager module runs subprocesses on a
+The frame.glade sidebar opens MlipApplet directly above Tips. It reuses
+models.glade as a plain host for RelaxPage; ModelsApplet now has six building
+tabs without AI pre-relax. The GTK3 ModelManager expander is built in Python
+below model-specific fields. The GTK-free mlip_manager module runs subprocesses on a
 worker thread. GTK updates use GLib idle callbacks. Check testMlipManager.py,
 testMlipManagerGtk.py, testMlipPresetsGtk.py and testGeneralSettings.py with the latter three offscreen. The model row and manager share the install dialog in gtk3/mlip_folder.py. General settings uses the same folder picker and validation.
 

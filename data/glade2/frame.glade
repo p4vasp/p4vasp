@@ -253,6 +253,14 @@
                 </widget>
               </child>
               <child>
+                <widget class="GtkToolButton" id="astart p4vasp.applet.MlipApplet.MlipApplet">
+                  <property name="visible">True</property>
+                  <property name="label">MLIP</property>
+                  <property name="tooltip">Machine-learned force fields and structure pre-relaxation</property>
+                  <property name="icon">ai_i.png</property>
+                </widget>
+              </child>
+              <child>
                 <widget class="GtkToolButton" id="astart p4vasp.applet.HelpApplet.HelpApplet">
                   <property name="visible">True</property>
                   <property name="label">Tips</property>

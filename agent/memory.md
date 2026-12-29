@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-28 • [MLIP sidebar](update_history/update_2026_12_28.md#mlip-sidebar--mlip-独立侧栏): AI pre-relax moved out of Models to MlipApplet directly above Tips; six Models tabs remain. WSL private Broadway sidebar/EMT save-reopen checks passed; Windows/macOS pending. Included in local unpublished 1.27.1. Next: user restart/test; no push without fresh approval.
+
 2026-12-28 • Local 1.27.1 fixes MLIP bootstrap selecting science Python 3.14 instead of available Conda 3.12. [Diagnosis, WSL Orb CPU install and tests](update_history/update_2026_12_28.md#1271--mlip-install-python-detection--mlip-安装解释器检测). Orb installed and remembered outside checkout; pip check/imports passed. Weights/relaxation and Windows/macOS unverified. Next: user restart/test, push only after fresh approval. Preserve unrelated odpdom/cODP.py and database/setup.xml.
 
 2026-12-28 • User approved one push for [1.27.0](update_history/update_2026_12_28.md). Includes the local 2026-12-27 work through 9130f68. Release metadata and 39 checks passed on macOS. Read-only GitHub verification confirmed branch, successful workflow and published Windows ZIP/checksum. Any further push needs fresh approval.

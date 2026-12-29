@@ -812,7 +812,7 @@ Linux/WSL的该窗口通过GLUT使用X11/GLX，需要有效DISPLAY及GLUT/GLU；
 
 **File → Reload** 或 **F5** 从磁盘重新读取所有打开的文件（计算还在跑时可看新增的离子步）。1.3.0 起：保留 Show 的视角、缩放、当前帧和原子选择；状态栏写出原子数及新增帧数，如 `Reloaded vasprun.xml (32 atoms, 2 new frames)`。若某个体系的初始结构有未保存的编辑（Delete、移动、Build 修改等），先弹出 **Discard changes and reload?**：**Cancel** 保留编辑不读取，**Reload file** 放弃编辑并重新读取。Reload 后撤销记录清空。
 
-## AI 预优化（Models → AI pre-relax，1.3.0 起）
+## AI 预优化（MLIP，1.3.0 起）
 
 选择未安装的模型后，点击旁边的 **Install** 可选择安装路径。**设置 → 常规 → MLIP** 可保存默认路径。请将模型安装在 p4vasp 文件夹之外，以免升级时被删除。展开 **Model Manager**。可安装新环境、连接现有 Python、检查导入、记住权重文件，或申请 UMA 访问并登录。详见[管理器操作指南](mlip-relax-zh.md#在应用内管理模型)。
 

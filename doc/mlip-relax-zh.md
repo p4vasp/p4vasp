@@ -10,7 +10,7 @@
 
 ### 在应用内管理模型
 
-1. 在 **Models → AI pre-relax** 选择模型，展开 **Model Manager（模型管理器）**。EMT 使用 ASE 测试势，无需管理器。点击 **Check** 可测试环境能否导入所需模块，并查看版本和 CUDA 可用性。该检查不会下载权重。
+1. 在 **MLIP** 选择模型，展开 **Model Manager（模型管理器）**。EMT 使用 ASE 测试势，无需管理器。点击 **Check** 可测试环境能否导入所需模块，并查看版本和 CUDA 可用性。该检查不会下载权重。
 2. **安装新环境**。选择未安装的模型，点击旁边的 **Install**。默认在与 p4vasp 同级的 `p4vasp_mlips/environments` 中创建环境。弹窗中可单独修改本次安装路径。要修改全局默认路径，请在 **设置 → 常规 → MLIP** 中选择目录并保存。点击 **Auto** 后保存可恢复默认。请使用 p4vasp 目录以外的可写位置，避免更新时被删除。保留独立安装的基础 Python。选择可信的 Python 3.12 可执行文件，需要 venv 和 pip。Windows 可选择独立安装的 64 位 Python 3.12 的 `python.exe`。默认选择 CPU only。取消勾选使用上游默认软件包，CUDA 还取决于显卡、驱动和所选软件包。点击 **Install**，下载和检查在后台执行，可取消。需要网络和数 GB 空间，MatRIS 还需要 Git。具体模型在 Windows 上是否可用取决于上游提供的软件包。
    安装器会检测 Python 3.12、venv/ensurepip 及基础解释器位置，并查找常见或已登记的 Conda 环境。科学环境可能使用其他 Python 版本，不能直接用来安装模型；找不到兼容解释器时留空，请手动选择。
 3. **使用已安装环境**。选择对应环境的 `bin/python` 或 `Scripts/python.exe`，点击 **Use existing**。验证通过才会切换。只有安装包与模块通过检查后才会启用新安装。首次预优化可能还需要下载权重。
@@ -51,7 +51,7 @@ bash install/install-mlip.sh fairchem --cpu   # → .venv-fairchem（Meta UMA）
 
 ### 模型和文件
 
-在 **Models → AI pre-relax** 选择 Model。默认仍为 MACE-MP medium。下表列出新增选项。带文件的模型可点击 Browse… 或输入完整路径。仅加载可信来源的模型文件，部分权重和编译文件可能执行代码。权重不随 p4vasp 发布，使用前请查看各模型的许可、适用元素和训练数据。
+在 **MLIP** 选择 Model。默认仍为 MACE-MP medium。下表列出新增选项。带文件的模型可点击 Browse… 或输入完整路径。仅加载可信来源的模型文件，部分权重和编译文件可能执行代码。权重不随 p4vasp 发布，使用前请查看各模型的许可、适用元素和训练数据。
 
 | --model | 安装参数 | 使用的模型或所需文件 |
 |---|---|---|

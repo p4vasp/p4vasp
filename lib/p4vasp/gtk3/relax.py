@@ -1,4 +1,4 @@
-"""Models › AI pre-relax: relax a structure with a machine-learned force field (`p4v relax`).
+"""Sidebar MLIP: relax a structure with a machine-learned force field (`p4v relax`).
 
 Same as V2 建模 · 预优化 (since 1.3.0): the structure of an open system (the frame
 shown in Show, its initial or its final structure) is relaxed in the background by

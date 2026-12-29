@@ -99,14 +99,14 @@ TOPICS = {
         'To generate with another library just once, replace PATH below. The saved default stays unchanged.\np4v pp --library PATH --poscar POSCAR'),
     'mlip-manager': (
         'Model Manager',
-        'In Models → AI pre-relax select a model and expand Model Manager. Choose a trusted Python 3.12 and click Install, or select a model environment’s Python and click Use existing.',
+        'In MLIP select a model and expand Model Manager. Choose a trusted Python 3.12 and click Install, or select a model environment’s Python and click Use existing.',
         'Settings → General → MLIP sets the default folder. Install lets you choose a different folder for one installation. Keep MLIPs outside p4vasp to protect them during updates.',
         'Check tests imports and shows versions. Reset clears the saved Python path and keeps files on disk.',
         'For DPA or AlphaNet browse for the required files, then choose Remember files. Forget files clears only the saved paths.',
         'For UMA request access and create a read token. After approval, use the masked field, Sign in and Check access. Hugging Face stores the token on this computer. Never paste it into chat. See /help uma.'),
     'mlip': (
         'Pre-relax a POSCAR with an MLIP',
-        'Open POSCAR, then Models → AI pre-relax. Choose the structure, frame and model. Check the model’s training domain and license. EMT is for testing.',
+        'Open POSCAR, then MLIP. Choose the structure, frame and model. Check the model’s training domain and license. EMT is for testing.',
         'On Linux or macOS run the matching installer from the checkout with Python 3.12. For CPU only, append --cpu. Windows needs an external model environment.\nbash install/install-mlip.sh chgnet',
         'Select a force threshold and step limit, then Start pre-relax. For slabs keep the cell fixed. Selective Dynamics F F F keeps an atom fixed. Save to a new folder… writes a relaxed POSCAR.',
         'In a terminal run one example per calculation folder. Use /help mlip-files for DPA and AlphaNet, /help uma for UMA and /help slurm for clusters.\np4v relax POSCAR --model chgnet',
@@ -118,7 +118,7 @@ TOPICS = {
         'For playback and convergence checks see /help mlip-control. Confirm the final structure with VASP.'),
     'mlip-files': (
         'DPA and AlphaNet checkpoints',
-        'In Models → AI pre-relax choose the model and browse for trusted files. Install deepmd for both DPA models or alphanet for AlphaNet. Replace example paths with your files.\nbash install/install-mlip.sh deepmd',
+        'In MLIP choose the model and browse for trusted files. Install deepmd for both DPA models or alphanet for AlphaNet. Replace example paths with your files.\nbash install/install-mlip.sh deepmd',
         'DPA-3 needs a frozen .pth for your chosen branch.\np4v relax POSCAR --model dpa-3 --checkpoint solid3.pth',
         'DPA-4 needs a .pt2 frozen for the target device and runtime. See doc/mlip-relax-zh.md for freezing commands.\np4v relax POSCAR --model dpa-4 --checkpoint solid4.pt2',
         'AlphaNet needs a .ckpt or .pt and its matching JSON configuration.\np4v relax POSCAR --model alphanet --checkpoint model.ckpt --config model.json'),
@@ -130,7 +130,7 @@ TOPICS = {
         'Paste the token only at the private terminal prompt. On Windows use hf auth login inside the external FAIR Chemistry environment.\n.venv-fairchem/bin/hf auth login',
         'Check the account. For 401 or 403 errors also verify model approval and token permissions.\n.venv-fairchem/bin/hf auth whoami',
         'Test a bulk POSCAR while online. This single point caches the weights without moving atoms.\np4v relax POSCAR --model uma-s-1p1 --task omat --single',
-        'In Models → AI pre-relax select UMA s-1p1 and set Task. Use omat for bulk, oc20 for surfaces with adsorbates, omol for molecules, odac for MOFs or omc for molecular crystals.\np4v relax POSCAR --model uma-s-1p1 --task omat',
+        'In MLIP select UMA s-1p1 and set Task. Use omat for bulk, oc20 for surfaces with adsorbates, omol for molecules, odac for MOFs or omc for molecular crystals.\np4v relax POSCAR --model uma-s-1p1 --task omat',
         'For a surface with adsorbates keep the cell fixed.\np4v relax POSCAR --model uma-s-1p1 --task oc20'),
     'mlip-control': (
         'Replay MLIP results in Control',
