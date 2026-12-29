@@ -514,11 +514,10 @@ class Frame(SystemListListener):
         allcodes.connect("activate",self.show_community_dialog)
         communitymenu.add(allcodes)
         communityitem.show_all()
-        # Tutorials after Community: links to www.bigbrosci.com / www.bigbrosci.cn.
-        from p4vasp.gtk3.community import TUTORIAL_LABEL
-        item=gtk.MenuItem(TUTORIAL_LABEL)
-        item.set_name(TUTORIAL_LABEL)
-        item.connect("activate",self.show_tutorial)
+        # Tips replaces Tutorials after Community and includes its website links.
+        item=gtk.MenuItem('Tips')
+        item.set_name('Tips')
+        item.connect("activate",startApplet,'p4vasp.applet.HelpApplet.HelpApplet',self)
         self.menubar.add(item)
         item.show()
 
@@ -804,10 +803,6 @@ class Frame(SystemListListener):
     def show_contact(self,label,contacts):
         from p4vasp.gtk3.community import open_contacts
         return open_contacts(self.root_window,label,contacts)
-
-    def show_tutorial(self,*arg):
-        from p4vasp.gtk3.community import open_tutorial
-        return open_tutorial(self.root_window)
 
     def show_community_dialog(self,*arg):
         from p4vasp.gtk3.community import show_community

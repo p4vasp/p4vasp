@@ -1,4 +1,4 @@
-"""Sidebar "Tips": how to use p4vasp, shown in the main window.
+"""Top-menu Tips: how to use p4vasp, shown in the main window.
 
 Mouse and keyboard in the structure views, the main buttons, and the p4v
 command-line tools and scripts.  The text is kept here as data (SECTIONS),
@@ -6,6 +6,7 @@ so a test can check it against the code; commands have a Copy button.
 """
 from p4vasp.gtk3 import Gtk, Gdk
 from p4vasp.ai.guide import TOPICS
+from p4vasp.gtk3.community import WEBSITES
 from p4vasp.i18n import tr
 from gi.repository import Pango
 
@@ -21,6 +22,7 @@ GETTING_STARTED_SETTINGS = (
 # (title, kind, rows): keys, overview and commands use two columns.
 # Text sections contain standalone paragraphs.
 SECTIONS = [
+    ("Website", "links", WEBSITES),
     ("Getting started", "overview", [
         ("Show", "3D structure."),
         ("Control", "View, repeats, sphere size, XDATCAR playback."),
@@ -29,6 +31,7 @@ SECTIONS = [
         ("Analysis", "DOS, convergence, vibrations, STM and the other tools."),
         ("AI chat", "A summary to paste into a chat."),
         ("Models", "Build bulk, surfaces, molecules, adsorption and NEB images."),
+        ("MLIP", "Pre-relax structures with machine-learned force fields."),
     ]),
     ("Mouse in the structure view", "keys", [
         ("Left drag", "Rotate"),
@@ -145,6 +148,17 @@ class HelpPage(Gtk.Box):
             label = Gtk.Label(xalign=0); label.set_markup('<b>%s</b>' % heading)
             label.get_style_context().add_class('analysis-heading')
             body.pack_start(label, False, False, 0)
+            if kind == 'links':
+                self.website_links = []
+                for url, text in rows:
+                    row = Gtk.Box(spacing=6)
+                    link = Gtk.LinkButton.new_with_label(url, text)
+                    link.set_halign(Gtk.Align.START)
+                    self.website_links.append(link)
+                    row.pack_start(link, True, True, 0)
+                    row.pack_end(copy_button(url), False, False, 0)
+                    body.pack_start(row, False, False, 0)
+                continue
             if kind == 'guide':
                 for topic in rows:
                     title, *steps = TOPICS[topic]

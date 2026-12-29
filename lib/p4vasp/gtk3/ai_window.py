@@ -20,7 +20,7 @@ def _name(item):
 # Sidebar buttons ("astart <applet class>") by English id, whatever the interface language.
 SIDEBAR = {'StructureWindowApplet': 'Show', 'StructureWindowControlApplet': 'Control', 'BuilderApplet': 'Build',
            'IncarApplet': 'INCAR', 'AnalysisApplet': 'Analysis', 'ChatContextApplet': 'AI chat',
-           'ModelsApplet': 'Models', 'MlipApplet': 'MLIP', 'HelpApplet': 'Tips'}
+           'ModelsApplet': 'Models', 'MlipApplet': 'MLIP'}
 
 
 class MenuWindow:

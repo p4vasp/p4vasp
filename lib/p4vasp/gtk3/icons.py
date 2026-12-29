@@ -425,7 +425,7 @@ DRAW = {name[5:]: function for name, function in globals().items() if name.start
 
 # Main-window sidebar buttons (by label) and structure-toolbar buttons (by widget name).
 SIDEBAR = {'Open': 'open', 'Show': 'show', 'Control': 'control', 'Build': 'build', 'INCAR': 'incar',
-           'Analysis': 'analysis', 'AI chat': 'ai', 'Models': 'models', 'MLIP': 'ai', 'Tips': 'help',
+           'Analysis': 'analysis', 'AI chat': 'ai', 'Models': 'models', 'MLIP': 'ai',
            # DOS+bands, Vibrations and STM moved into the Analysis page (2026-12-11)
            'DOS+bands': 'dos', 'Vibrations': 'vibrations', 'STM': 'stm'}
 TOOLBAR = {'front_button': 'front', 'bottom_button': 'bottom', 'ortho_button': 'ortho',

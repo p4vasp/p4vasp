@@ -4,7 +4,7 @@
 
 ## 1. 启动与认识窗口
 
-开发版中，顶部左侧 System 切换系统，右侧 Selection 输入原子选择，两者共用一行。系统名过长时悬停查看完整路径。左侧 Tips → p4v pp — POTCAR commands 可一键复制[赝势命令](potcar-zh.md)。
+开发版中，顶部左侧 System 切换系统，右侧 Selection 输入原子选择，两者共用一行。系统名过长时悬停查看完整路径。顶部 Tips → p4v pp — POTCAR commands 可一键复制[赝势命令](potcar-zh.md)。
 
 **About → Acknowledgment** 打开只读致谢表，列为 Who、QQ号、Donate、Suggestion、Date，按 Date 从早到晚排列，记录捐款支持和问题／建议贡献；没有提供的项目留空，Close 关闭。名单保存在 `data/acknowledgments.json`，本次按用户提供的信息录入。
 
@@ -119,9 +119,9 @@ Show的Shift＋左键框选属于结构编辑功能，振动预览不增加框�
 | Build / Edit → Builder | 编辑晶格、原子坐标和选择性动力学标记 |
 | INCAR / Edit → INCAR generator | 按预设和自定义参数生成 INCAR。最上面的 **Standard sections (VASP basics)** 是 VASP 基本参数，每项后列出全部 tag：Start-up（PREC、ISTART、ICHARG、GGA）、**Electronic steps**（ISPIN、ENCUT、NELM、EDIFF、LREAL、ALGO）、Ionic steps（EDIFFG、NSW、IBRION、POTIM、ISIF、ISYM）、Smearing（ISMEAR、SIGMA）；Electronic steps 和 Smearing 默认勾选（1.14.2 起），**Refresh** 恢复这一默认；要改数值（如 `ALGO = Normal`、`NELM = 200`）写在右侧 Custom parameters，自定义值优先 |
 | Models | 单原子、气相、体相、表面、吸附建模和 NEB 图像插值（见 [neb-zh.md](neb-zh.md)） |
-| Tips（左侧最下） | Getting started 用两列表格说明左侧按钮。另有鼠标与键盘操作、从终端打开文件、命令行工具（p4v energy 等，可一键 Copy）、bin/ 与 install/ 脚本 |
+| Tips（顶部，Community 右侧） | Getting started 用两列表格说明左侧按钮。另有鼠标与键盘操作、从终端打开文件、命令行工具（p4v energy 等，可一键 Copy）、bin/ 与 install/ 脚本 |
 | Analysis（左侧按钮 / 顶部菜单） | 结果分析统一入口：DOS+bands、收敛、Vibrations、STM 等（见下） |
-| Settings → General / Elements | General：POTCAR 库文件夹、默认球大小、晶胞线宽 Cell line width（1.14.0 起，默认 2 px）、外观主题（Light／Dark／Follow system）与强调色 Accent color（Blue、Pink、Purple、Green、Orange、Teal，改变按钮高亮、侧栏底色、工具栏图标、选中原子与 3D 背景色调；侧栏彩色方块图标不变）、图标风格 Icons（1.10.0 起：Modern 现代版为现在的图标，Classic 怀旧版为 p4vasp 原来的图片，AI chat 与 Tips 两个原版没有的按钮用同风格新画的图（1.13.2）；保存后左侧栏立即更换，工具栏在页面或窗口再次打开时更换）、建议标记 Suggestion marks（1.13.0 起，默认打开：根据用户建议开发的功能旁显示 ⓘ）、界面语言 Language（English、简体中文、繁體中文、Español、हिन्दी、العربية、Français、Português、Русский、日本語、Deutsch，重启 p4vasp 后生效，阿拉伯语为自右向左布局；环境变量 `P4VASP_LANGUAGE=zh_CN`、`zh_TW`、`ja` 等或 `en` 可临时覆盖；译文在 `data/i18n/<代码>.json`）；Elements：周期表及个人元素／赝势默认设置 |
+| Settings → General / Elements | General：POTCAR 库文件夹、默认球大小、晶胞线宽 Cell line width（1.14.0 起，默认 2 px）、外观主题（Light／Dark／Follow system）与强调色 Accent color（Blue、Pink、Purple、Green、Orange、Teal，改变按钮高亮、侧栏底色、工具栏图标、选中原子与 3D 背景色调；侧栏彩色方块图标不变）、图标风格 Icons（1.10.0 起：Modern 现代版为现在的图标，Classic 怀旧版为 p4vasp 原来的图片，AI chat 与 MLIP 两个原版没有的按钮用同风格新画的图（1.13.2）；保存后左侧栏立即更换，工具栏在页面或窗口再次打开时更换）、建议标记 Suggestion marks（1.13.0 起，默认打开：根据用户建议开发的功能旁显示 ⓘ）、界面语言 Language（English、简体中文、繁體中文、Español、हिन्दी、العربية、Français、Português、Русский、日本語、Deutsch，重启 p4vasp 后生效，阿拉伯语为自右向左布局；环境变量 `P4VASP_LANGUAGE=zh_CN`、`zh_TW`、`ja` 等或 `en` 可临时覆盖；译文在 `data/i18n/<代码>.json`）；Elements：周期表及个人元素／赝势默认设置 |
 | Database → Databases／Useful tools／Useful links | 在线数据库导航、常用工具、常用链接（交流二维码见 Community 菜单） |
 | File → Save system as | 保存当前系统的初始／Build 结构等内容 |
 
@@ -219,7 +219,7 @@ DOSCAR按独立总DOS文件读取，可没有POSCAR／INCAR；费米能从DOSCAR
 
 ## 4. 调整视角与显示
 
-鼠标与键盘操作说明（X 标记、Space、Shift 拖框、旋转／平移／缩放、方向键移动等）在左侧 **Tips** 页。2026-12-11 起结构视图上不再弹出黑色说明框。
+鼠标与键盘操作说明（X 标记、Space、Shift 拖框、旋转／平移／缩放、方向键移动等）在顶部 **Tips** 页。2026-12-11 起结构视图上不再弹出黑色说明框。
 
 以下鼠标操作在独立模型窗口内进行：
 
@@ -674,7 +674,7 @@ p4vasp 每天一次（启动几秒后）在 GitHub 查最新版本 tag。有新�
 
 ### Community（About 右侧的菜单）
 
-顶部菜单栏 About 右侧是 **Community** 菜单（2026-12-15 起从 About 中移出）：**QQ群**、**微信群** 点击后直接弹出对应二维码（QQ群 并排显示 p4vasp 群 1131610080、大师兄科研群-VI 1140206432 和大师兄科研群-I 217821116，各带“复制群号”；微信群为作者微信），**All QR codes** 显示全部二维码。Community 内的 **公众号** 直接弹出微信公众号二维码。菜单栏上的 **Tutorials** 弹出作者网站链接 www.bigbrosci.com 和 www.bigbrosci.cn（国内访问），点击用默认浏览器打开 p4vasp 使用教程。打开 **Community → All QR codes**（2026-12-11 前位于 Database → Resources → Help and Support，2026-12-15 前位于 About → Community），可在三列两行中同时查看 p4vasp QQ群、大师兄科研群-VI、大师兄科研群-I、微信、微信公众号和百度网盘下载二维码。点击二维码打开大图，可选择适应窗口、100%、缩放或查看原图；大图可滚动，关闭按钮在底部。QQ群号1131610080可直接复制，微信显示的是昵称BigBroSci。
+顶部菜单栏 About 右侧是 **Community** 菜单（2026-12-15 起从 About 中移出）：**QQ群**、**微信群** 点击后直接弹出对应二维码（QQ群 并排显示 p4vasp 群 1131610080、大师兄科研群-VI 1140206432 和大师兄科研群-I 217821116，各带“复制群号”；微信群为作者微信），**All QR codes** 显示全部二维码。Community 内的 **公众号** 直接弹出微信公众号二维码。菜单栏上的 **Tips** 合并原 Tutorials，打开操作说明页；顶部 Website 提供 www.bigbrosci.com 和 www.bigbrosci.cn（国内访问）的可点击教程链接及 Copy 按钮。左侧不再保留 Tips 按钮。打开 **Community → All QR codes**（2026-12-11 前位于 Database → Resources → Help and Support，2026-12-15 前位于 About → Community），可在三列两行中同时查看 p4vasp QQ群、大师兄科研群-VI、大师兄科研群-I、微信、微信公众号和百度网盘下载二维码。点击二维码打开大图，可选择适应窗口、100%、缩放或查看原图；大图可滚动，关闭按钮在底部。QQ群号1131610080可直接复制，微信显示的是昵称BigBroSci。
 
 Linux/Windows 使用程序自带的开源中文字体，仅在本程序内加载；macOS 使用系统中文字体，避免调用不兼容的 Fontconfig 后端。无需手动安装字体。图片在 `figures/`，更换方法见该目录 README。图片来源为维护者提供，手机扫码及二维码有效期需实际确认。
 

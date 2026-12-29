@@ -226,10 +226,10 @@ for label, cls in (('Energy convergence', 'EnergyConvergenceApplet'), ('DOS + ba
     assert type(frame.embedded_applet).__name__ == cls, (label, type(frame.embedded_applet).__name__)
 print('PASS Analysis page: sidebar, grouped cards, file hints and opening tools')
 
-# 7. Sidebar Tips page: mouse/keyboard, tools and scripts, all real
+# 7. Top-menu Tips page: mouse/keyboard, tools and scripts, all real
 from p4vasp.gtk3.help_page import SECTIONS
 from p4vasp.vasp_tools_launcher import COMMANDS
-frame.xml.get_widget('astart p4vasp.applet.HelpApplet.HelpApplet').emit('clicked'); pump(2)
+frame.getMenuItem(['Tips']).activate(); pump(2)
 assert type(frame.embedded_applet).__name__ == 'HelpApplet'
 page = frame.embedded_applet.page
 titles = [t for t, _, _ in SECTIONS]
@@ -239,9 +239,9 @@ for needed in ('Mouse in the structure view', 'Keyboard in the structure view',
 rows = {t: r for t, _, r in SECTIONS}
 overview = page.getting_started_grid
 assert overview.get_mapped()
-assert [overview.get_child_at(0, row).get_text() for row in range(7)] == [
-    'Show', 'Control', 'Build', 'INCAR', 'Analysis', 'AI chat', 'Models']
-assert len(overview.get_children()) == 14
+assert [overview.get_child_at(0, row).get_text() for row in range(8)] == [
+    'Show', 'Control', 'Build', 'INCAR', 'Analysis', 'AI chat', 'Models', 'MLIP']
+assert len(overview.get_children()) == 16
 assert overview.get_child_at(1, 0).get_text() == '3D structure.'
 tools = [c.split()[1] for c, _ in rows['Command-line tools (no window)'] if c.startswith('p4v ')]
 known = set(COMMANDS) | {'tools', 'pp', 'relax', 'bulk', 'DOSCAR', 'POSCAR'}
@@ -265,7 +265,7 @@ assert about == ['About p4vasp', 'License agreement', 'Acknowledgment', 'Check f
 # Community is its own menu right of About (2026-12-15): QQ群, 微信群, All QR codes.
 names = [i.get_name() for i in frame.menubar.get_children()]
 i = names.index('About')
-assert names[i:i+3] == ['About', 'Community', 'Tutorials'] and '公众号' not in names, names   # an Update item may follow
+assert names[i:i+3] == ['About', 'Community', 'Tips'] and '公众号' not in names, names   # an Update item may follow
 inside = [i.get_name() for i in frame.getMenuItem(['Community']).get_submenu().get_children()]
 assert inside[:3] == ['QQ群', '微信群', '公众号'] and inside[-1] == 'All QR codes' and len(inside) == 5, inside
 before = set(Gtk.Window.list_toplevels())
@@ -316,21 +316,12 @@ for path, expect in ((['Community', '公众号'], ['微信公众号']), (['Commu
         Gdk.pixbuf_get_from_window(v, 0, 0, v.get_width(), v.get_height()).savev(os.environ['P4V_SHOT']+'/qq.png', 'png', [], [])
     window.response(Gtk.ResponseType.CLOSE); pump(.3)
 print('PASS 公众号 and Community › QQ群 / 微信群 open their QR codes')
-item = frame.getMenuItem(['Tutorials'])
+item = frame.getMenuItem(['Tips'])
 assert item.get_submenu() is None
-before = set(Gtk.Window.list_toplevels())
 item.activate(); pump(.8)
-new = [w for w in Gtk.Window.list_toplevels() if w not in before and isinstance(w, Gtk.Dialog) and w.get_visible()]
-assert len(new) == 1, new
-uris = [l.get_uri() for l in new[0].links]
-assert uris == ['https://www.bigbrosci.com', 'https://www.bigbrosci.cn'], uris
-assert all(l.get_mapped() for l in new[0].links)
-if os.environ.get('P4V_SHOT'):
-    pump(.5); w = frame.root_window.get_window()
-    Gdk.pixbuf_get_from_window(w, 0, 0, w.get_width(), 60).savev(os.environ['P4V_SHOT']+'/menubar.png', 'png', [], [])
-    v = new[0].get_window()
-    Gdk.pixbuf_get_from_window(v, 0, 0, v.get_width(), v.get_height()).savev(os.environ['P4V_SHOT']+'/tutorial.png', 'png', [], [])
-new[0].response(Gtk.ResponseType.CLOSE); pump(.3)
-print('PASS Tutorials menu bar item opens the bigbrosci.com / bigbrosci.cn links')
+page = frame.embedded_applet.page
+assert [l.get_uri() for l in page.website_links] == ['https://www.bigbrosci.com', 'https://www.bigbrosci.cn']
+assert all(l.get_mapped() for l in page.website_links)
+print('PASS Tips menu bar item includes the bigbrosci.com / bigbrosci.cn links')
 print('PASS: convergence plots, fit-then-redraw, VAC panel, Analysis menu and page, Tips page, Database and About menus')
 os._exit(0)

@@ -66,9 +66,8 @@ assert type(mlip).__name__ == 'MlipApplet'
 page = mlip.page
 buttons = frame.xml.get_widget('astart p4vasp.applet.MlipApplet.MlipApplet').get_parent().get_children()
 mlip_button = frame.xml.get_widget('astart p4vasp.applet.MlipApplet.MlipApplet')
-tips_button = frame.xml.get_widget('astart p4vasp.applet.HelpApplet.HelpApplet')
-assert buttons.index(mlip_button) + 1 == buttons.index(tips_button)
-assert mlip_button.get_mapped() and mlip_button.get_allocated_width() == tips_button.get_allocated_width()
+assert frame.xml.get_widget('astart p4vasp.applet.HelpApplet.HelpApplet') is None
+assert buttons[-1] is mlip_button and mlip_button.get_mapped()
 shot = os.environ.get('P4VASP_MLIP_SHOT')
 if shot: host.get_pixbuf().savev(shot, 'png', [], [])
 from p4vasp.gtk3.ai_window import MenuWindow

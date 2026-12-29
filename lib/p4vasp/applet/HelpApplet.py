@@ -1,10 +1,10 @@
-"""Sidebar "Tips": mouse, keyboard, command-line tools and scripts."""
+"""Top-menu Tips: tutorials, mouse, keyboard, command-line tools and scripts."""
 from p4vasp.applet.Applet import Applet
 from p4vasp.gtk3.help_page import HelpPage
 
 
 class HelpApplet(Applet):
-    menupath=None   # About > ... stays in the menu; this page is the sidebar Tips
+    menupath=None   # Frame creates the top-level Tips shortcut after Community.
 
     def __init__(self):
         super().__init__()

@@ -32,8 +32,11 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.27.1] - 2026-12-28
 
-- Move AI pre-relax from Models to a dedicated **MLIP** sidebar button directly above Tips; update AI navigation and guides.
-- 将 AI 预优化从 Models 移到 Tips 上方独立的 **MLIP** 侧栏按钮，同步助手导航及操作指南。
+- Merge Tips and Tutorials into the top-menu Tips action after Community, including clickable/copyable website links; remove Tips from the sidebar.
+- 合并 Tips 与 Tutorials：顶部 Community 右侧的 Tips 打开含教程网站及复制按钮的帮助页，移除左侧 Tips 按钮。
+
+- Move AI pre-relax from Models to a dedicated **MLIP** sidebar button; update AI navigation and guides.
+- 将 AI 预优化从 Models 移到独立的 **MLIP** 侧栏按钮，同步助手导航及操作指南。
 
 - Fix MLIP installation selecting an incompatible science Python. Detect and check Python 3.12, including existing Conda environments, before filling the installer field; report the selected version on a mismatch.
 - 修复 MLIP 安装误选不兼容的科学环境 Python：自动检测并验证 Python 3.12（包括已有 Conda 环境），版本不符时显示实际版本。

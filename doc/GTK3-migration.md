@@ -9,9 +9,16 @@ WAVECAR mode shares the Density page. wave_header.py reads fixed-size records wi
 ElectronicApplet appends Density to graphwindowapplet.glade's menubar. It activates the same Analysis menu item as the Electronic structure card. DensityExportApplet reuses the empty analysis.glade host. gtk3/density_export.py launches the ASE worker via density_launcher.py on a background thread. Run testDensityExport.py with the science interpreter and testDensityExportGtk.py and testLocalDosGtk.py with GTK offscreen.
 
 
+## Tips and tutorials
+
+The top-level Tips action after Community opens HelpApplet in the main area.
+frame.glade has no Tips sidebar button. HelpPage includes the existing tutorial
+WEBSITES from community.py as clickable links and copy buttons. Check
+testTipsGtk.py on a private offscreen GTK backend.
+
 ## Model Manager
 
-The frame.glade sidebar opens MlipApplet directly above Tips. It reuses
+The frame.glade sidebar opens MlipApplet as its last button. It reuses
 models.glade as a plain host for RelaxPage; ModelsApplet now has six building
 tabs without AI pre-relax. The GTK3 ModelManager expander is built in Python
 below model-specific fields. The GTK-free mlip_manager module runs subprocesses on a
