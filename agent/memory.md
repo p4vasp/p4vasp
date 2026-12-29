@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-28 • [Compact MLIP controls](update_history/update_2026_12_28.md#compact-installed-mlip-controls--已安装模型的精简控件): detected environments hide Install/Use existing and setup inputs, retain Check/Reset and backend-specific controls. WSL offscreen manager plus 10 core/5 version checks passed; model operations mocked, Windows/macOS pending. Local unpublished 1.27.1; no push approval.
+
 2026-12-28 • [Tips/Tutorials merged](update_history/update_2026_12_28.md#tips-and-tutorials--合并提示与教程): top-menu Tips after Community opens HelpApplet with both tutorial website links and Copy. No sidebar Tips; MLIP is last. WSL private Broadway testTipsGtk and screenshot verified; native/Windows/macOS pending. Local unpublished 1.27.1; push requires fresh approval.
 
 2026-12-28 • [MLIP sidebar](update_history/update_2026_12_28.md#mlip-sidebar--mlip-独立侧栏): AI pre-relax moved out of Models to MlipApplet directly above Tips; six Models tabs remain. WSL private Broadway sidebar/EMT save-reopen checks passed; Windows/macOS pending. Included in local unpublished 1.27.1. Next: user restart/test; no push without fresh approval.

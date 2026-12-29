@@ -65,6 +65,7 @@ class ModelManager(Gtk.Expander):
         self.install = button('Install', lambda: self.start('install'))
         self.install.set_no_show_all(True)
         self.use = button('Use existing', lambda: self.start('connect'))
+        self.use.set_no_show_all(True)
         self.setup.add(line(self.cpu, self.install, self.use))
         self.setup.add(note('Install downloads packages into a new private environment. Allow several GB.'))
         self.controls.add(self.setup)
@@ -106,8 +107,10 @@ class ModelManager(Gtk.Expander):
         self.override = ENVIRONMENTS[self.backend][0]
         overridden = bool(os.environ.get(self.override))
         python = find_python(self.backend)
-        self.page.install_model.set_visible(not python and not overridden)
-        self.install.set_visible(bool(python) and not overridden)
+        needs_setup = not python and not overridden
+        self.page.install_model.set_visible(needs_setup)
+        self.install.set_visible(needs_setup)
+        self.use.set_visible(needs_setup)
         self.path.set_text(python or '')
         self.path.set_tooltip_text(python)
         self.current.set_visible(bool(python))
@@ -115,7 +118,7 @@ class ModelManager(Gtk.Expander):
         self.set_label(tr('Model Manager') + ' · ' + self.backend + ' · ' + state)
         self.status.set_text(self.override if overridden else (
             tr('Check verifies imports without downloading weights.') if python else tr('Choose Install or Use existing.')))
-        self.setup.set_visible(not overridden)
+        self.setup.set_visible(needs_setup)
         self.files.set_visible(self.model in CHECKPOINTS)
         self.uma.set_visible(self.backend == 'fairchem')
         self.forget.set_sensitive(not overridden and bool(manager.selected_python(self.backend)))

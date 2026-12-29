@@ -32,6 +32,9 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.27.1] - 2026-12-28
 
+- Hide MLIP installation/connection controls once an environment is detected; retain Check, Reset and model-specific controls.
+- 检测到 MLIP 环境后隐藏安装及连接控件，保留 Check、Reset 与模型专用控件。
+
 - Merge Tips and Tutorials into the top-menu Tips action after Community, including clickable/copyable website links; remove Tips from the sidebar.
 - 合并 Tips 与 Tutorials：顶部 Community 右侧的 Tips 打开含教程网站及复制按钮的帮助页，移除左侧 Tips 按钮。
 

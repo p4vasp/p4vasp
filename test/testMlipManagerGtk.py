@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     end = time.monotonic() + .3
     pump(lambda: time.monotonic() > end)
     assert m.uma.get_mapped() and not m.token.get_visibility()
-    assert page.install_model.get_allocated_width() > 10 and not m.install.get_visible()
+    assert page.install_model.get_allocated_width() > 10 and m.install.get_mapped()
     assert not m.files.get_visible()
     if os.getenv('P4VASP_MANAGER_SCREENSHOT'):
         host.get_pixbuf().savev(os.environ['P4VASP_MANAGER_SCREENSHOT'], 'png', [], [])
@@ -49,7 +49,10 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         m.use.clicked()
         assert not page.build_button.get_sensitive()
         pump(lambda: not m.job)
-    assert m.install.get_visible() and not page.install_model.get_visible()
+    assert not m.install.get_visible() and not m.use.get_visible() and not page.install_model.get_visible()
+    assert not m.setup.get_visible() and m.current.get_mapped() and m.check.get_mapped()
+    host.show_all()
+    assert not m.setup.get_visible() and not m.install.get_visible() and not m.use.get_visible()
     assert m.path.get_text() == sys.executable and m.login.get_sensitive()
     with patch.object(setup.Operation, 'auth', return_value='verified') as auth:
         m.token.set_text('placeholder')
@@ -60,6 +63,18 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     assert 'placeholder' not in setup.settings_path().read_text()
     m.forget.clicked()
     assert setup.selected_python('fairchem') is None
+    assert m.setup.get_visible() and m.use.get_visible() and m.install.get_visible()
+    # Auto-detected environments and explicit overrides have the same compact UI.
+    with patch('p4vasp.gtk3.mlip_manager.find_python', return_value=sys.executable):
+        m.refresh()
+        assert m.current.get_mapped() and not m.setup.get_visible()
+        assert not m.install.get_visible() and not m.use.get_visible() and not page.install_model.get_visible()
+        assert m.check.get_mapped() and not m.forget.get_sensitive()
+    with patch.dict(os.environ, P4VASP_FAIRCHEM_PYTHON=sys.executable):
+        m.refresh()
+        assert not m.setup.get_visible() and not m.install.get_visible() and not m.use.get_visible()
+        assert m.current.get_mapped() and m.check.get_mapped()
+    m.refresh()
     page.model.set_active_id('dpa-3')
     assert m.files.get_visible() and not m.uma.get_visible()
     path = Path(tmp)/'frozen.pth'

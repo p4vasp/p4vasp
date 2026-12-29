@@ -30,6 +30,12 @@ venv/ensurepip and a persistent base location, including common and registered
 Conda environments. Do not substitute the science interpreter merely because
 it exists; it may use a different Python version.
 
+ModelManager.refresh hides setup, both install buttons and Use existing when
+find_python detects an environment. Keep current-path/Check/Reset and model-specific
+files or UMA access controls visible. Setup sections use no_show_all so outer
+show_all calls do not restore hidden controls. testMlipManagerGtk covers saved,
+auto-detected and overridden environments plus reset/model changes.
+
 ## Windows vasprun.xml paths (1.26.3)
 
 File → Load system uses frame.glade and gtk3.FileSelection. File URIs and
