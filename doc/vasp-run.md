@@ -8,12 +8,12 @@ Open **VASP** in the left sidebar, between **MLIP** and **AI chat**. This runs a
 
 1. Select your installed **Run-VASP.cmd**, or click **Detect VASP**. Detection checks PATH and the common `VASP-build/VASP-6.6.1-Win64` folder under the current user's Local AppData. Browse to another installation if detection fails.
 2. Select a prepared calculation folder containing **INCAR, POSCAR, POTCAR and KPOINTS**. KPOINTS may be omitted when INCAR specifies KSPACING. The files must already be saved to disk: editing an unsaved structure in Show does not prepare this folder.
-3. Choose **std** for standard calculations, **gam** for a single Gamma point, or **ncl** for SOC/noncollinear inputs. Set the **MPI processes**. The bundled launcher configures its own Intel MPI and DLL search path and enforces **one thread per process**; leave Threads at 1 and ignore the separate MPI path.
+3. Choose **std** for standard calculations, **gam** for a single Gamma point, or **ncl** for SOC/noncollinear inputs. Set the **MPI processes**. The launcher configures its own Intel MPI and DLL search path. p4vasp hides the MPI executable and thread controls and uses **one thread per process**. Your native settings return when you switch back.
 4. Click **Save settings**, **Check inputs**, then **Run**. Check inputs only checks files, launcher and a few variant constraints; it does not validate numerical settings or establish scientific correctness.
 
 1. 选择已安装的 **Run-VASP.cmd**，也可点击 **Detect VASP**。自动检测 PATH 和当前用户 Local AppData 下的常见安装目录；找不到时通过 Browse 选择。
 2. 选择已备好 **INCAR、POSCAR、POTCAR、KPOINTS** 的计算文件夹。INCAR 设置 KSPACING 时可不提供 KPOINTS。输入必须已经保存；Show 中尚未保存的编辑不会自动写入这里。
-3. std 为标准版，gam 只接受单 Gamma 点，ncl 用于非共线／SOC。设置 MPI 进程数。启动器自带 Intel MPI 与 DLL 路径设置，**每进程线程数设为 1**，无需填写另外的 MPI 路径。
+3. std 为标准版，gam 只接受单 Gamma 点，ncl 用于非共线／SOC。设置 MPI 进程数。启动器自带 Intel MPI 与 DLL 路径设置。界面自动隐藏 MPI 启动程序与线程数，按每进程 1 个线程运行。切回原生程序时恢复原设置。
 4. 依次点击 **Save settings → Check inputs → Run**。输入检查仅检查文件与部分启动条件，不能代替计算参数、收敛性和结果检查。
 
 Windows batch launch uses built-in Windows PowerShell with an encoded command to preserve paths containing spaces or Chinese characters. It does not change execution policy or system PATH. The external launcher receives exactly `std|gam|ncl` and the MPI process count. The three executable variants must belong to your installation.
@@ -28,9 +28,9 @@ WSL 下请选择 `/mnt/c/.../Run-VASP.cmd`，并把输入放在 Windows 磁盘�
 
 ## Native executables / 原生可执行文件
 
-Choose `vasp_std`, `vasp_gam`, `vasp_ncl` or the matching `.exe`. For these names, the selected variant resolves the corresponding sibling executable. With one process it runs directly; with more than one, choose the MPI executable built for that VASP installation, or use `mpiexec` from PATH. Configure required runtime libraries before launching p4vasp. An MPI from a different implementation is not interchangeable. On WSL, native Windows `.exe` files must use the supplied Run-VASP.cmd route so its runtime is configured.
+Choose `vasp_std`, `vasp_gam`, `vasp_ncl` or the matching `.exe`. For these names, the selected variant resolves the corresponding sibling executable. With one process VASP runs directly and the MPI path is hidden. For multiple processes, a manual MPI path takes priority. Otherwise p4vasp searches PATH for `mpiexec`, then `mpirun`. Check the detected path and expand **MPI executable** to override it. Clear the field to return to automatic detection. If neither is found, the field opens for selection. Configure required runtime libraries before launching p4vasp. An MPI from a different implementation is not interchangeable. On WSL, native Windows `.exe` files must use the supplied Run-VASP.cmd route so its runtime is configured.
 
-直接选择对应 VASP 可执行文件时，一进程直接运行，多进程使用指定 MPI 或 PATH 中的 mpiexec。标准命名的文件会按所选变体查找同目录的对应版本。MPI 与运行库必须匹配自己的 VASP 构建；不是任意 MPI 都可互换。WSL 下的 Windows VASP 请使用 Run-VASP.cmd，而非直接调用 exe。
+直接选择对应 VASP 可执行文件时，单进程直接运行并隐藏 MPI 路径。多进程优先使用手动设置的 MPI 启动程序，否则依次搜索 PATH 中的 `mpiexec` 和 `mpirun`。请核对自动检测的路径，可展开 **MPI 启动程序** 手动修改，清空后恢复自动检测。找不到时自动展开供选择。标准命名的文件会按所选变体查找同目录的对应版本。MPI 与运行库必须匹配自己的 VASP 构建；不是任意 MPI 都可互换。WSL 下的 Windows VASP 请使用 Run-VASP.cmd，而非直接调用 exe。
 
 ## Monitor, stop and results / 查看、停止与结果
 

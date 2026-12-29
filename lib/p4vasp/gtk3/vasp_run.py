@@ -1,8 +1,9 @@
 """VASP sidebar: local settings, input checks, process output and structure preview."""
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import shlex
 
 from p4vasp import vasp_run as runner
+from p4vasp.i18n import tr
 from p4vasp.gtk3 import Gtk, GLib
 from p4vasp.gtk3.file_dialogs import CompactFileDialog, FolderDialog, entry, error_label
 from p4vasp.gtk3.neb import NebViewer, parse_poscar
@@ -44,12 +45,26 @@ class VaspRunPage(Gtk.Paned):
         self.add_field('MPI processes', self.ranks)
         self.threads = Gtk.SpinButton.new_with_range(1, 256, 1)
         self.threads.set_value(saved['threads'])
-        self.add_field('Threads per process', self.threads)
-        self.mpi = self.path_row('MPI executable (native runs with >1 process)', saved['mpi'], self.browse_mpi)
-        hint = error_label()
-        hint.set_text('Run-VASP.cmd configures bundled Intel MPI and uses one thread per process; the MPI path above is ignored for this launcher.')
-        self.fields.add(hint)
+        self.thread_fields = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.thread_fields.add(Gtk.Label(label='Threads per process', xalign=0))
+        self.thread_fields.add(self.threads)
+        self.fields.add(self.thread_fields)
+        self.mpi_options = Gtk.Expander()
+        row, self.mpi = self.path_controls(saved['mpi'], self.browse_mpi)
+        self.mpi_options.add(row)
+        self.fields.add(self.mpi_options)
+        self.launch_hint = error_label()
+        self.fields.add(self.launch_hint)
+        for widget in (self.thread_fields, self.mpi_options, self.launch_hint):
+            widget.show_all()
+            widget.set_no_show_all(True)
+        self.mpi.connect('changed', self.update_mpi_hint)
+        self.program.connect('changed', self.update_launcher)
+        self.ranks.connect('value-changed', self.update_launcher)
+        self.update_launcher()
         self.restart = Gtk.CheckButton(label='Allow restart here (existing results may be replaced)')
+        self.restart.get_child().set_line_wrap(True)
+        self.restart.get_child().set_max_width_chars(36)
         self.fields.add(self.restart)
         self.actions = Gtk.Box(spacing=6)
         self.check = self.action('Check inputs', self.check_inputs)
@@ -74,7 +89,9 @@ class VaspRunPage(Gtk.Paned):
         scroll = Gtk.ScrolledWindow()
         scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         scroll.add(left)
-        self.pack1(scroll, resize=False, shrink=True)
+        # A shrinking first pane moves the form left of its viewport in GTK3.
+        # Respect both panes' minimum widths, as in the MLIP and NEB pages.
+        self.pack1(scroll, resize=False, shrink=False)
         self.set_position(400)
 
         right = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL)
@@ -91,7 +108,7 @@ class VaspRunPage(Gtk.Paned):
         logs.pack_start(log_scroll, True, True, 0)
         right.pack2(logs, resize=True, shrink=True)
         right.set_position(370)
-        self.pack2(right, resize=True, shrink=True)
+        self.pack2(right, resize=True, shrink=False)
         self.connect('destroy', self.destroyed)
         self.refresh()
         self.timer = GLib.timeout_add(1000, self.refresh)
@@ -106,15 +123,52 @@ class VaspRunPage(Gtk.Paned):
         self.fields.add(Gtk.Label(label=title, xalign=0))
         self.fields.add(widget)
 
-    def path_row(self, title, text, callback):
+    def path_controls(self, text, callback):
         row = Gtk.Box(spacing=4)
         field = entry(text)
+        field.set_tooltip_text(text or None)
+        field.connect('changed', lambda w: w.set_tooltip_text(w.get_text() or None))
         row.pack_start(field, True, True, 0)
         browse = Gtk.Button(label='Browse…')
         browse.connect('clicked', callback)
         row.add(browse)
+        return row, field
+
+    def path_row(self, title, text, callback):
+        row, field = self.path_controls(text, callback)
         self.add_field(title, row)
         return field
+
+    def wrapped(self):
+        return PureWindowsPath(self.program.get_text().strip()).name.casefold() == 'run-vasp.cmd'
+
+    def update_launcher(self, *_):
+        wrapped = self.wrapped()
+        parallel = not wrapped and self.ranks.get_value_as_int() > 1
+        self.thread_fields.set_visible(not wrapped)
+        self.mpi_options.set_visible(parallel)
+        self.launch_hint.set_visible(wrapped or parallel)
+        if wrapped:
+            self.launch_hint.set_text(tr('Run-VASP.cmd uses its own Intel MPI and one thread per process.'))
+        elif parallel:
+            detected = runner.detect_mpi()
+            self.mpi.set_placeholder_text(detected)
+            self.mpi_options.set_label(tr('MPI executable'))
+            self.mpi_options.set_expanded(bool(self.mpi.get_text().strip()) or not detected)
+            self.mpi_options.set_tooltip_text(detected or None)
+            self.update_mpi_hint()
+
+    def update_mpi_hint(self, *_):
+        if not self.mpi_options.get_visible():
+            return
+        manual = self.mpi.get_text().strip()
+        detected = self.mpi.get_placeholder_text()
+        if manual:
+            self.launch_hint.set_text(tr('Selected MPI: %s') % manual)
+        elif detected:
+            self.launch_hint.set_text(tr('Automatic MPI: %s') % detected)
+        else:
+            self.launch_hint.set_text(tr('Choose a compatible MPI executable or use one MPI process.'))
 
     def parent_window(self):
         top = self.get_toplevel()
@@ -147,14 +201,25 @@ class VaspRunPage(Gtk.Paned):
             self.preview_stamp = None
             self.refresh()
 
-    def settings(self):
+    def preferences(self):
         return dict(program=self.program.get_text().strip(), mpi=self.mpi.get_text().strip(),
                     folder=self.folder.get_text().strip(), variant=self.variant.get_active_id(),
                     ranks=self.ranks.get_value_as_int(), threads=self.threads.get_value_as_int())
 
+    def settings(self):
+        # Match the actual launch, without discarding saved native preferences.
+        settings = self.preferences()
+        if self.wrapped():
+            settings.update(threads=1, mpi='')
+        elif settings['ranks'] == 1:
+            settings['mpi'] = ''
+        elif not settings['mpi']:
+            settings['mpi'] = runner.detect_mpi()
+        return settings
+
     def save(self, *_):
         try:
-            runner.save_settings(self.settings())
+            runner.save_settings(self.preferences())
             self.status.set_text('Settings saved for this user.')
         except (ValueError, OSError) as error:
             self.status.set_text(str(error))
@@ -171,7 +236,7 @@ class VaspRunPage(Gtk.Paned):
 
     def run(self, *_):
         try:
-            runner.save_settings(self.settings())
+            runner.save_settings(self.preferences())
             self.session.start(self.folder.get_text(), self.settings(), self.restart.get_active())
             self.status.set_text('VASP started. A zero exit code alone does not establish convergence.')
             self.refresh()

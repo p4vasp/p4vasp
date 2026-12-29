@@ -80,6 +80,15 @@ def detect_program():
     return ''
 
 
+def detect_mpi():
+    # Keep the launcher choice identical in the form and the native command.
+    for name in ('mpiexec', 'mpirun'):
+        found = shutil.which(name)
+        if found:
+            return str(Path(found).absolute())
+    return ''
+
+
 def integer(value, name, maximum):
     try:
         number = int(value)
@@ -138,7 +147,10 @@ def command(settings, folder):
         raise ValueError('Select Run-VASP.cmd or a native .exe.')
     if ranks == 1:
         return [str(program)], env
-    mpi = executable(settings.get('mpi'), 'mpiexec')
+    selected = settings.get('mpi') or detect_mpi()
+    if not selected:
+        raise ValueError('Choose a compatible MPI executable or use one MPI process.')
+    mpi = executable(selected, 'mpiexec')
     return [str(mpi), '-n', str(ranks), str(program)], env
 
 

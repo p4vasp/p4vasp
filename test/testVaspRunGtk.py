@@ -67,6 +67,41 @@ with tempfile.TemporaryDirectory() as temp, patch.object(Path, 'home', return_va
     assert page.program.get_text() == str(exe) and page.ranks.get_value_as_int() == 1
     assert page.run_button.get_mapped() and page.viewer.frames
     assert any(c[0] == 'Sidebar › VASP' for c in MenuWindow()._sidebar())
+    assert not page.mpi_options.get_visible() and page.threads.get_mapped()
+    page.threads.set_value(3)
+    with patch.object(runner, 'detect_mpi', return_value='/opt/mpi/bin/mpiexec'):
+        page.ranks.set_value(4)
+        assert page.mpi_options.get_visible() and not page.mpi_options.get_expanded()
+        assert page.settings()['mpi'] == '/opt/mpi/bin/mpiexec'
+        assert not page.preferences()['mpi']
+        page.mpi_options.set_expanded(True)
+        page.mpi.set_text('/other/mpi')
+        assert page.settings()['mpi'] == '/other/mpi'
+        assert '/other/mpi' in page.launch_hint.get_text()
+        page.program.set_text(r'C:\VASP\Run-VASP.CMD')
+        host.show_all(); pump()
+        assert not page.mpi_options.get_mapped() and not page.threads.get_mapped()
+        assert page.settings()['threads'] == 1 and not page.settings()['mpi']
+        page.save_button.clicked()
+        assert runner.load_settings()['threads'] == 3
+        page.program.set_text(str(exe))
+        assert page.settings()['threads'] == 3 and page.settings()['mpi'] == '/other/mpi'
+        page.mpi.set_text('')
+        page.ranks.set_value(1)
+    with patch.object(runner, 'detect_mpi', return_value=''):
+        host.set_size_request(765, 635)
+        page.ranks.set_value(4)
+        page.set_position(245)
+        pump(lambda: page.mpi.get_mapped() and page.get_allocated_width() < 765)
+        assert page.mpi_options.get_expanded()
+        assert page.get_child1().translate_coordinates(host,0,0)[0] >= frame.toolbar.get_allocated_width()
+        for control in (page.folder, page.program, page.mpi, page.check, page.run_button):
+            assert control.translate_coordinates(host,0,0)[0] > frame.toolbar.get_allocated_width()
+        assert page.viewer.get_allocated_width() > 200
+    page.ranks.set_value(1)
+    page.threads.set_value(1)
+    page.set_position(400)
+    host.set_size_request(1160, 900)
     page.check.clicked(); pump()
     assert 'Input files and launcher found' in page.status.get_text()
     page.run_button.clicked()

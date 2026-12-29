@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-29 • [VASP panel and MPI detection](update_history/update_2026_12_29.md) on macOS. Fixed sidebar clipping and launcher-dependent fields. Eight core tests and offscreen runner/Tips passed with stand-ins. Real VASP, MPI and Windows pending. Local only.
+
 2026-12-28 • User explicitly approved one 1.28.0 branch push and requested the Windows build. Source through b397519 plus release record; origin/p4vasp-py3 fetched, release metadata test 5 passed. [Authorization/checkpoint](update_history/update_2026_12_28.md#1280-publication-authorization--发布授权). Next: normal push, then verify Actions check-runs and ci-logs/release ZIP/checksum. Unrelated local files preserved. Further pushes need fresh approval.
 
 2026-12-28 • [Local VASP runner](update_history/update_2026_12_28.md#local-vasp-sidebar--本地-vasp-侧栏), newly requested despite historical Run retirement: VASP sidebar after MLIP, before AI chat; saved local paths/ranks/threads/variant, input checks, Run, STOPCAR stop, log/preview/results. Core vasp_run.RunSession persists across pages. Windows wrapper uses encoded PowerShell; WSL requires Windows-drive jobs. [Usage/limits](../doc/vasp-run.md). WSL 7 core tests + private GUI + full Windows stand-in with spaces/Chinese passed; no real VASP run, native Windows frozen/macOS/real MPI pending. Local unpublished 1.28.0; no push authorization. Next: user small real job using their own inputs; protect unrelated odpdom/cODP.py and database/setup.xml.

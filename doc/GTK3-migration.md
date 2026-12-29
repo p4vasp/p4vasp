@@ -30,6 +30,7 @@ launch validation, the app-wide RunSession and its subprocess. Page destruction
 removes its timer/viewer but never stops the shared job. Stop writes STOPCAR.
 Windows Run-VASP.cmd uses the UTF-16LE encoded PowerShell route (WSL quoted
 cmd /c strings failed the stand-in test). Native executables use argv directly.
+Both horizontal panes must retain their minimum widths. A shrinking first pane can move the form under the toolbar. Launcher-specific controls use no-show-all to survive applet remapping.
 Run testVaspRun.py and private offscreen testVaspRunGtk.py, plus testTipsGtk.py
 for neighboring navigation. See doc/vasp-run.md for runtime/NEB/restart limits.
 

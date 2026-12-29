@@ -52,6 +52,23 @@ class VaspRunTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 run.command(dict(self.settings, ranks=ranks), self.folder)
 
+    def test_native_mpi_detection_and_override(self):
+        launchers = [self.root/name for name in ('mpiexec', 'mpirun')]
+        for path in launchers:
+            path.touch()
+            path.chmod(0o755)
+        with patch.object(run.shutil, 'which', side_effect=lambda name: str(self.root/name)):
+            argv, _ = run.command(dict(self.settings, ranks=4), self.folder)
+            self.assertEqual(argv, [str(launchers[0]), '-n', '4', str(self.exe)])
+        with patch.object(run.shutil, 'which', side_effect=[None, str(launchers[1])]):
+            self.assertEqual(run.detect_mpi(), str(launchers[1]))
+        with patch.object(run.shutil, 'which', return_value=None) as which:
+            run.command(dict(self.settings, ranks=1), self.folder)
+            run.command(dict(self.settings, ranks=2, mpi=str(launchers[1])), self.folder)
+            which.assert_not_called()
+            with self.assertRaisesRegex(ValueError, 'compatible MPI'):
+                run.command(dict(self.settings, ranks=2), self.folder)
+
     def test_preflight_and_protection(self):
         run.preflight(self.folder, self.settings)
         (self.folder/'KPOINTS').unlink()
