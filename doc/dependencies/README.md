@@ -153,3 +153,7 @@ Surface首版复用现有ASE环境及隔离worker，不新增库或改变版本�
 [GUI基线](snapshots/2026-11-26-windows-gui-b448be94.json)和[科学worker基线](snapshots/2026-11-26-windows-model-b448be94.json)由实际Windows目标解释器采集，来源b448be94，GUI Python3.14.9/UCRT与worker CPython3.13.17分开；12/48项分发元数据与11月24一致。目录/工具摘要及来源核对通过，无新包/环境升级，旧记录保留。快照不是冻结DLL清单或锁文件，实际成品检查见[交付记录](../windows-update-workflow-zh.md)。
 
 电子密度导出通过科学计算进程使用 ASE、NumPy 和 h5py。h5py 负责压缩 HDF5 输出，其他格式可独立使用。安装入口与 Windows worker 来源见 catalog.json。2026-12-27 的 macOS science 快照在专用 p4vasp 环境中添加 h5py 后采集，未验证其他平台。
+
+### 2026-12-28 · WSL Orb CPU
+
+[Orb 环境快照](snapshots/2026-12-28-linux-orb-wsl.json)由本机新建的独立模型解释器采集。Python 3.12.16；Model Manager 实际安装、pip check 和 Orb 导入检查通过。快照记录元数据，不代表模型权重下载或结构优化已验证；未修改主科学环境。

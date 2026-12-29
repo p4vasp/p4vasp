@@ -129,16 +129,50 @@ def saved_files(model):
     return {}
 
 
+def bootstrap_usable(path):
+    """Check the install runtime in isolation, without importing model packages."""
+    if not path:
+        return False
+    try:
+        python = external_python(path)
+        command = [python, '-I', '-c',
+                   'import sys, venv, ensurepip; '
+                   'print(sys.base_prefix) if sys.version_info[:2] == (3,12) else sys.exit(1)']
+        result = subprocess.run(command, capture_output=True, text=True, timeout=3,
+                                **launch_options(command))
+        if result.returncode:
+            return False
+        runtime = Path(result.stdout.strip().splitlines()[-1])
+        return runtime.is_absolute() and bool(check_location(runtime))
+    except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
+        return False
+
+
 def bootstrap_python():
+    candidates = []
     if os.name == 'nt':
         for base in (Path.home()/'AppData'/'Local'/'Programs'/'Python', Path(os.environ.get('ProgramFiles', r'C:\Program Files'))):
-            candidate = base/'Python312'/'python.exe'
-            if candidate.is_file():
-                return str(candidate)
-    for path in (shutil.which('python3.12'), scientific_python('ase'),
-                 shutil.which('python') if os.name == 'nt' else shutil.which('python3')):
-        if path and Path(path).is_absolute() and Path(path).is_file() and 'WindowsApps' not in str(path):
-            return path
+            candidates.append(base/'Python312'/'python.exe')
+    candidates.append(shutil.which('python3.12'))
+    # The science environment may use Python 3.14 even when the installer has
+    # already created a compatible p4vasp Conda environment elsewhere.
+    relative = 'python.exe' if os.name == 'nt' else 'bin/python'
+    for name in ('anaconda3', 'miniconda3', 'miniforge3', 'mambaforge'):
+        candidates.append(Path.home()/name/'envs'/'p4vasp'/relative)
+    registry = Path.home()/'.conda'/'environments.txt'
+    try:
+        candidates.extend(Path(line.strip())/relative for line in registry.read_text(encoding='utf-8').splitlines() if line.strip())
+    except OSError:
+        pass
+    candidates.extend((scientific_python('ase'),
+                       shutil.which('python') if os.name == 'nt' else shutil.which('python3')))
+    seen = set()
+    for path in candidates:
+        if not path or str(path) in seen or 'WindowsApps' in str(path):
+            continue
+        seen.add(str(path))
+        if bootstrap_usable(path):
+            return str(path)
     return ''
 
 
@@ -247,7 +281,7 @@ class Operation:
         # A venv still depends on its base Python after the app is replaced.
         runtime = self.run(base, ['-c', 'import sys, venv, ensurepip; '
                             'print(sys.base_prefix) if sys.version_info[:2] == (3,12) '
-                            'else sys.exit("Choose Python 3.12 with venv and pip.")'])
+                            'else sys.exit("Choose Python 3.12 with venv and pip. Selected Python: " + sys.version.split()[0])'])
         if not runtime.strip() or not Path(runtime.strip().splitlines()[-1]).is_absolute():
             raise ValueError('Unable to locate the base Python installation.')
         check_location(Path(runtime.strip().splitlines()[-1]))

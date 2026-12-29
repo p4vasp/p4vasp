@@ -25,7 +25,8 @@ def pump(done=lambda: True):
 
 with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_value=Path(tmp)), \
         patch.dict(os.environ, P4VASP_FAIRCHEM_PYTHON='', P4VASP_DEEPMD_PYTHON=''), \
-        patch('p4vasp.mlip_launcher.venv_python', return_value=None):
+        patch('p4vasp.mlip_launcher.venv_python', return_value=None), \
+        patch.object(setup, 'bootstrap_python', return_value='/trusted/python312'):
     host = Gtk.OffscreenWindow()
     host.set_size_request(960, 770)
     page = RelaxPage()
@@ -33,6 +34,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     host.show_all()
     page.model.set_active_id('uma-s-1p1')
     m = page.manager
+    assert m.python.get_text() == '/trusted/python312'
     m.set_expanded(True)
     pump(lambda: m.use.get_mapped())
     end = time.monotonic() + .3

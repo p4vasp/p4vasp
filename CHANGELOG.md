@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.27.1] - 2026-12-28
+
+- Fix MLIP installation selecting an incompatible science Python. Detect and check Python 3.12, including existing Conda environments, before filling the installer field; report the selected version on a mismatch.
+- 修复 MLIP 安装误选不兼容的科学环境 Python：自动检测并验证 Python 3.12（包括已有 Conda 环境），版本不符时显示实际版本。
+
 ## [1.27.0] - 2026-12-28
 
 - **Wavefunction Explorer** browses EIGENVAL without a local WAVECAR. Filter by energy, spin and optional PROCAR projections, export CSV, or generate checked cluster extraction commands.

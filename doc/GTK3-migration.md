@@ -17,6 +17,11 @@ change is required. The GTK-free mlip_manager module runs subprocesses on a
 worker thread. GTK updates use GLib idle callbacks. Check testMlipManager.py,
 testMlipManagerGtk.py, testMlipPresetsGtk.py and testGeneralSettings.py with the latter three offscreen. The model row and manager share the install dialog in gtk3/mlip_folder.py. General settings uses the same folder picker and validation.
 
+The install field uses mlip_manager.bootstrap_python: probe Python 3.12 plus
+venv/ensurepip and a persistent base location, including common and registered
+Conda environments. Do not substitute the science interpreter merely because
+it exists; it may use a different Python version.
+
 ## Windows vasprun.xml paths (1.26.3)
 
 File → Load system uses frame.glade and gtk3.FileSelection. File URIs and

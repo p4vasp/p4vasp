@@ -34,6 +34,38 @@ class ManagerTest(unittest.TestCase):
                 self.assertIn('torch-scatter', commands[3])
             compile(IMPORTS[backend], backend, 'exec')
 
+    def test_bootstrap_finds_conda_instead_of_incompatible_science(self):
+        conda = self.root/'anaconda3/envs/p4vasp'/('python.exe' if os.name=='nt' else 'bin/python')
+        conda.parent.mkdir(parents=True);conda.touch()
+        with patch.object(manager.shutil,'which',return_value=None), \
+             patch.object(manager,'scientific_python',return_value='/incompatible/science/python'), \
+             patch.object(manager,'bootstrap_usable',side_effect=lambda p:str(p)==str(conda)):
+            self.assertEqual(manager.bootstrap_python(),str(conda))
+
+    def test_bootstrap_registry_and_missing_compatible_runtime(self):
+        registry = self.root/'.conda/environments.txt';registry.parent.mkdir()
+        custom = self.root/'custom environment'
+        registry.write_text(str(custom)+'\n')
+        python = custom/('python.exe' if os.name=='nt' else 'bin/python')
+        with patch.object(manager.shutil,'which',return_value=None), \
+             patch.object(manager,'scientific_python',return_value=sys.executable), \
+             patch.object(manager,'bootstrap_usable',side_effect=lambda p:str(p)==str(python)):
+            self.assertEqual(manager.bootstrap_python(),str(python))
+        with patch.object(manager,'bootstrap_usable',return_value=False):
+            self.assertEqual(manager.bootstrap_python(),'')
+
+    def test_bootstrap_probe_checks_version_venv_and_base_location(self):
+        with patch.object(manager.subprocess,'run') as run:
+            run.return_value.returncode=1;run.return_value.stdout=''
+            self.assertFalse(manager.bootstrap_usable(sys.executable))
+            command=run.call_args.args[0]
+            self.assertIn('-I',command);self.assertIn('venv, ensurepip',command[-1])
+            self.assertIn('sys.version_info[:2] == (3,12)',command[-1])
+            run.return_value.returncode=0;run.return_value.stdout=str(self.root)+'\n'
+            self.assertTrue(manager.bootstrap_usable(sys.executable))
+            with patch.object(manager,'application_dir',return_value=self.root):
+                self.assertFalse(manager.bootstrap_usable(sys.executable))
+
     def test_connect_override_and_failure(self):
         key = ENVIRONMENTS['chgnet'][0]
         with patch.dict(os.environ, {key: ''}), patch.object(self.job, 'verify', return_value='ok'):
