@@ -101,7 +101,7 @@ TOPICS = {
         'Model Manager',
         'In MLIP select a model and expand Model Manager. Choose a trusted Python 3.12 and click Install, or select a model environment’s Python and click Use existing.',
         'Settings → General → MLIP sets the default folder. Install lets you choose a different folder for one installation. Keep MLIPs outside p4vasp to protect them during updates.',
-        'Check tests imports and shows versions. Reset clears the saved Python path and keeps files on disk.',
+        'Check tests imports and shows versions.',
         'For DPA or AlphaNet browse for the required files, then choose Remember files. Forget files clears only the saved paths.',
         'For UMA request access and create a read token. After approval, use the masked field, Sign in and Check access. Hugging Face stores the token on this computer. Never paste it into chat. See /help uma.'),
     'mlip': (

@@ -51,6 +51,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         pump(lambda: not m.job)
     assert not m.install.get_visible() and not m.use.get_visible() and not page.install_model.get_visible()
     assert not m.setup.get_visible() and m.current.get_mapped() and m.check.get_mapped()
+    assert m.current.get_children() == [m.path, m.check]
     host.show_all()
     assert not m.setup.get_visible() and not m.install.get_visible() and not m.use.get_visible()
     assert m.path.get_text() == sys.executable and m.login.get_sensitive()
@@ -61,7 +62,9 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         pump(lambda: not m.job)
         auth.assert_called_once_with(sys.executable, 'placeholder')
     assert 'placeholder' not in setup.settings_path().read_text()
-    m.forget.clicked()
+    # Simulate the saved environment being removed externally, without a reset UI.
+    setup.forget_python('fairchem')
+    m.refresh()
     assert setup.selected_python('fairchem') is None
     assert m.setup.get_visible() and m.use.get_visible() and m.install.get_visible()
     # Auto-detected environments and explicit overrides have the same compact UI.
@@ -69,7 +72,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         m.refresh()
         assert m.current.get_mapped() and not m.setup.get_visible()
         assert not m.install.get_visible() and not m.use.get_visible() and not page.install_model.get_visible()
-        assert m.check.get_mapped() and not m.forget.get_sensitive()
+        assert m.check.get_mapped()
     with patch.dict(os.environ, P4VASP_FAIRCHEM_PYTHON=sys.executable):
         m.refresh()
         assert not m.setup.get_visible() and not m.install.get_visible() and not m.use.get_visible()

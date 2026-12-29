@@ -84,7 +84,7 @@
   "Clear the saved interpreter without deleting files": "फ़ाइलें रखकर पथ हटाएँ",
   "Model Manager": "मॉडल प्रबंधक",
   "In MLIP select a model and expand Model Manager. Choose a trusted Python 3.12 and click Install, or select a model environment’s Python and click Use existing.": "MLIP में मॉडल और प्रबंधक चुनें। Python 3.12 से स्थापित करें या मौजूदा परिवेश का Python चुनें।",
-  "Check tests imports and shows versions. Reset clears the saved Python path and keeps files on disk.": "आयात और संस्करण जाँचें। रीसेट केवल पथ हटाता है।",
+  "Check tests imports and shows versions.": "आयात और संस्करण जाँचें।",
   "For DPA or AlphaNet browse for the required files, then choose Remember files. Forget files clears only the saved paths.": "DPA या AlphaNet की फ़ाइलें चुनकर याद रखें। भूलने पर केवल पथ हटते हैं।",
   "For UMA request access and create a read token. After approval, use the masked field, Sign in and Check access. Hugging Face stores the token on this computer. Never paste it into chat. See /help uma.": "UMA की अनुमति और रीड टोकन लें। स्वीकृति पर छिपे फ़ील्ड में डालकर लॉगिन करें और पहुँच जाँचें। Hugging Face टोकन स्थानीय रूप से रखता है। चैट में न डालें। /help uma देखें।",
   "Pre-relax a POSCAR with an MLIP": "MLIP से POSCAR का प्रारंभिक अनुकूलन",

@@ -50,9 +50,7 @@ class ModelManager(Gtk.Expander):
         body.add(self.controls)
         self.path = Gtk.Entry(editable=False, width_chars=12)
         self.check = button('Check', lambda: self.start('verify'))
-        self.forget = button('Reset', self.reset)
-        self.forget.set_tooltip_text('Clear the saved interpreter without deleting files')
-        self.current = line(self.path, self.check, self.forget)
+        self.current = line(self.path, self.check)
         self.controls.add(self.current)
 
         self.setup = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -121,17 +119,8 @@ class ModelManager(Gtk.Expander):
         self.setup.set_visible(needs_setup)
         self.files.set_visible(self.model in CHECKPOINTS)
         self.uma.set_visible(self.backend == 'fairchem')
-        self.forget.set_sensitive(not overridden and bool(manager.selected_python(self.backend)))
         for widget in (self.token, self.login, self.access):
             widget.set_sensitive(bool(python))
-
-    def reset(self):
-        try:
-            manager.forget_python(self.backend)
-        except (OSError, ValueError) as error:
-            self.status.set_text(str(error))
-            return
-        self.refresh()
 
     def remember(self, save):
         entries = self.page.file_entries

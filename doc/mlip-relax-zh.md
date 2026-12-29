@@ -13,10 +13,10 @@
 1. 在 **MLIP** 选择模型，展开 **Model Manager（模型管理器）**。EMT 使用 ASE 测试势，无需管理器。点击 **Check** 可测试环境能否导入所需模块，并查看版本和 CUDA 可用性。该检查不会下载权重。
 2. **安装新环境**。选择未安装的模型，点击旁边的 **Install**。默认在与 p4vasp 同级的 `p4vasp_mlips/environments` 中创建环境。弹窗中可单独修改本次安装路径。要修改全局默认路径，请在 **设置 → 常规 → MLIP** 中选择目录并保存。点击 **Auto** 后保存可恢复默认。请使用 p4vasp 目录以外的可写位置，避免更新时被删除。保留独立安装的基础 Python。选择可信的 Python 3.12 可执行文件，需要 venv 和 pip。Windows 可选择独立安装的 64 位 Python 3.12 的 `python.exe`。默认选择 CPU only。取消勾选使用上游默认软件包，CUDA 还取决于显卡、驱动和所选软件包。点击 **Install**，下载和检查在后台执行，可取消。需要网络和数 GB 空间，MatRIS 还需要 Git。具体模型在 Windows 上是否可用取决于上游提供的软件包。
    安装器会检测 Python 3.12、venv/ensurepip 及基础解释器位置，并查找常见或已登记的 Conda 环境。科学环境可能使用其他 Python 版本，不能直接用来安装模型；找不到兼容解释器时留空，请手动选择。
-3. **使用已安装环境**。尚未检测到环境时，选择对应环境的 `bin/python` 或 `Scripts/python.exe`，点击 **Use existing**。验证通过才会切换。只有安装包与模块通过检查后才会启用新安装。首次预优化可能还需要下载权重。检测到环境或安装／连接成功后，自动隐藏 Install、Use existing 及安装输入区域，保留路径、Check、Reset 和所需的模型文件／UMA 控件。Reset 清除保存路径；若无其他自动检测环境，安装控件会重新出现。
+3. **使用已安装环境**。尚未检测到环境时，选择对应环境的 `bin/python` 或 `Scripts/python.exe`，点击 **Use existing**。验证通过才会切换。只有安装包与模块通过检查后才会启用新安装。首次预优化可能还需要下载权重。检测到环境或安装／连接成功后，自动隐藏 Install、Use existing 及安装输入区域，保留路径、Check 和所需的模型文件／UMA 控件。未检测到环境时显示安装控件。
 4. 对 DPA 和 AlphaNet，在上方选择可信文件后点击 **Remember files** 保存路径。DPA-3 与 DPA-4 共用 deepmd 环境，分别保存权重路径。**Forget files** 只清除路径。命令行仍须显式指定权重。
 5. 对 UMA，在管理器中点击 **Request UMA access**，核对许可与表单后提交。获批后点击 **Create read token**，用同一账号创建可访问 facebook/UMA 的只读令牌。在管理器的密码框中输入令牌，点击 **Sign in**，随后点击 **Check access**。已有登录可直接检查。Hugging Face 会缓存登录凭证，p4vasp 配置只保存文件路径。请勿在共享账号中保存个人令牌。
-6. 本机 GUI 和 `p4v relax` 优先使用显式设置的 `P4VASP_<后端>_PYTHON`，其次使用 `~/.p4vasp/mlip.json` 保存的环境，最后查找源码目录的 `.venv-<后端>`。设置环境变量时管理器会显示变量名称，请取消该变量后重启以更换环境。**Reset** 取消保存的解释器路径。更改默认目录不会移动或删除已安装的环境。
+6. 本机 GUI 和 `p4v relax` 优先使用显式设置的 `P4VASP_<后端>_PYTHON`，其次使用 `~/.p4vasp/mlip.json` 保存的环境，最后查找源码目录的 `.venv-<后端>`。设置环境变量时管理器会显示变量名称，请取消该变量后重启以更换环境。更改默认目录不会移动或删除已安装的环境。
 
 ### 终端安装
 

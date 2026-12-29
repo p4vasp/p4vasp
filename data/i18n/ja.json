@@ -84,7 +84,7 @@
   "Clear the saved interpreter without deleting files": "ファイルを残してパスのみ消去",
   "Model Manager": "モデル管理",
   "In MLIP select a model and expand Model Manager. Choose a trusted Python 3.12 and click Install, or select a model environment’s Python and click Use existing.": "MLIP でモデルを選び管理画面を開きます。Python 3.12 でインストールするか既存環境の Python を選びます。",
-  "Check tests imports and shows versions. Reset clears the saved Python path and keeps files on disk.": "インポートとバージョンを確認します。リセットはパスのみ消去します。",
+  "Check tests imports and shows versions.": "インポートとバージョンを確認します。",
   "For DPA or AlphaNet browse for the required files, then choose Remember files. Forget files clears only the saved paths.": "DPA と AlphaNet では選択したファイルを記憶できます。解除してもファイルは残ります。",
   "For UMA request access and create a read token. After approval, use the masked field, Sign in and Check access. Hugging Face stores the token on this computer. Never paste it into chat. See /help uma.": "UMA を申請し読み取りトークンを作ります。承認後に非表示欄でログインしアクセス確認します。Hugging Face が端末に保存します。チャットに貼らないでください。/help uma を参照。",
   "Pre-relax a POSCAR with an MLIP": "MLIP で POSCAR を事前緩和",

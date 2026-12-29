@@ -84,7 +84,7 @@
   "Clear the saved interpreter without deleting files": "Borrar la ruta sin eliminar archivos",
   "Model Manager": "Gestor de modelos",
   "In MLIP select a model and expand Model Manager. Choose a trusted Python 3.12 and click Install, or select a model environment’s Python and click Use existing.": "En MLIP elija el modelo y abra el gestor. Instale con Python 3.12 o seleccione el Python del entorno existente.",
-  "Check tests imports and shows versions. Reset clears the saved Python path and keeps files on disk.": "Verifique importaciones y versiones. Restablecer borra la ruta y conserva archivos.",
+  "Check tests imports and shows versions.": "Verifique importaciones y versiones.",
   "For DPA or AlphaNet browse for the required files, then choose Remember files. Forget files clears only the saved paths.": "Para DPA o AlphaNet seleccione y recuerde los archivos. Olvidar solo borra rutas.",
   "For UMA request access and create a read token. After approval, use the masked field, Sign in and Check access. Hugging Face stores the token on this computer. Never paste it into chat. See /help uma.": "Para UMA solicite acceso y cree un token de lectura. Tras la aprobación use el campo oculto, entre y verifique el acceso. Hugging Face guarda el token localmente. No lo pegue en el chat. Consulte /help uma.",
   "Pre-relax a POSCAR with an MLIP": "Prerrelajar POSCAR con un MLIP",

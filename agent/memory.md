@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-28 • [MLIP Reset removed](update_history/update_2026_12_28.md#remove-mlip-reset--移除-mlip-重置按钮) at user request. Installed row now has path/Check only; saved environments unchanged. WSL offscreen manager, 10 core/5 version and i18n checks passed; Windows/macOS unverified. Local unpublished 1.27.1; fresh approval required before push.
+
 2026-12-28 • [Compact MLIP controls](update_history/update_2026_12_28.md#compact-installed-mlip-controls--已安装模型的精简控件): detected environments hide Install/Use existing and setup inputs, retain Check/Reset and backend-specific controls. WSL offscreen manager plus 10 core/5 version checks passed; model operations mocked, Windows/macOS pending. Local unpublished 1.27.1; no push approval.
 
 2026-12-28 • [Tips/Tutorials merged](update_history/update_2026_12_28.md#tips-and-tutorials--合并提示与教程): top-menu Tips after Community opens HelpApplet with both tutorial website links and Copy. No sidebar Tips; MLIP is last. WSL private Broadway testTipsGtk and screenshot verified; native/Windows/macOS pending. Local unpublished 1.27.1; push requires fresh approval.
