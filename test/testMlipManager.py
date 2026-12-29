@@ -34,6 +34,67 @@ class ManagerTest(unittest.TestCase):
                 self.assertIn('torch-scatter', commands[3])
             compile(IMPORTS[backend], backend, 'exec')
 
+    def test_update_keeps_pins_and_extras(self):
+        commands = []
+        install_packages('deepmd', False, lambda args: commands.append(args), version='3.2.1')
+        self.assertIn('deepmd-kit[torch]==3.2.1', commands[-1])
+        with self.assertRaises(ValueError):
+            install_packages('orb', False, lambda args: None, version='99.0')
+        with self.assertRaises(ValueError):
+            install_packages('matris', False, lambda args: None, version='1.0')
+        with self.assertRaises(ValueError):
+            install_packages('mace', False, lambda args: None, version='--bad')
+
+    def test_check_installed_missing_offline_and_discovery(self):
+        with patch.object(self.job, 'verify', return_value='model imports OK'), \
+             patch.object(self.job, 'run', return_value='{"update":"0.7.0","message":"Update available"}'):
+            result = self.job.check('orb', sys.executable)
+            self.assertTrue(result['installed'])
+            self.assertEqual(result['update'], '0.7.0')
+        with patch.object(self.job, 'verify', return_value='model imports OK'), \
+             patch.object(self.job, 'run', side_effect=RuntimeError('Offline')):
+            result = self.job.check('orb', sys.executable)
+            self.assertTrue(result['installed'])
+            self.assertIsNone(result['update'])
+            self.assertIn('unavailable', result['message'])
+        with patch.object(self.job, 'verify', side_effect=RuntimeError('broken')), \
+             patch.object(manager, 'scientific_python', return_value=sys.executable), \
+             patch.object(manager, 'bootstrap_python', return_value=sys.executable):
+            self.assertFalse(self.job.check('orb')['installed'])
+            self.assertFalse(self.job.check('orb', sys.executable)['installed'])
+        with patch.object(self.job, 'verify', return_value='imports OK'), \
+             patch.object(manager, 'scientific_python', return_value=sys.executable), \
+             patch.object(manager, 'bootstrap_python', return_value=sys.executable), \
+             patch.object(self.job, 'run', return_value='{"update":null,"message":"Current"}'):
+            self.assertTrue(self.job.check('orb')['installed'])
+            self.assertEqual(manager.selected_python('orb'), sys.executable)
+
+    def test_update_switches_only_after_validation(self):
+        manager._save('python.orb', sys.executable)
+        calls = []
+        def fake_run(python, args, **kwargs):
+            calls.append(args)
+            if args[:2] == ['-m', 'venv']:
+                target = Path(args[2])/('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+                target.parent.mkdir(); target.touch()
+            return sys.base_prefix
+        root = self.root/'updates'
+        with patch.object(self.job, 'run', side_effect=fake_run), \
+             patch.object(manager, 'install_packages') as packages, \
+             patch.object(self.job, 'verify', side_effect=RuntimeError('import failed')):
+            with self.assertRaisesRegex(RuntimeError, 'import failed'):
+                self.job.install('orb', sys.executable, root=root, version='0.7.0')
+            self.assertEqual(packages.call_args.kwargs, dict(version='0.7.0'))
+        self.assertEqual(manager.selected_python('orb'), sys.executable)
+        self.assertFalse(list((root/'environments').iterdir()))
+        with patch.object(self.job, 'run', side_effect=fake_run), \
+             patch.object(manager, 'install_packages'), \
+             patch.object(self.job, 'verify', return_value='verified'):
+            self.job.install('orb', sys.executable, root=root, version='0.7.0')
+        self.assertNotEqual(manager.selected_python('orb'), sys.executable)
+        self.assertTrue(Path(manager.selected_python('orb')).is_file())
+        self.assertIn(['-m', 'pip', 'check'], calls)
+
     def test_bootstrap_finds_conda_instead_of_incompatible_science(self):
         conda = self.root/'anaconda3/envs/p4vasp'/('python.exe' if os.name=='nt' else 'bin/python')
         conda.parent.mkdir(parents=True);conda.touch()

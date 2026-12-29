@@ -69,10 +69,10 @@ class InstallForm(Gtk.Box):
         return root, python, self.cpu.get_active()
 
 
-def install_dialog(parent, model, python, cpu):
-    dialog = Gtk.Dialog(title=tr('Install') + ' · ' + model, transient_for=parent,
+def install_dialog(parent, model, python, cpu, action='Install'):
+    dialog = Gtk.Dialog(title=tr(action) + ' · ' + model, transient_for=parent,
                         modal=True, destroy_with_parent=True, use_header_bar=False)
-    dialog.add_buttons('Cancel', Gtk.ResponseType.CANCEL, 'Install', Gtk.ResponseType.OK)
+    dialog.add_buttons('Cancel', Gtk.ResponseType.CANCEL, action, Gtk.ResponseType.OK)
     fit_dialog(dialog, parent, 560, 360)
     form = InstallForm(dialog, model, python, cpu)
     dialog.get_content_area().add(form)

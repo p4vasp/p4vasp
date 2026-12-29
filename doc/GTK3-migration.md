@@ -30,11 +30,17 @@ venv/ensurepip and a persistent base location, including common and registered
 Conda environments. Do not substitute the science interpreter merely because
 it exists; it may use a different Python version.
 
-ModelManager.refresh hides setup, both install buttons and Use existing when
-find_python detects an environment. Keep current-path/Check and model-specific
-files or UMA access controls visible. Setup sections use no_show_all so outer
-show_all calls do not restore hidden controls. testMlipManagerGtk covers saved,
-auto-detected and overridden environments plus missing environments/model changes. No Reset button is shown.
+ModelManager has one action row: path, Check, Install/Update. relax.install_model
+aliases the same install widget; the model selector does not add a duplicate.
+Operation.check verifies/detects an environment and launches mlip_versions.CHECK_CODE
+in its Python to query PyPI with pip's vendored PEP 440 parser. Queries run only
+on Check, off the GTK thread; offline results do not enable updates. Version pins
+and source revisions remain authoritative. An exact checked target is passed to
+install_packages; installation creates a fresh environment and switches only
+after dependency/import checks. Overrides are checkable but not replaced.
+Run testMlipManager.py, testMlipVersions.py with a model/base Python containing pip,
+and private offscreen testMlipManagerGtk.py. The latter covers missing/current/
+newer/offline/override and failed update flows. No Reset/Use existing buttons.
 
 ## Windows vasprun.xml paths (1.26.3)
 

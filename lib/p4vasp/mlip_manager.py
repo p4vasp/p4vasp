@@ -273,7 +273,38 @@ class Operation:
         _save('python.' + backend, python)
         return status
 
-    def install(self, backend, base, cpu=True, root=None):
+    def check(self, backend, python=None):
+        if python is None:
+            for candidate in dict.fromkeys((scientific_python('ase'), bootstrap_python())):
+                if not candidate:
+                    continue
+                try:
+                    status = self.connect(backend, candidate)
+                except (RuntimeError, OSError, ValueError):
+                    self.check_cancelled()
+                    continue
+                python = candidate
+                break
+            else:
+                return dict(installed=False, update=None, message='Not installed. Click Install.')
+        else:
+            try:
+                status = self.verify(backend, python)
+            except (RuntimeError, OSError, ValueError) as error:
+                self.check_cancelled()
+                return dict(installed=False, update=None, message='Environment check failed: ' + str(error))
+        self.progress('Checking package versions…')
+        from p4vasp.mlip_versions import CHECK_CODE
+        try:
+            result = json.loads(self.run(python, ['-c', CHECK_CODE, PACKAGES[backend][1]], timeout=45))
+        except (RuntimeError, ValueError, OSError):
+            self.check_cancelled()
+            result = dict(update=None, message='Online version check unavailable; try Check again.')
+        result['installed'] = True
+        result['message'] = status + '\n' + result['message']
+        return result
+
+    def install(self, backend, base, cpu=True, root=None, version=None):
         if backend not in PACKAGES:
             raise ValueError('Unknown backend')
         root = validate_root(install_root() if root is None else root)
@@ -297,7 +328,7 @@ class Operation:
                 self.progress('Installing packages…' if args[0] == '-m' else 'Checking PyTorch…')
                 return self.run(python, args, timeout=3600)
 
-            install_packages(backend, cpu, run)
+            install_packages(backend, cpu, run, version=version)
             self.progress('Checking dependencies…')
             self.run(python, ['-m', 'pip', 'check'])
             return self.connect(backend, python)

@@ -30,21 +30,15 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
-## [1.27.1] - 2026-12-28
+## [1.28.0] - 2026-12-28
 
-- Remove the MLIP Reset button; keep saved environments and import checks.
-- 移除 MLIP 的 Reset 按钮，保留已保存环境与导入检查。
-
-- Hide MLIP installation/connection controls once an environment is detected; retain Check and model-specific controls.
-- 检测到 MLIP 环境后隐藏安装及连接控件，保留 Check 与模型专用控件。
-
+- MLIP Model Manager now has **Check** and **Install/Update**. Check verifies/detects installations and reads PyPI package versions; Update is enabled for a newer supported version. New environments pass dependency/import checks before switching; the previous environment stays intact on failure. Pinned backends retain their compatibility limits; newer upstream versions are identified separately. Source-pinned MatRIS follows p4vasp releases. No Reset or Use existing button.
+- MLIP 管理器统一为 **Check** 和 **Install/Update**：检测安装并在线查询包版本，有受支持的新版本才启用更新。新环境通过依赖／导入检查后才切换，失败保留原环境；固定版本仍遵循兼容限制，另行显示上游新版。固定源码的 MatRIS 随 p4vasp 更新；移除 Reset、Use existing。
 - Merge Tips and Tutorials into the top-menu Tips action after Community, including clickable/copyable website links; remove Tips from the sidebar.
 - 合并 Tips 与 Tutorials：顶部 Community 右侧的 Tips 打开含教程网站及复制按钮的帮助页，移除左侧 Tips 按钮。
-
 - Move AI pre-relax from Models to a dedicated **MLIP** sidebar button; update AI navigation and guides.
 - 将 AI 预优化从 Models 移到独立的 **MLIP** 侧栏按钮，同步助手导航及操作指南。
-
-- Fix MLIP installation selecting an incompatible science Python. Detect and check Python 3.12, including existing Conda environments, before filling the installer field; report the selected version on a mismatch.
+- Fix MLIP installation selecting an incompatible science Python. Detect and check Python 3.12, including existing Conda environments, before filling the install dialog; report the selected version on a mismatch.
 - 修复 MLIP 安装误选不兼容的科学环境 Python：自动检测并验证 Python 3.12（包括已有 Conda 环境），版本不符时显示实际版本。
 
 ## [1.27.0] - 2026-12-28

@@ -48,25 +48,14 @@ class ModelManager(Gtk.Expander):
         body.add(line(self.spinner, self.status, self.stop))
         self.controls = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         body.add(self.controls)
+        self.results = {}
+        self.base_python = manager.bootstrap_python()
+        self.cpu_only = True
         self.path = Gtk.Entry(editable=False, width_chars=12)
-        self.check = button('Check', lambda: self.start('verify'))
-        self.current = line(self.path, self.check)
-        self.controls.add(self.current)
-
-        self.setup = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        self.python = Gtk.Entry(width_chars=12)
-        self.python.set_placeholder_text('Python 3.12')
-        self.setup.add(note('Select a trusted Python 3.12 for installation or an existing model Python.'))
-        self.setup.add(line(self.python, button('Browse…', lambda: page.choose_file(None, self.python, 'Python'))))
-        self.cpu = Gtk.CheckButton(label='CPU only')
-        self.cpu.set_active(True)
+        self.check = button('Check', lambda: self.start('check'))
         self.install = button('Install', lambda: self.start('install'))
-        self.install.set_no_show_all(True)
-        self.use = button('Use existing', lambda: self.start('connect'))
-        self.use.set_no_show_all(True)
-        self.setup.add(line(self.cpu, self.install, self.use))
-        self.setup.add(note('Install downloads packages into a new private environment. Allow several GB.'))
-        self.controls.add(self.setup)
+        self.current = line(self.path, self.check, self.install)
+        self.controls.add(self.current)
 
         self.files = line(button('Remember files', lambda: self.remember(True)),
                           button('Forget files', lambda: self.remember(False)))
@@ -84,10 +73,9 @@ class ModelManager(Gtk.Expander):
         self.uma.add(line(self.token, self.login))
         self.uma.add(self.access)
         self.controls.add(self.uma)
-        for section in (self.current, self.setup, self.files, self.uma):
+        for section in (self.current, self.files, self.uma):
             section.show_all()
             section.set_no_show_all(True)
-        self.python.set_text(manager.bootstrap_python())
 
     def on_expand(self, *_):
         if not self.get_expanded():
@@ -102,21 +90,22 @@ class ModelManager(Gtk.Expander):
             self.hide()
             return
         self.show()
+        self.install.show()
         self.override = ENVIRONMENTS[self.backend][0]
         overridden = bool(os.environ.get(self.override))
         python = find_python(self.backend)
-        needs_setup = not python and not overridden
-        self.page.install_model.set_visible(needs_setup)
-        self.install.set_visible(needs_setup)
-        self.use.set_visible(needs_setup)
+        result = self.results.get((self.backend, python), {})
+        installed = bool(python) and result.get('installed', True)
+        self.update_version = result.get('update') if installed else None
+        self.install.set_label(tr('Update') if installed else tr('Install'))
+        self.install.set_sensitive(not overridden and (not installed or bool(self.update_version)))
         self.path.set_text(python or '')
         self.path.set_tooltip_text(python)
-        self.current.set_visible(bool(python))
+        self.current.show()
         state = tr('Environment found') if python else tr('Not installed')
         self.set_label(tr('Model Manager') + ' · ' + self.backend + ' · ' + state)
-        self.status.set_text(self.override if overridden else (
-            tr('Check verifies imports without downloading weights.') if python else tr('Choose Install or Use existing.')))
-        self.setup.set_visible(needs_setup)
+        self.status.set_text(self.override if overridden else result.get('message',
+            tr('Click Check to detect the environment and check for updates.')))
         self.files.set_visible(self.model in CHECKPOINTS)
         self.uma.set_visible(self.backend == 'fairchem')
         for widget in (self.token, self.login, self.access):
@@ -137,19 +126,21 @@ class ModelManager(Gtk.Expander):
     def start(self, action):
         if self.job or self.page.task is not None:
             return
-        python = self.path.get_text()
-        selected = self.python.get_text().strip()
-        cpu = self.cpu.get_active()
+        python = find_python(self.backend)
+        selected = self.base_python
+        cpu = self.cpu_only
+        version = self.update_version
         root = None
         if action == 'install':
             from p4vasp.gtk3.mlip_folder import install_dialog
-            choice = install_dialog(self.page.parent_window(), self.model, selected, cpu)
+            choice = install_dialog(self.page.parent_window(), self.model, selected, cpu,
+                                    action='Update' if version else 'Install')
             if choice is None:
                 return
             root, selected, cpu = choice
             self.set_expanded(True)
-            self.python.set_text(selected)
-            self.cpu.set_active(cpu)
+            self.base_python = selected
+            self.cpu_only = cpu
         token = self.token.get_text().strip() if action == 'login' else ''
         self.token.set_text('')
         if action == 'login' and not token:
@@ -168,11 +159,9 @@ class ModelManager(Gtk.Expander):
         def worker():
             try:
                 if action == 'install':
-                    result = job.install(backend, selected, cpu, root=root)
-                elif action == 'connect':
-                    result = job.connect(backend, selected)
-                elif action == 'verify':
-                    result = job.verify(backend, python)
+                    result = job.install(backend, selected, cpu, root=root, version=version)
+                elif action == 'check':
+                    result = job.check(backend, python)
                 else:
                     result = job.auth(python, token)
             except Exception as error:
@@ -194,6 +183,11 @@ class ModelManager(Gtk.Expander):
         self.stop.hide()
         self.spinner.stop()
         self.spinner.hide()
+        if success and isinstance(text, dict):
+            self.results[(self.backend, find_python(self.backend))] = text
+            text = text['message']
+        elif success:
+            self.results.pop((self.backend, find_python(self.backend)), None)
         self.refresh()
         if job.cancelled.is_set() and not success:
             self.status.set_text(tr('Canceled.'))

@@ -34,9 +34,9 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     host.show_all()
     page.model.set_active_id('uma-s-1p1')
     m = page.manager
-    assert m.python.get_text() == '/trusted/python312'
+    assert m.base_python == '/trusted/python312'
     m.set_expanded(True)
-    pump(lambda: m.use.get_mapped())
+    pump(lambda: m.check.get_mapped())
     end = time.monotonic() + .3
     pump(lambda: time.monotonic() > end)
     assert m.uma.get_mapped() and not m.token.get_visibility()
@@ -44,17 +44,33 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     assert not m.files.get_visible()
     if os.getenv('P4VASP_MANAGER_SCREENSHOT'):
         host.get_pixbuf().savev(os.environ['P4VASP_MANAGER_SCREENSHOT'], 'png', [], [])
-    m.python.set_text(sys.executable)
-    with patch.object(setup.Operation, 'verify', return_value='ok'):
-        m.use.clicked()
-        assert not page.build_button.get_sensitive()
-        pump(lambda: not m.job)
-    assert not m.install.get_visible() and not m.use.get_visible() and not page.install_model.get_visible()
-    assert not m.setup.get_visible() and m.current.get_mapped() and m.check.get_mapped()
-    assert m.current.get_children() == [m.path, m.check]
+    assert m.current.get_children() == [m.path, m.check, m.install]
+    assert not hasattr(m, 'use') and not hasattr(m, 'forget')
+    with patch.object(setup.Operation, 'check', return_value=dict(installed=False, update=None, message='Not installed')):
+        m.check.clicked(); pump(lambda: not m.job)
+    assert m.install.get_sensitive() and m.install.get_label() == 'Install'
+    setup._save('python.fairchem', sys.executable)
+    m.refresh()
+    assert m.install.get_label() == 'Update' and not m.install.get_sensitive()
+    def check_result(result):
+        with patch.object(setup.Operation, 'check', return_value=result) as check:
+            m.check.clicked()
+            assert not page.build_button.get_sensitive()
+            pump(lambda: not m.job)
+            check.assert_called_once_with('fairchem', sys.executable)
+    check_result(dict(installed=True, update='2.0.0', message='Update available'))
+    assert m.install.get_sensitive() and m.install.get_label() == 'Update'
     host.show_all()
-    assert not m.setup.get_visible() and not m.install.get_visible() and not m.use.get_visible()
+    assert m.check.get_mapped() and m.install.get_mapped()
     assert m.path.get_text() == sys.executable and m.login.get_sensitive()
+    with patch('p4vasp.gtk3.mlip_folder.install_dialog', return_value=(Path(tmp)/'updates', sys.executable, True)), \
+         patch.object(setup.Operation, 'install', side_effect=RuntimeError('update failed')) as install:
+        m.install.clicked(); pump(lambda: not m.job)
+        install.assert_called_once_with('fairchem', sys.executable, True, root=Path(tmp)/'updates', version='2.0.0')
+        assert setup.selected_python('fairchem') == sys.executable
+        assert 'update failed' in m.status.get_text()
+    check_result(dict(installed=True, update=None, message='Online version check unavailable'))
+    assert not m.install.get_sensitive() and m.check.get_sensitive()
     with patch.object(setup.Operation, 'auth', return_value='verified') as auth:
         m.token.set_text('placeholder')
         m.login.clicked()
@@ -62,22 +78,12 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         pump(lambda: not m.job)
         auth.assert_called_once_with(sys.executable, 'placeholder')
     assert 'placeholder' not in setup.settings_path().read_text()
-    # Simulate the saved environment being removed externally, without a reset UI.
-    setup.forget_python('fairchem')
-    m.refresh()
-    assert setup.selected_python('fairchem') is None
-    assert m.setup.get_visible() and m.use.get_visible() and m.install.get_visible()
-    # Auto-detected environments and explicit overrides have the same compact UI.
-    with patch('p4vasp.gtk3.mlip_manager.find_python', return_value=sys.executable):
-        m.refresh()
-        assert m.current.get_mapped() and not m.setup.get_visible()
-        assert not m.install.get_visible() and not m.use.get_visible() and not page.install_model.get_visible()
-        assert m.check.get_mapped()
     with patch.dict(os.environ, P4VASP_FAIRCHEM_PYTHON=sys.executable):
         m.refresh()
-        assert not m.setup.get_visible() and not m.install.get_visible() and not m.use.get_visible()
-        assert m.current.get_mapped() and m.check.get_mapped()
+        assert not m.install.get_sensitive() and m.check.get_mapped()
+    setup.forget_python('fairchem')
     m.refresh()
+    assert m.install.get_label() == 'Install' and m.install.get_sensitive()
     page.model.set_active_id('dpa-3')
     assert m.files.get_visible() and not m.uma.get_visible()
     path = Path(tmp)/'frozen.pth'
@@ -115,7 +121,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
             patch.object(setup.Operation, 'install', return_value='ok') as install:
         page.install_model.clicked()
         pump(lambda: not m.job)
-        install.assert_called_once_with('deepmd', sys.executable, True, root=custom)
+        install.assert_called_once_with('deepmd', sys.executable, True, root=custom, version=None)
         assert setup.install_root() == global_dir
     page.model.set_active_id('emt')
     assert not m.get_visible() and page.build_button.get_sensitive()

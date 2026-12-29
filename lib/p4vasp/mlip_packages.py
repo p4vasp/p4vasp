@@ -4,6 +4,7 @@ This file also runs with an isolated venv Python. Keep dependencies stdlib-only.
 """
 import subprocess
 import sys
+import re
 
 
 PACKAGES = {
@@ -32,9 +33,17 @@ IMPORTS = {
 }
 
 
-def install_packages(backend, cpu, run):
+def install_packages(backend, cpu, run, version=None):
     """run takes arguments following python -I and returns captured text."""
     packages = PACKAGES[backend]
+    if version is not None:
+        spec = packages[1]
+        pin = re.search(r'==([^,; ]+)', spec)
+        if (' @ ' in spec or not re.fullmatch(r'[0-9][A-Za-z0-9.!+_-]*', version)
+                or (pin and pin.group(1) != version)):
+            raise ValueError('Unsupported model package version.')
+        name = re.match(r'[\w.-]+(?:\[[\w,-]+\])?', spec).group()
+        packages = (packages[0], name + '==' + version, *packages[2:])
     pip = ['-m', 'pip', 'install', '--disable-pip-version-check', '--no-input']
     run([*pip, '--upgrade', 'pip'])
     cpu = cpu and sys.platform != 'darwin'

@@ -99,9 +99,9 @@ TOPICS = {
         'To generate with another library just once, replace PATH below. The saved default stays unchanged.\np4v pp --library PATH --poscar POSCAR'),
     'mlip-manager': (
         'Model Manager',
-        'In MLIP select a model and expand Model Manager. Choose a trusted Python 3.12 and click Install, or select a model environment’s Python and click Use existing.',
+        'In MLIP select a model and expand Model Manager. Click Check to detect an installation and check for updates. Use Install when missing, or Update when a supported newer version is available.',
         'Settings → General → MLIP sets the default folder. Install lets you choose a different folder for one installation. Keep MLIPs outside p4vasp to protect them during updates.',
-        'Check tests imports and shows versions.',
+        'Check verifies imports and checks package versions online. Update uses a new environment and keeps the previous installation if checks fail.',
         'For DPA or AlphaNet browse for the required files, then choose Remember files. Forget files clears only the saved paths.',
         'For UMA request access and create a read token. After approval, use the masked field, Sign in and Check access. Hugging Face stores the token on this computer. Never paste it into chat. See /help uma.'),
     'mlip': (

@@ -149,10 +149,8 @@ class RelaxPage(Gtk.Paned):
         self.manager.set_no_show_all(True)
         model_row = Gtk.Box(spacing=6)
         model_row.pack_start(self.model, True, True, 0)
-        self.install_model = Gtk.Button(label='Install')
-        self.install_model.set_no_show_all(True)
-        self.install_model.connect('clicked', lambda *_: self.manager.start('install'))
-        model_row.add(self.install_model)
+        # One shared action row in Model Manager: Check and Install/Update.
+        self.install_model = self.manager.install
         rows = (('Structure', source_row), ('Frame', self.frame), ('Model', model_row), (self.task_label, self.task_choice),
                 *self.file_rows.values(), (None, self.manager), ('Device', self.device), ('fmax (eV/Å)', self.fmax), ('Maximum steps', self.steps), ('Optimizer', self.optimizer))
         for row, (label, widget) in enumerate(rows):
@@ -290,7 +288,6 @@ class RelaxPage(Gtk.Paned):
         relaxed = self.result is not None and 'frames' in self.result
         self.settings.set_sensitive(not busy)
         self.model.set_sensitive(self.manager.job is None)
-        self.install_model.set_sensitive(self.manager.job is None)
         busy = busy or self.manager.job is not None
         self.build_button.set_sensitive(not busy)
         self.cancel_button.set_sensitive(self.task is not None)

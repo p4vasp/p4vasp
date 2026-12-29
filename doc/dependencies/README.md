@@ -157,3 +157,7 @@ Surface首版复用现有ASE环境及隔离worker，不新增库或改变版本�
 ### 2026-12-28 · WSL Orb CPU
 
 [Orb 环境快照](snapshots/2026-12-28-linux-orb-wsl.json)由本机新建的独立模型解释器采集。Python 3.12.16；Model Manager 实际安装、pip check 和 Orb 导入检查通过。快照记录元数据，不代表模型权重下载或结构优化已验证；未修改主科学环境。
+
+### MLIP version checks / MLIP 版本检查
+
+Model Manager 的 Check 在独立模型解释器中使用已由安装器提供的 pip（其内置 PEP 440 解析器）和标准库，读取 [PyPI JSON API](https://docs.pypi.org/api/json/) 的包版本与 Python 要求。GTK 不新增 pip/packaging 导入；兼容版本与 extras 仍由 mlip_packages.py 决定，检查结果不是上游软件包的本机兼容性保证。更新只在新环境通过检查后切换。本轮未更换实际环境或升级依赖，因此保留已有快照，不重复采集。
