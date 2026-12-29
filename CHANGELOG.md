@@ -32,6 +32,9 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.28.0] - 2026-12-28
 
+- Give MLIP a distinct teal atomic-network icon in Modern and Classic styles; move AI chat to the bottom of the sidebar.
+- MLIP 使用独立的青绿色原子网络图标（Modern／Classic 均区分），AI chat 移到侧栏最下方。
+
 - MLIP Model Manager now has **Check** and **Install/Update**. Check verifies/detects installations and reads PyPI package versions; Update is enabled for a newer supported version. New environments pass dependency/import checks before switching; the previous environment stays intact on failure. Pinned backends retain their compatibility limits; newer upstream versions are identified separately. Source-pinned MatRIS follows p4vasp releases. No Reset or Use existing button.
 - MLIP 管理器统一为 **Check** 和 **Install/Update**：检测安装并在线查询包版本，有受支持的新版本才启用更新。新环境通过依赖／导入检查后才切换，失败保留原环境；固定版本仍遵循兼容限制，另行显示上游新版。固定源码的 MatRIS 随 p4vasp 更新；移除 Reset、Use existing。
 - Merge Tips and Tutorials into the top-menu Tips action after Community, including clickable/copyable website links; remove Tips from the sidebar.

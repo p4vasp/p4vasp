@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-28 • [MLIP icon/order](update_history/update_2026_12_28.md#mlip-icon-and-sidebar-order--mlip-图标及侧栏顺序): distinct teal atomic graph in Modern and Classic, AI chat last (after Models/MLIP); guide overview matches. Private Broadway order/icon-style/size checks and screenshot inspected, release checks passed. Local unpublished 1.28.0; Windows/macOS pending, no push approval.
+
 2026-12-28 • [MLIP Check/Update](update_history/update_2026_12_28.md#1280--mlip-check-and-update--模型检测与更新): final UI path/Check/Install-or-Update; no Use existing or Reset. Check detects/imports then queries PyPI in model Python; pins/source revisions respected, fresh environment updates switch only after validation. Local 1.28.0 supersedes unpublished 1.27.1 (no tag). WSL 13 core + 4 version-query + 5 release + 3 dependency checks, private Broadway GUI/actual EMT save-reopen and live read-only Orb check passed. Actual upgrades, Windows/macOS and V2 UI pending. No package changes in this task. Next: user try Check; push only with fresh explicit approval.
 
 2026-12-28 • [MLIP Reset removed](update_history/update_2026_12_28.md#remove-mlip-reset--移除-mlip-重置按钮) at user request. Installed row now has path/Check only; saved environments unchanged. WSL offscreen manager, 10 core/5 version and i18n checks passed; Windows/macOS unverified. Local unpublished 1.27.1; fresh approval required before push.

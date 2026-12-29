@@ -29,9 +29,9 @@ SECTIONS = [
         ("Build", "Edit atoms, lattice and selective dynamics."),
         ("INCAR", "Make an INCAR."),
         ("Analysis", "DOS, convergence, vibrations, STM and the other tools."),
-        ("AI chat", "A summary to paste into a chat."),
         ("Models", "Build bulk, surfaces, molecules, adsorption and NEB images."),
         ("MLIP", "Pre-relax structures with machine-learned force fields."),
+        ("AI chat", "A summary to paste into a chat."),
     ]),
     ("Mouse in the structure view", "keys", [
         ("Left drag", "Rotate"),

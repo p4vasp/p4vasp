@@ -1,12 +1,14 @@
 """Top-menu Tips dispatch, tutorial links and retained guides, without FLTK."""
 import os
 from pathlib import Path
+from unittest.mock import patch
 
 from p4vasp.gtk3 import Gtk, Gdk
 from p4vasp.gtk3.glade import XML
 from p4vasp.applet import appletfactory, applets, setAppletFrame
 from p4vasp.gtk3.ai_window import MenuWindow
 from p4vasp.gtk3.help_page import SECTIONS
+from p4vasp.gtk3 import icons
 
 ROOT = Path(__file__).resolve().parents[1]
 assert Gtk.init_check()[0], 'Requires a private GTK display'
@@ -39,7 +41,27 @@ names = [item.get_name() for item in frame.menubar.get_children()]
 assert names[names.index('Community')+1] == 'Tips'
 assert 'Tutorials' not in names
 assert frame.xml.get_widget('astart p4vasp.applet.HelpApplet.HelpApplet') is None
-assert frame.toolbar.get_children()[-1].get_name().endswith('MlipApplet.MlipApplet')
+buttons = frame.toolbar.get_children()
+assert [b.get_label() for b in buttons][-3:] == ['Models', 'MLIP', 'AI chat']
+with patch.object(icons, 'classic', return_value=False):
+    icons.style_sidebar(frame.toolbar)
+    pump()
+    modern = {b.get_label(): b.get_icon_widget() for b in buttons}
+    assert modern['MLIP'].icon_name == 'mlip' and modern['MLIP'].tile
+    assert modern['AI chat'].icon_name == 'ai'
+    assert icons.TILE_COLORS['mlip'] != icons.TILE_COLORS['ai']
+with patch.object(icons, 'classic', return_value=True):
+    icons.style_sidebar(frame.toolbar)
+    pump()
+    classic = {b.get_label(): b.get_icon_widget() for b in buttons}
+    assert all(isinstance(classic[name], Gtk.Image) for name in ('MLIP', 'AI chat'))
+    assert classic['MLIP'].get_pixbuf().get_pixels() != classic['AI chat'].get_pixbuf().get_pixels()
+    assert classic['MLIP'].get_pixbuf().get_width() == classic['AI chat'].get_pixbuf().get_width() == 32
+with patch.object(icons, 'classic', return_value=False):
+    icons.style_sidebar(frame.toolbar)
+pump()
+assert buttons[-1].get_mapped() and buttons[-2].get_mapped()
+assert buttons[-1].get_allocated_width() == buttons[-2].get_allocated_width()
 tips = frame.getMenuItem(['Tips'])
 assert tips.get_submenu() is None
 tips.activate()
@@ -63,7 +85,7 @@ pump()
 assert Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() == 'p4v energy'
 assert {'Getting started', 'Mouse in the structure view', 'Keyboard in the structure view',
         'Command-line tools (no window)', 'Scripts in the p4vasp folder'} <= {s[0] for s in SECTIONS}
-assert page.getting_started_grid.get_child_at(0, 7).get_text() == 'MLIP'
+assert page.getting_started_grid.get_child_at(0, 7).get_text() == 'AI chat'
 commands = MenuWindow()._items()
 assert any(item[0] == 'Tips' for item in commands)
 assert not any(item[0].endswith('Tips') for item in MenuWindow()._sidebar())

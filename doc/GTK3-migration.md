@@ -16,9 +16,15 @@ frame.glade has no Tips sidebar button. HelpPage includes the existing tutorial
 WEBSITES from community.py as clickable links and copy buttons. Check
 testTipsGtk.py on a private offscreen GTK backend.
 
+## Sidebar icons
+
+MLIP uses icons.draw_mlip (a teal atomic-neighbour graph) and mlip_i.png for
+Classic. AI chat keeps its speech-bubble icon and is last in frame.glade.
+testTipsGtk.py checks order, both icon styles and neighboring button sizes.
+
 ## Model Manager
 
-The frame.glade sidebar opens MlipApplet as its last button. It reuses
+The frame.glade sidebar opens MlipApplet above the final AI chat button. It reuses
 models.glade as a plain host for RelaxPage; ModelsApplet now has six building
 tabs without AI pre-relax. The GTK3 ModelManager expander is built in Python
 below model-specific fields. The GTK-free mlip_manager module runs subprocesses on a

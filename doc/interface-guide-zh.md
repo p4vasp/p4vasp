@@ -727,7 +727,7 @@ PNG用现有Cairo/Pango图形后端重新绘制当前曲线，白色背景，并
 
 ### AI chat：复制结构摘要用于 ChatGPT／Claude 问答
 
-点击左侧 **AI chat** 按钮（STM 与 Models 之间，也可从 **Edit → AI chat** 打开），主窗口显示当前体系的摘要文字；点击右下角 **Copy** 复制，再手动粘贴到 ChatGPT、Claude 等对话中写下问题。切换体系或在 Show 中换帧后，点 **Refresh** 重新读取。p4vasp 不联网、不上传，也不产生 API 费用（2026-12-10 起由原 Edit → Copy for ChatGPT... 对话框改为侧栏页面）。
+点击左侧 **AI chat** 按钮（侧栏最下方，也可从 **Edit → AI chat** 打开），主窗口显示当前体系的摘要文字；点击右下角 **Copy** 复制，再手动粘贴到 ChatGPT、Claude 等对话中写下问题。切换体系或在 Show 中换帧后，点 **Refresh** 重新读取。p4vasp 不联网、不上传，也不产生 API 费用（2026-12-10 起由原 Edit → Copy for ChatGPT... 对话框改为侧栏页面）。
 默认只复制来源、原子总数、元素组成和晶胞矢量，不包含逐原子坐标；字符数不是精确token计数。
 检查成键、局部结构或缺陷时，需要勾选 **Include full POSCAR**；计算参数可勾选 **Include INCAR**。
 完整坐标更长，但摘要不能替代具体结构分析。

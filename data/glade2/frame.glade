@@ -236,14 +236,7 @@
                 </widget>
               </child>
 
-              <child>
-                <widget class="GtkToolButton" id="astart p4vasp.applet.ChatContextApplet.ChatContextApplet">
-                  <property name="visible">True</property>
-                  <property name="label">AI chat</property>
-                  <property name="tooltip">Summary of the current model to copy into ChatGPT, Claude or another chat (nothing is uploaded)</property>
-                  <property name="icon">ai_i.png</property>
-                </widget>
-              </child>
+
               <child>
                 <widget class="GtkToolButton" id="astart p4vasp.applet.ModelsApplet.ModelsApplet">
                   <property name="visible">True</property>
@@ -257,6 +250,14 @@
                   <property name="visible">True</property>
                   <property name="label">MLIP</property>
                   <property name="tooltip">Machine-learned force fields and structure pre-relaxation</property>
+                  <property name="icon">mlip_i.png</property>
+                </widget>
+              </child>
+              <child>
+                <widget class="GtkToolButton" id="astart p4vasp.applet.ChatContextApplet.ChatContextApplet">
+                  <property name="visible">True</property>
+                  <property name="label">AI chat</property>
+                  <property name="tooltip">Summary of the current model to copy into ChatGPT, Claude or another chat (nothing is uploaded)</property>
                   <property name="icon">ai_i.png</property>
                 </widget>
               </child>
