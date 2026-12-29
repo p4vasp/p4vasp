@@ -1,6 +1,6 @@
 # p4vasp maintenance memory
 
-2026-12-29 • [VASP panel and MPI detection](update_history/update_2026_12_29.md) on macOS. Fixed sidebar clipping and launcher-dependent fields. Eight core tests and offscreen runner/Tips passed with stand-ins. Real VASP, MPI and Windows pending. Local only.
+2026-12-29 • [VASP panel and MPI detection](update_history/update_2026_12_29.md) on macOS. Fixed sidebar clipping and launcher-dependent fields. Eight core tests and offscreen runner/Tips passed with stand-ins. Real VASP and MPI pending. User approved one push for 1.29.0. Check Windows workflow and published assets after push. Further pushes require fresh approval.
 
 2026-12-28 • User explicitly approved one 1.28.0 branch push and requested the Windows build. Source through b397519 plus release record; origin/p4vasp-py3 fetched, release metadata test 5 passed. [Authorization/checkpoint](update_history/update_2026_12_28.md#1280-publication-authorization--发布授权). Next: normal push, then verify Actions check-runs and ci-logs/release ZIP/checksum. Unrelated local files preserved. Further pushes need fresh approval.
 

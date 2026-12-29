@@ -30,6 +30,15 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.29.0] - 2026-12-29
+
+- The VASP settings panel stays clear of the sidebar when you resize the window or drag the divider. Hover over a path to see it in full.
+- Native parallel runs detect `mpiexec` or `mpirun` on PATH. Expand **MPI executable** to override the detected path. Single-process runs hide the MPI path.
+- `Run-VASP.cmd` uses its own MPI and one thread per process. Switching back to native VASP restores your MPI and thread preferences.
+- 调整窗口大小或拖动分隔条时，VASP 设置面板不再被左侧工具栏遮挡。鼠标悬停可查看完整路径。
+- 原生多进程运行会自动检测 PATH 中的 `mpiexec` 或 `mpirun`，可展开 **MPI 启动程序** 手动指定。单进程模式隐藏 MPI 路径。
+- `Run-VASP.cmd` 使用自带的 MPI，每进程使用一个线程。切回原生 VASP 后恢复原有的 MPI 和线程设置。
+
 ## [1.28.0] - 2026-12-28
 
 - Add a **VASP** sidebar for local executable/MPI settings, prepared-input checks, Run, graceful STOPCAR stopping, live logs and current-structure preview. Supports the Windows Run-VASP.cmd launcher and native executables; preserves active jobs across page switches. VASP and potentials remain external.
