@@ -53,6 +53,8 @@ hcp、bct、wurtzite需要a和c；orthorhombic需要a、b和c；rhombohedral需�
 
 预览在当前页右侧显示。预览不改写当前加载系统，也不通过方向键／Delete编辑当前系统。预览不是原子结构优化；旋转窗口不会旋转保存的科学坐标。
 
+完成 **Build bulk** 后，可切换到 **Show**、**Build** 或 **Control**。在同一次运行中再次点击 **Models** 会回到原来的 bulk 页，保留参数、预览和已生成结构。Build 中的编辑独立于原始模型。若需下次启动时继续使用，请先保存 POSCAR。
+
 改变任何设置都会使旧结果失效，并禁用预览／保存，需重新Build bulk，避免把新参数与旧结构混淆。
 
 ## 4. 保存与重建 POSCAR

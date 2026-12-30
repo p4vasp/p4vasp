@@ -3,6 +3,7 @@ from io import StringIO
 from pathlib import Path
 import shutil
 import tempfile
+import weakref
 
 from p4vasp.gtk3 import Gtk
 from p4vasp.gtk3.file_dialogs import choose_output_folder, choose_save_file, confirm_files
@@ -135,15 +136,30 @@ def save_poscar(page, *, parent=None, text=None):
         return None
 
 
+def _structure_text(system):
+    output = StringIO()
+    system.INITIAL_STRUCTURE.write(output)
+    return output.getvalue()
+
+
 def activate_model(page):
     """Promote only on toolbar navigation, never while browsing the library."""
-    from p4vasp.SystemPM import PoscarSystemPM, SetupPM, systemlist
+    from p4vasp.SystemPM import PoscarSystemPM, SetupPM, getCurrentSystemPM, systemlist
     from p4vasp.util import ParseException
     try:
         text = current_text(page)
         if not text:
             return True  # No model on this tab. Keep the loaded system.
         path = matching_poscar(page, text)
+        # Reuse only our own unchanged handoff. An edit in Build must survive
+        # independently of the original model when the user opens it again.
+        previous = getattr(page, '_model_handoff', None)
+        active = getCurrentSystemPM()
+        if previous and active is not None:
+            reference, old_path, old_text, snapshot = previous
+            if (reference() is active and old_path == path and old_text == text
+                    and active.INITIAL_STRUCTURE and snapshot == _structure_text(active)):
+                return True
         if path is not None:
             system = PoscarSystemPM(str(path))
         else:
@@ -152,6 +168,7 @@ def activate_model(page):
             system.INCAR['SYSTEM'] = system.INITIAL_STRUCTURE.comment.strip() or 'POSCAR'
         if not system.INITIAL_STRUCTURE:
             raise ValueError(tr('Select or build a structure first.'))
+        page._model_handoff = (weakref.ref(system), path, text, _structure_text(system))
     except (OSError, ValueError, OverflowError, IndexError, ParseException) as error:
         page.status.show()
         page.status.set_text(str(error))

@@ -862,6 +862,15 @@ class Frame(SystemListListener):
                                              'p4vasp.applet.STMWindowControlApplet.STMWindowControlApplet'),
                     )
 
+    def leaveEmbeddedApplet(self, applet):
+        # The repository retains Models so startApplet can reattach its panel.
+        if hasattr(applet, 'suspend_models'):
+            applet.suspend_models()
+            if applet.panel.get_parent() is self.applet_box:
+                self.applet_box.remove(applet.panel)
+        else:
+            applet.destroyApplet()
+
     def clearEmbeddedAppletBox(self,keep=None):
         for child in list(self.applet_box.get_children()):
             if child is keep:
@@ -940,7 +949,7 @@ class Frame(SystemListListener):
             if parent is not None and parent is not self.applet_box:
                 parent.remove(model)
             if previous is not None and previous is not owner:
-                previous.destroyApplet()
+                self.leaveEmbeddedApplet(previous)
             self.packEmbeddedAppletPanel(model)
             viewer.show()
             self.embedded_applet=owner
@@ -1020,7 +1029,7 @@ class Frame(SystemListListener):
         if not applet.applet_ready:
             if applet.showmode in [applet.EMBEDDED_MODE,applet.EMBEDDED_ONLY_MODE]:
                 if self.embedded_applet is not None:
-                    self.embedded_applet.destroyApplet()
+                    self.leaveEmbeddedApplet(self.embedded_applet)
         #    self.addApplet(applet)
                 panel=applet.createPanel()
         #      self.notebook.append_page(panel,gtk.Label(applet.name))
@@ -1056,7 +1065,7 @@ class Frame(SystemListListener):
         else:
             if applet.showmode in [applet.EMBEDDED_MODE,applet.EMBEDDED_ONLY_MODE] and applet.panel is not None:
                 if self.embedded_applet is not None and id(self.embedded_applet) != id(applet):
-                    self.embedded_applet.destroyApplet()
+                    self.leaveEmbeddedApplet(self.embedded_applet)
                 self.packAppletPanel(applet)
                 self.applet_box.show_all()
                 self.embedded_applet=applet
@@ -1153,7 +1162,7 @@ class Frame(SystemListListener):
                 msg().error("Can not embed applet %s"%applet.name)
                 return None
             if self.embedded_applet is not None:
-                self.embedded_applet.destroyApplet()
+                self.leaveEmbeddedApplet(self.embedded_applet)
             self.packEmbeddedAppletPanel(panel)
             self.applet_box.show_all()
 #      panel.show()

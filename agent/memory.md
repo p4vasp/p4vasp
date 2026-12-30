@@ -1,8 +1,12 @@
 # p4vasp maintenance memory
 
-## Current checkpoint · 2026-12-29 · Desktop save panels
+## Current checkpoint · 2026-12-29 · Models navigation
 
-[Desktop save panels](update_history/update_2026_12_29.md#desktop-save-panels) in gtk3/file_dialogs.py and model_poscar.py. Model bundles write into the selected folder. macOS offscreen Cu111 export and replacement, system Save and folder reuse verified. Live OS panels and Windows unverified. User approved a source-only push for this change without a Windows release. Include these changes in the next approved minor release.
+[Models navigation](update_history/update_2026_12_29.md#models-navigation) retains the notebook, settings and completed structures in this session. macOS offscreen GTK and ASE round trips passed. Live desktop and Windows unverified. Local change only. A new push needs explicit approval.
+
+## 2026-12-29 · Desktop save panels
+
+[Desktop save panels](update_history/update_2026_12_29.md#desktop-save-panels) in gtk3/file_dialogs.py and model_poscar.py. Model bundles write into the selected folder. macOS offscreen Cu111 export and replacement, system Save and folder reuse verified. Live OS panels and Windows unverified. Pushed at 3915f26 with zero workflow runs. Include these changes in the next approved minor release.
 
 ## 2026-12-29 · Gas library editing
 

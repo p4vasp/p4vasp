@@ -62,15 +62,21 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.choos
             pump()
         page = app.gas_phase_page
         assert menu.get_label() == 'Save'
-        assert not page.save_button.get_sensitive()
-        chooser.reset_mock()
-        menu.activate()
-        chooser.assert_not_called()
-        page.tree.get_selection().select_path('0')
-        pump()
+        if index == 0:
+            original_app = app
+            assert not page.save_button.get_sensitive()
+            chooser.reset_mock()
+            menu.activate()
+            chooser.assert_not_called()
+            page.tree.get_selection().select_path('0')
+            pump()
+        else:
+            assert app is original_app and page.molecule.name == 'Water'
+            assert page.cell[0].get_text() == str(16+index)
         assert page.save_button.get_mapped() and page.save_button.get_sensitive()
         assert page.save_button.get_allocation().x < page.generate_button.get_allocation().x
-        assert page.charge.get_text() == ''
+        if index == 0:
+            assert page.charge.get_text() == ''
         page.cell[0].set_text(str(17+index))
         if index == 1:
             path = folder/'POSCAR'
@@ -157,6 +163,45 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.choos
     print('PASS system Save and Cancel')
     click('ModelsApplet')
     app = frame.embedded_applet
+    assert app is original_app and app.notebook.get_current_page() == 1
+    if '--build-bulk' in sys.argv:
+        app.notebook.set_current_page(2)
+        bulk = app.bulk_page
+        bulk.mode.set_active(2)
+        bulk.fields['a'].set_text('3.64')
+        bulk.repeat[0].set_text('2')
+        bulk.build_button.clicked()
+        deadline = time.monotonic()+30
+        while bulk.task is not None and time.monotonic()<deadline:
+            pump()
+        assert bulk.result is not None, bulk.status.get_text()
+        result, request = bulk.result, bulk.request()
+        bulk.structure_view.zoom = 1.7
+        count = len(systemlist())
+        for action in ('StructureWindowApplet', 'StructureWindowApplet', 'BuilderApplet',
+                       'StructureWindowControlApplet'):
+            click(action)
+            assert len(getCurrentSystemPM().INITIAL_STRUCTURE) == result['atoms']
+            assert len(systemlist()) == count+1
+            click('ModelsApplet')
+            assert frame.embedded_applet is app and app.notebook.get_current_page() == 2
+            assert bulk.request() == request and bulk.result is result and bulk.task is None
+            assert bulk.structure_view.get_mapped() and bulk.structure_view.zoom == 1.7
+            assert bulk.save_button.get_sensitive() and bulk.build_button.get_sensitive()
+        click('BuilderApplet')
+        edited = getCurrentSystemPM()
+        initial_x = edited.INITIAL_STRUCTURE[0][0]
+        edited.INITIAL_STRUCTURE[0][0] += 0.125
+        click('ModelsApplet')
+        assert bulk.result is result and bulk.model_poscar() == result['poscar']
+        click('StructureWindowApplet')
+        assert getCurrentSystemPM() is not edited and len(systemlist()) == count+2
+        assert getCurrentSystemPM().INITIAL_STRUCTURE[0][0] == initial_x
+        assert edited.INITIAL_STRUCTURE[0][0] == initial_x+0.125
+        click('ModelsApplet')
+        assert app.notebook.get_current_page() == 2
+        print('PASS Build bulk, Show twice, Build and Control round trips and independent edits')
+    app.notebook.set_current_page(0)
     atom = app.single_atom_page
     from p4vasp.gtk3.atom_input import AtomInputDialog
     atom.symbol = 'Cu'
