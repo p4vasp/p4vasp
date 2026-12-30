@@ -30,6 +30,15 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.33.0] - 2026-12-30
+
+- The VASP output panel follows new lines automatically. Scroll up to hold your place and return to the bottom to resume.
+- On Linux and WSL, select an executable **run-vasp** script to pass it the variant and rank count directly. Supported Intel installations can initialize oneAPI for direct VASP launches. Missing library errors now name the library.
+- Windows users upgrading from 1.31.0 also get the desktop save dialogs, direct folder exports, editable gas library, retained Models previews and VASP/MPI paths in **Settings → General**. Extract the entire ZIP and run **p4vasp.exe**. VASP and MPI are installed separately.
+- VASP 输出窗口自动跟随最新内容。向上滚动可保留阅读位置，滚回底部后继续更新。
+- Linux 和 WSL 可直接选择 **run-vasp** 脚本，传入版本类型和进程数。直接运行时支持初始化 Intel oneAPI 环境，缺少动态库时显示库名。
+- 从 1.31.0 升级的 Windows 用户还可使用系统保存窗口、直接写入所选文件夹、编辑气相分子库、返回建模页面保留预览，并在 **设置 → 常规** 中管理 VASP 和 MPI 路径。请完整解压后运行 **p4vasp.exe**。VASP 和 MPI 需另行安装。
+
 ## [1.32.1] - 2026-12-29
 
 - Fixed the Windows packaging check for the new folder chooser. This package includes the following 1.32.0 changes.
