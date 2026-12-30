@@ -1,6 +1,10 @@
 # p4vasp maintenance memory
 
-## Current checkpoint · 2026-12-29 · Release 1.32.0
+## Current checkpoint · 2026-12-29 · Windows model check
+
+[Windows verification fix](update_history/update_2026_12_29.md#windows-verification-fix) for 1.32.1. Tag v1.32.0 points to 967293c but its package failed before publication. The obsolete InputFolderDialog references have been replaced. Verify the next release on Windows after a separately approved branch push.
+
+## 2026-12-29 · Release 1.32.0
 
 [Release 1.32.0](update_history/update_2026_12_29.md#release-1320) includes all five updates since 1.31.0. User approved the release push and Windows build. Verify the tag, Windows checks and both assets on GitHub after pushing.
 

@@ -7,6 +7,19 @@ import time
 import traceback
 
 
+def save_to(page, button, folder):
+    """Simulate the OS folder selection and exercise the actual GTK export."""
+    from unittest.mock import patch
+    from p4vasp.gtk3 import model_poscar
+
+    folder.mkdir()
+    with patch.object(model_poscar, 'choose_output_folder', return_value=str(folder)) as choose:
+        button.clicked()
+        choose.assert_called_once()
+    assert page.poscar_path == folder/'POSCAR', page.status.get_text()
+    assert page.poscar_path.is_file(), page.status.get_text()
+
+
 def main(args):
     if len(args)!=1:raise SystemExit('Usage: --check-models NEW_OUTPUT_DIR')
     out=Path(args[0]).resolve()
@@ -15,15 +28,10 @@ def main(args):
     report={'frozen':bool(getattr(sys,'frozen',False)),'checks':[]}
     status=1
     try:
-        from io import StringIO
-        from unittest.mock import patch
         from p4vasp.gtk3 import Gtk,Gdk,GLib
         from p4vasp.model_worker import bundled_worker,launch_options
         from p4vasp.applet.ModelsApplet import ModelsApplet
         from p4vasp.Structure import Structure
-        import p4vasp.gtk3.bulk as bulk_module
-        import p4vasp.gtk3.gas_phase as gas_module
-        import p4vasp.gtk3.surface as surface_module
         import cp4vasp
         import subprocess
         assert Gtk.init_check()[0]
@@ -66,13 +74,6 @@ def main(args):
         def screenshot(name):
             for _ in range(10):pump();time.sleep(.02)
             Gdk.pixbuf_get_from_window(window.get_window(),0,0,window.get_allocated_width(),window.get_allocated_height()).savev(str(out/name),'png',[],[])
-        def auto_dialog(original,name):
-            def create(*args,**kwargs):
-                kwargs['folder_name']=name
-                dialog=original(*args,**kwargs);dialog.folder.set_text(str(out))
-                GLib.timeout_add(100,lambda:(dialog.dialog.response(Gtk.ResponseType.OK),False)[1])
-                return dialog
-            return create
         models.notebook.set_current_page(2);bulk=models.bulk_page
         assert 'included' in bulk.install_hint.caption.get_text() and not bulk.install_hint.copy_button.get_sensitive()
         bulk.mode.set_active(2)
@@ -83,12 +84,11 @@ def main(args):
         assert bulk.result['atoms']==32 and ticks,'Bulk worker failed or GUI blocked'
         bulk.preview_button.clicked();pump()
         assert bulk.structure_view.get_mapped() and len(bulk.structure_view.positions)==32
-        with patch.object(bulk_module,'InputFolderDialog',side_effect=auto_dialog(bulk_module.InputFolderDialog,'Cu_bulk')):
-            bulk.save_button.clicked()
+        save_to(bulk, bulk.save_button, out/'Cu_bulk')
         structure=Structure();structure.read(str(out/'Cu_bulk/POSCAR'));assert len(structure)==32
         assert (out/'Cu_bulk/POSCAR').read_text()==bulk.result['poscar']
         screenshot('bulk.png')
-        report['checks'].append('actual bulk GUI -> bundled ASE -> 32 Cu atoms -> embedded preview -> real POSCAR save dialog')
+        report['checks'].append('actual bulk GUI -> bundled ASE -> 32 Cu atoms -> embedded preview -> direct POSCAR save in selected folder')
         models.notebook.set_current_page(3);surface=models.surface_page
         surface.build_button.clicked();pump(lambda:surface.task is None,60)
         assert surface.result is not None,surface.status.get_text()
@@ -97,8 +97,7 @@ def main(args):
         assert abs(surface.result['vacuum_bottom']-.1)<1e-10
         surface.preview_button.clicked();pump()
         assert surface.preview_panel.view.get_mapped() and len(surface.preview_panel.view.constrained)==8
-        with patch.object(surface_module,'InputFolderDialog',side_effect=auto_dialog(surface_module.InputFolderDialog,'Cu_surface')):
-            surface.save_button.clicked()
+        save_to(surface, surface.save_button, out/'Cu_surface')
         saved=Structure(str(out/'Cu_surface/POSCAR'))
         assert len(saved)==16 and sum(not all(flag) for flag in saved.selective)==8
         saved.setCartesian();assert abs(min(p[2] for p in saved)-.1)<1e-10
@@ -118,8 +117,7 @@ def main(args):
         gas.charge.set_text('');gas.multiplicity.set_text('')
         gas.preview_button.clicked();pump()
         assert gas.preview_panel.view.get_mapped() and len(gas.preview_panel.view.positions)==9
-        with patch.object(gas_module,'InputFolderDialog',side_effect=auto_dialog(gas_module.InputFolderDialog,'ethanol_gas')):
-            gas.generate_button.clicked()
+        save_to(gas, gas.generate_button, out/'ethanol_gas')
         structure=Structure();structure.read(str(out/'ethanol_gas/POSCAR'));assert len(structure)==9
         assert {p.name for p in (out/'ethanol_gas').iterdir()}=={'INCAR','KPOINTS','POSCAR'}
         assert 'charge=0; multiplicity=1' in (out/'ethanol_gas/INCAR').read_text()
