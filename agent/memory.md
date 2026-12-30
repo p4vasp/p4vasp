@@ -2,7 +2,7 @@
 
 ## Current checkpoint · 2026-12-29 · Windows model check
 
-[Windows verification fix](update_history/update_2026_12_29.md#windows-verification-fix) for 1.32.1. Tag v1.32.0 points to 967293c but its package failed before publication. The obsolete InputFolderDialog references have been replaced. Verify the next release on Windows after a separately approved branch push.
+[Windows verification fix](update_history/update_2026_12_29.md#windows-verification-fix) for 1.32.1. Tag v1.32.0 points to 967293c but its package failed before publication. The obsolete InputFolderDialog references have been replaced. User approved a source-only push of 1.32.1 with [skip ci]. No Windows build or tag requested. The packaged check remains pending until a future approved release.
 
 ## 2026-12-29 · Release 1.32.0
 
