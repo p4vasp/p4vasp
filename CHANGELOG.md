@@ -30,6 +30,13 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.31.0] - 2026-12-29
+
+- In Models, use **Save** beside **Generate inputs** on the Gas and Single atom pages to export just the POSCAR. **File → Save** and **Ctrl+S** export the current model on all six tabs. For NEB, they save the displayed image.
+- Click **Build**, **Control** or **Show** to open the generated structure as a new system. Existing systems stay open. Unsaved geometry stays in memory until you save it to disk.
+- 在 Models 的气相和单原子页面，点击 **生成输入文件** 旁的 **保存** 可单独导出 POSCAR。六个建模页面均支持 **文件 → 保存** 和 **Ctrl+S**。NEB 页面保存当前显示的图像对应的结构。
+- 点击 **Build、Control 或 Show** 即可将生成的结构作为新体系打开，保留原有体系。未保存的结构暂存在内存中，需要长期保留时请另存到磁盘。
+
 ## [1.30.0] - 2026-12-29
 
 - VASP and MLIP now support **Allow restart (back up first)** for one run. Backups go into separate timestamped folders under the simulation directory’s `p4vasp_backups/`. A failed backup stops the launch. VASP keeps the current POSCAR and MLIP starts from the selected frame.
