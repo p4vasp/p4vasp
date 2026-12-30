@@ -30,6 +30,17 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.32.0] - 2026-12-29
+
+- Return to **Models** after Show, Build or Control to continue from the same tab, parameters and 3D preview. Reopening an unchanged active model avoids duplicate structures.
+- **Settings → General → VASP** shares executable paths with the VASP sidebar. Installation or first Windows launch detects locally installed VASP and MPI. Check MPI compatibility before running. VASP and MPI are supplied separately.
+- Model exports use desktop save dialogs. Surface and bulk files go directly into the selected folder. Gas and single-atom input generation reuses a matching saved POSCAR's folder and asks before replacing files.
+- In **Models → gas phase**, edit File or Name and click **Update** to keep an XYZ or SMILES structure in your personal library.
+- 从 Show、Build 或 Control 返回 **Models** 时，保留原标签页、参数和三维预览。重复查看未修改的当前模型不会重复添加结构。
+- 在 **设置 → 常规 → VASP** 中查看和修改 VASP 与 MPI 路径。安装时或 Windows 便携版首次启动时自动检测本机程序。运行前请确认 MPI 兼容性，安装包不含 VASP 或 MPI。
+- 体相和表面模型直接保存到所选文件夹。气相和单原子模型可在已保存的匹配 POSCAR 旁生成输入文件，替换前会提示确认。
+- 气相页面可编辑文件名和分子名称，点击 **更新** 将 XYZ 或 SMILES 结构保存到个人分子库。
+
 ## [1.31.0] - 2026-12-29
 
 - In Models, use **Save** beside **Generate inputs** on the Gas and Single atom pages to export just the POSCAR. **File → Save** and **Ctrl+S** export the current model on all six tabs. For NEB, they save the displayed image.

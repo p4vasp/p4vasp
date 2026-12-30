@@ -1,12 +1,16 @@
 # p4vasp maintenance memory
 
-## Current checkpoint · 2026-12-29 · Automatic VASP and MPI paths
+## Current checkpoint · 2026-12-29 · Release 1.32.0
 
-[Automatic launcher setup](update_history/update_2026_12_29.md#automatic-launcher-setup) in vasp_run.py, installer hooks, p4v.py and GTK General. macOS detector saved MPI only. No local VASP found. Isolated installer, launcher and offscreen checks passed. Native Windows and cluster deployment untested. Both local changes need approval before pushing.
+[Release 1.32.0](update_history/update_2026_12_29.md#release-1320) includes all five updates since 1.31.0. User approved the release push and Windows build. Verify the tag, Windows checks and both assets on GitHub after pushing.
+
+## 2026-12-29 · Automatic VASP and MPI paths
+
+[Automatic launcher setup](update_history/update_2026_12_29.md#automatic-launcher-setup) in vasp_run.py, installer hooks, p4v.py and GTK General. macOS detector saved MPI only. No local VASP found. Isolated installer, launcher and offscreen checks passed. Native Windows and cluster deployment untested. Included in 1.32.0.
 
 ## 2026-12-29 · Models navigation
 
-[Models navigation](update_history/update_2026_12_29.md#models-navigation) retains the notebook, settings and completed structures in this session. macOS offscreen GTK and ASE round trips passed. Live desktop and Windows unverified. Local change only. A new push needs explicit approval.
+[Models navigation](update_history/update_2026_12_29.md#models-navigation) retains the notebook, settings and completed structures in this session. macOS offscreen GTK and ASE round trips passed. Live desktop and Windows unverified. Included in 1.32.0.
 
 ## 2026-12-29 · Desktop save panels
 
