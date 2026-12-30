@@ -1,9 +1,11 @@
 """Bridge the current builder geometry to POSCAR export and the Structures list."""
 from io import StringIO
 from pathlib import Path
+import shutil
+import tempfile
 
 from p4vasp.gtk3 import Gtk
-from p4vasp.gtk3.file_dialogs import CompactFileDialog
+from p4vasp.gtk3.file_dialogs import CompactFileDialog, confirm_files
 from p4vasp.i18n import tr
 
 
@@ -11,6 +13,77 @@ def current_text(page):
     if getattr(page, 'task', None) is not None:
         raise ValueError(tr('Wait for the model to finish building.'))
     return page.model_poscar()
+
+
+def write_model_files(parent, directory, files, *, source=None):
+    """Stage the complete export and restore earlier files if a later write fails."""
+    targets = [directory/name for name in files]
+    existing = {}
+    for path in targets:
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise OSError(tr('Choose a regular file: %s') % path)
+        if path.exists():
+            existing[path] = path.stat()
+    if existing and not confirm_files(parent, existing):
+        return False
+    if source is not None:
+        path, expected = source
+        if path.is_symlink() or path.read_text(encoding='utf-8') != expected:
+            raise OSError(tr('File changed. Try again: %s') % path)
+
+    stage = Path(tempfile.mkdtemp(prefix='.p4vasp-inputs-', dir=directory))
+    replaced, created = {}, []
+    try:
+        for i, path in enumerate(targets):
+            with (stage/str(i)).open('x', encoding='utf-8', newline='\n') as stream:
+                stream.write(files[path.name])
+        for i, path in enumerate(targets):
+            if path in existing:
+                if path.is_symlink() or path.stat() != existing[path]:
+                    raise OSError(tr('File changed. Try again: %s') % path)
+                backup = stage/('old-' + str(i))
+                path.replace(backup)
+                replaced[path] = backup
+            else:
+                path.touch(exist_ok=False)
+                created.append(path)
+            (stage/str(i)).replace(path)
+    except Exception:
+        # Leave the staging folder available for recovery if restoration itself fails.
+        for path, backup in replaced.items():
+            backup.replace(path)
+        for path in created:
+            path.unlink(missing_ok=True)
+        shutil.rmtree(stage, ignore_errors=True)
+        raise
+    shutil.rmtree(stage, ignore_errors=True)
+    return True
+
+
+def matching_poscar(page, text):
+    """Reuse a saved location only while it still contains this geometry."""
+    path = getattr(page, 'poscar_path', None)
+    if path is not None and path.is_file() and not path.is_symlink():
+        try:
+            if path.read_text(encoding='utf-8') == text:
+                return path
+        except (OSError, UnicodeError):
+            pass
+    return None
+
+
+def generate_beside_poscar(page, parent, path, files):
+    if path.name.upper() in ('INCAR', 'KPOINTS'):
+        raise ValueError(tr('Choose a different POSCAR filename before generating inputs.'))
+    inputs = {name: files[name] for name in ('INCAR', 'KPOINTS')}
+    if not write_model_files(parent, path.parent, inputs, source=(path, files['POSCAR'])):
+        return False
+    message = tr('Saved in %s: %s') % (path.parent, 'INCAR, KPOINTS')
+    if 'SET_AFTER_POTCAR' in files['INCAR']:
+        message += '\n' + tr('Charged template: complete NELECT using POTCAR before running.')
+    page.status.set_text(message)
+    page.status.show()
+    return True
 
 
 def save_poscar(page, *, parent=None, text=None):
@@ -24,12 +97,13 @@ def save_poscar(page, *, parent=None, text=None):
             parent = page.get_toplevel()
             if not isinstance(parent, Gtk.Window):
                 parent = None
-        path = CompactFileDialog(parent, page.directory or Path.cwd(), 'Save POSCAR', 'POSCAR').run()
+        path = CompactFileDialog(parent, page.directory or Path.cwd(), 'Save POSCAR', 'POSCAR',
+                                 manage_files=True).run()
         if not path:
             return None
         path = Path(path)
-        with path.open('x', encoding='utf-8', newline='\n') as stream:
-            stream.write(text)
+        if not write_model_files(parent, path.parent, {path.name: text}):
+            return None
         page.poscar_path = path
         page.directory = path.parent
         page.status.show()
@@ -49,13 +123,7 @@ def activate_model(page):
         text = current_text(page)
         if not text:
             return True  # No model on this tab. Keep the loaded system.
-        path = getattr(page, 'poscar_path', None)
-        if path is not None:
-            try:
-                if path.read_text(encoding='utf-8') != text:
-                    path = None
-            except (OSError, UnicodeError):
-                path = None
+        path = matching_poscar(page, text)
         if path is not None:
             system = PoscarSystemPM(str(path))
         else:

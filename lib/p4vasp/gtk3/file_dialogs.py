@@ -2,6 +2,7 @@
 from pathlib import Path
 
 from p4vasp.gtk3 import Gtk, Gdk
+from p4vasp.i18n import tr
 from gi.repository import Pango
 
 
@@ -151,13 +152,29 @@ class FolderDialog:
             self.dialog.destroy()
 
 
+def confirm_files(parent, paths, *, delete=False):
+    question = tr('Permanently delete the selected file?') if delete else tr('Replace existing files?')
+    prompt = Gtk.MessageDialog(transient_for=parent, modal=True, use_header_bar=False,
+                               message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.NONE,
+                               text=question)
+    prompt.format_secondary_text('\n'.join(map(str, paths)))
+    prompt.add_buttons(tr('Cancel'), Gtk.ResponseType.CANCEL,
+                       tr('Delete') if delete else tr('Replace'), Gtk.ResponseType.OK)
+    prompt.set_default_response(Gtk.ResponseType.CANCEL)
+    try:
+        return prompt.run() == Gtk.ResponseType.OK
+    finally:
+        prompt.destroy()
+
+
 class CompactFileDialog(FolderDialog):
     """File navigation using the bounded folder browser, without GtkFileChooser.
 
-    Open accepts existing files; save exclusively selects a new destination.
+    Only model exports opt into file management and confirm replacement in the writer.
     Short entry requests and an expanding scroll area keep actions on screen.
     """
-    def __init__(self, parent, directory, title, save_name=None):
+    def __init__(self, parent, directory, title, save_name=None, *, manage_files=False):
+        self.manage_files = manage_files and save_name is not None
         self.saving=save_name is not None
         super().__init__(parent,directory)
         self.dialog.set_title(title)
@@ -170,6 +187,11 @@ class CompactFileDialog(FolderDialog):
         row=Gtk.Box(spacing=8)
         row.pack_start(Gtk.Label(label='Filename:'),False,False,0)
         row.pack_start(self.filename,True,True,0)
+        if self.manage_files:
+            self.delete_button = Gtk.Button(label='Delete')
+            self.delete_button.set_sensitive(False)
+            self.delete_button.connect('clicked', self.delete_selected)
+            row.pack_end(self.delete_button, False, False, 0)
         box=self.dialog.get_content_area()
         box.pack_start(row,False,False,0);box.reorder_child(row,1)
         self.tree.get_selection().connect('changed',self.selected)
@@ -196,7 +218,34 @@ class CompactFileDialog(FolderDialog):
         self.up.set_sensitive(path.parent!=path);self.error.set_text('')
         return True
 
+    def selected_file(self):
+        model, iterator = self.tree.get_selection().get_selected()
+        if iterator is not None:
+            path = Path(model[iterator][1])
+            if path.is_file() and not path.is_symlink():
+                return path
+
+    def delete_selected(self, *_):
+        path = self.selected_file()
+        if path is None:
+            return
+        try:
+            before = path.stat()
+            if not confirm_files(self.dialog, [path], delete=True):
+                return
+            if path != self.selected_file() or path.stat() != before:
+                self.navigate(self.current)
+                return
+            path.unlink()
+            if self.filename.get_text() == path.name:
+                self.filename.set_text('')
+            self.navigate(self.current)
+        except OSError as error:
+            self.error.set_text(str(error))
+
     def selected(self,selection):
+        if self.manage_files:
+            self.delete_button.set_sensitive(self.selected_file() is not None)
         model,iterator=selection.get_selected()
         if iterator is None:return
         path=Path(model[iterator][1])
@@ -223,7 +272,7 @@ class CompactFileDialog(FolderDialog):
         if path.is_dir():self.navigate(path);return None
         if self.saving:
             if not path.parent.is_dir():raise ValueError('Choose an existing destination folder.')
-            if path.exists():raise ValueError('Choose a new filename; existing files are not overwritten.')
+            if not self.manage_files and path.exists():raise ValueError('Choose a new filename; existing files are not overwritten.')
         elif not path.is_file():raise ValueError('The selected file does not exist.')
         return path
 

@@ -78,6 +78,31 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.Compa
             page.save_button.clicked()
             assert path.read_text() == page.model_poscar()
             assert not (folder/'INCAR').exists() and not (folder/'KPOINTS').exists()
+            path.write_text('old')
+            with patch('p4vasp.gtk3.model_poscar.confirm_files', side_effect=[False, True]):
+                page.save_button.clicked()
+                assert path.read_text() == 'old'
+                page.save_button.clicked()
+                assert path.read_text() == page.model_poscar()
+            stamp = path.stat().st_mtime_ns
+            page.charge.set_text('0')
+            page.multiplicity.set_text('1')
+            with patch('p4vasp.gtk3.gas_phase.InputFolderDialog') as browser:
+                page.generate_button.clicked()
+                assert (folder/'KPOINTS').is_file() and 'ISPIN' in (folder/'INCAR').read_text()
+                (folder/'INCAR').write_text('old')
+                with patch('p4vasp.gtk3.model_poscar.confirm_files', side_effect=[False, True]):
+                    page.generate_button.clicked()
+                    assert (folder/'INCAR').read_text() == 'old'
+                    page.generate_button.clicked()
+                browser.assert_not_called()
+                assert path.stat().st_mtime_ns == stamp and 'ISPIN' in (folder/'INCAR').read_text()
+                page.cell[0].set_text('22')
+                browser.return_value.run.return_value = None
+                page.generate_button.clicked()
+                browser.assert_called_once()
+                page.cell[0].set_text('18')
+            print('PASS saved-folder generation, changed cell fallback and confirmed overwrites')
             other = folder/'copy.vasp'
             shortcut = folder/'shortcut.vasp'
             chooser.return_value.run.return_value = str(shortcut)
@@ -132,9 +157,15 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.Compa
         dialog = AtomInputDialog(atom)
     dialog.cell[0].set_text('18')
     dialog.charge.set_text('invalid')
-    chooser.return_value.run.return_value = folder/'Cu.vasp'
+    atom_dir = folder/'atom'; atom_dir.mkdir()
+    chooser.return_value.run.return_value = atom_dir/'Cu.vasp'
     dialog.response(Gtk.ResponseType.ACCEPT)
-    assert (folder/'Cu.vasp').read_text() == atom.model_poscar()
+    assert (atom_dir/'Cu.vasp').read_text() == atom.model_poscar()
+    with patch.object(atom, 'get_toplevel', return_value=None), patch('p4vasp.gtk3.single_atom.InputFolderDialog') as browser:
+        dialog = AtomInputDialog(atom)
+        dialog.response(Gtk.ResponseType.APPLY)
+        browser.assert_not_called()
+    assert {p.name for p in atom_dir.iterdir()} == {'Cu.vasp', 'INCAR', 'KPOINTS'}
     assert '18 0 0' in atom.model_poscar()
     slab = 'Cu slab\n1\n3 0 0\n0 4 0\n0 0 7\nCu\n1\nSelective dynamics\nDirect\n.2 .3 .4 F F T\n'
     for i in (2, 3):

@@ -2,6 +2,7 @@
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from p4vasp.gtk3 import Gtk
 from p4vasp.gtk3.file_dialogs import CompactFileDialog, FolderDialog
@@ -10,6 +11,71 @@ from p4vasp.gtk3.single_atom import InputFolderDialog
 
 @unittest.skipUnless(Gtk.init_check()[0], 'Requires GTK')
 class NewFolderTest(unittest.TestCase):
+    def test_manage_selected_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root/'POSCAR'
+            target.write_text('original')
+            (root/'folder').mkdir()
+            picker = CompactFileDialog(None, root, 'Save POSCAR', 'POSCAR', manage_files=True)
+            host = Gtk.OffscreenWindow()
+            content = picker.dialog.get_content_area()
+            picker.dialog.remove(content)
+            host.add(content)
+            host.show_all()
+            try:
+                selection = picker.tree.get_selection()
+                self.assertTrue(picker.delete_button.get_mapped())
+                selection.select_path('0')
+                self.assertFalse(picker.delete_button.get_sensitive())
+                selection.select_path('1')
+                self.assertTrue(picker.delete_button.get_sensitive())
+                self.assertEqual(picker.destination(), target)
+                with patch('p4vasp.gtk3.file_dialogs.confirm_files', side_effect=[False, True]):
+                    picker.delete_button.clicked()
+                    self.assertEqual(target.read_text(), 'original')
+                    picker.filename.set_text('different')
+                    picker.delete_button.clicked()
+                self.assertFalse(target.exists())
+                self.assertTrue((root/'folder').is_dir())
+                self.assertFalse(picker.delete_button.get_sensitive())
+                self.assertEqual(len(picker.model), 1)
+            finally:
+                host.destroy()
+                picker.dialog.destroy()
+
+    def test_changed_during_confirmation(self):
+        from p4vasp.gtk3.model_poscar import write_model_files
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root/'POSCAR'
+            source.write_text('geometry')
+            (root/'INCAR').write_text('original')
+            def change(*_):
+                source.write_text('changed')
+                return True
+            with patch('p4vasp.gtk3.model_poscar.confirm_files', side_effect=change):
+                with self.assertRaises(OSError):
+                    write_model_files(None, root, {'INCAR':'new'}, source=(source, 'geometry'))
+            self.assertEqual((root/'INCAR').read_text(), 'original')
+
+    def test_rollback(self):
+        from p4vasp.gtk3.model_poscar import write_model_files
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            files = {'INCAR': 'new', 'KPOINTS': 'new'}
+            for name in files:
+                (root/name).write_text('old')
+            replace = Path.replace
+            def fail_second(source, target):
+                if source.name == '1':
+                    raise OSError('disk full')
+                return replace(source, target)
+            with patch('p4vasp.gtk3.model_poscar.confirm_files', return_value=True), patch.object(Path, 'replace', fail_second):
+                with self.assertRaisesRegex(OSError, 'disk full'):
+                    write_model_files(None, root, files)
+            self.assertEqual({p.name: p.read_text() for p in root.iterdir()}, {'INCAR': 'old', 'KPOINTS': 'old'})
+
     def test_create_and_enter(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

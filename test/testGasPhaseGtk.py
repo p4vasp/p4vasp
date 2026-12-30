@@ -59,9 +59,11 @@ def main():
         params=parse_custom((root/'created/INCAR').read_text())
         assert params['NELECT']=='SET_AFTER_POTCAR' and params['NUPDOWN']=='1'
         assert 'created' in page.status.get_text() and 'Fill NELECT' in page.status.get_text()
-        with patch('p4vasp.gtk3.gas_phase.InputFolderDialog') as factory:
-            factory.return_value.run.return_value=None
+        with patch('p4vasp.gtk3.gas_phase.InputFolderDialog') as factory, \
+                patch('p4vasp.gtk3.model_poscar.confirm_files', return_value=False) as confirm:
             page.generate_button.clicked()
+            factory.assert_not_called()
+            confirm.assert_called_once()
         from gi.repository import Gio
         with patch.object(Gio.AppInfo,'launch_default_for_uri') as opener:
             page.open_button.clicked();opener.assert_called_once_with(root.as_uri(),None)

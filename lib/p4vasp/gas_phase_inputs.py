@@ -133,8 +133,12 @@ def input_contents(molecule, charge, multiplicity, cell, config=None):
             'POSCAR':poscar(molecule,cell)}
 
 
-def write_inputs(molecule, charge, multiplicity, cell, parent, name):
+def check_source(molecule):
     # Do not silently export an obsolete preview after the source was edited.
     if molecule.path is not None and read_xyz(molecule.path)!=molecule:
         raise ValueError('XYZ file changed. Refresh the library and review the molecule again.')
+
+
+def write_inputs(molecule, charge, multiplicity, cell, parent, name):
+    check_source(molecule)
     return write_contents(input_contents(molecule,charge,multiplicity,cell),parent,name)

@@ -676,6 +676,14 @@ PoscarSystemPM or an in-memory SetupPM before opening Show, Control or Build.
 File opening and drops bypass this handoff. Run test/testModelPoscarGtk.py
 offscreen to verify the model, cell, selection of the active page and save target.
 
+Gas and Single atom keep the POSCAR path on the current page. When the
+saved text still matches the selected geometry, Generate inputs writes only
+INCAR and KPOINTS beside that file. Model saves opt into CompactFileDialog
+file management. Confirmations list the actual files to replace or delete.
+Deletion acts only on a selected regular file. Other compact saves retain
+their existing no-overwrite behavior. testNewFolderGtk covers cancel, delete
+and rollback. testModelPoscarGtk covers folder reuse and changed cells.
+
 FolderDialog and CompactFileDialog in save mode have an inline New folder row.
 The shared destination validator rejects traversal and Windows reserved names.
 Creation enters the folder and preserves the proposed filename. Use the

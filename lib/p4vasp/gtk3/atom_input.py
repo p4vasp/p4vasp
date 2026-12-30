@@ -158,8 +158,15 @@ class AtomInputDialog(Gtk.Dialog):
             return
         if response!=Gtk.ResponseType.APPLY:self.destroy();return
         try:
+            from p4vasp.gtk3.model_poscar import generate_beside_poscar, matching_poscar
             request=self.request();files=input_contents(self.symbol,self.config,request)
-        except (ValueError,TypeError,OverflowError) as error:self.status.set_text(str(error));self.status.show();return
+            saved = matching_poscar(self.page, files['POSCAR'])
+            if saved is not None:
+                if generate_beside_poscar(self.page, self, saved, files):
+                    self.page.input_settings[self.symbol] = settings_values(self.symbol, request)
+                    self.destroy()
+                return
+        except (ValueError,TypeError,OverflowError,OSError) as error:self.status.set_text(str(error));self.status.show();return
         from p4vasp.gtk3.single_atom import InputFolderDialog
         pending='SET_AFTER_POTCAR' in files['INCAR']
         output=InputFolderDialog(self,self.symbol,self.page.directory,

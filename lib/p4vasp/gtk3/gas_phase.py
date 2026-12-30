@@ -167,7 +167,14 @@ class GasPhasePage(Gtk.Box):
                 charge=charge or '0';multiplicity=multiplicity or '1'
                 self.charge.set_text(charge);self.multiplicity.set_text(multiplicity)
             cell=self.lengths()
-            input_contents(molecule,charge,multiplicity,cell)
+            from p4vasp.gas_phase_inputs import check_source
+            from p4vasp.gtk3.model_poscar import generate_beside_poscar, matching_poscar
+            files = input_contents(molecule,charge,multiplicity,cell)
+            check_source(molecule)
+            saved = matching_poscar(self, files['POSCAR'])
+            if saved is not None:
+                generate_beside_poscar(self, self.parent_window(), saved, files)
+                return
             stem=re.sub(r'[^A-Za-z0-9_-]+','_',molecule.path.stem if molecule.path is not None else 'smiles_molecule').strip('_') or 'molecule'
             writer=lambda parent,name:write_inputs(molecule,charge,multiplicity,cell,parent,name)
             pending=int(charge)!=0

@@ -613,13 +613,15 @@ Models 独立为左侧按钮，Database 菜单为 Databases、Useful tools、Use
 ### 只保存 POSCAR 或继续编辑
 
 - 在 **Models → gas phase** 选中 XYZ 或生成 SMILES 结构，确认晶胞尺寸。点击 **Generate inputs** 前面的 **Save**，选择位置和文件名（默认为 POSCAR）。单原子页和单原子设置窗口也有 **Save**。单独保存结构无需填写电荷或自旋参数。要同时生成 INCAR 和 KPOINTS，使用 **Generate inputs**。
+- 在气相或单原子页保存 POSCAR 后，当前页会记住该文件的位置。只要文件内容与当前结构一致，点击 **Generate inputs** 就会直接在同一目录写入 INCAR 和 KPOINTS，保留 POSCAR。若修改了晶胞、切换到不同结构或移除了文件，程序会再次请你选择输出目录。使用自定义文件名时，运行 VASP 前请确认结构文件名为 POSCAR。
+- 在模型保存窗口中，选中已有文件后点 **Save** 可确认替换。点 **Delete** 并确认会永久删除列表中选中的普通文件，请核对完整路径。目录和符号链接不能删除。若生成输入时已有 INCAR 或 KPOINTS，确认窗口会列出待替换文件，取消后保留全部原文件。
 - 在 Models 内，**File → Save** 和 **Ctrl+S** 保存当前标签页的结构。bulk、surface 和 adsorption 保存当前结果，NEB 保存当前显示的一帧。需要重建脚本、表面元数据或全套 NEB 图像时，使用各页原有的完整导出功能。
 - 直接点击 **Build、Control 或 Show**，当前模型会作为新体系加入结构列表，保留原有体系。已保存且内容一致时使用对应文件。尚未保存或已修改时，在内存中打开当前几何，退出程序前请保存需要保留的结构。单纯浏览分子列表不会增加体系。
 
 ### 单原子输入生成
 
 1. 打开 **Models → single atom**。周期表包含 118 个元素，格底色使用结构视图的元素配色，格子与字号自动适应面板大小，无需最大化或滚动即可完整显示；点击后高亮并弹出中性原子参考与计算设置窗口，显示电子组态/基态能级/S和多重度；可设Charge、ISPIN、MAGMOM、可选NUPDOWN、POTCAR ZVAL及盒子，查看INCAR preview后点击弹窗Generate inputs。
-2. 接着在目录弹窗中填写 **Folder name**（新文件夹名称）及 **Save in**（保存的父目录，可 Browse 选择），再点 **Generate inputs**。默认名称为 `Fe_single_atom` 等；可以改名。页面底部不再显示默认 INCAR 参数提示，生成成功后仍显示输出路径。
+2. 如果尚未保存当前结构，在目录弹窗中填写 **Folder name**（新文件夹名称）及 **Save in**（保存的父目录，可 Browse 选择），再点 **Generate inputs**。默认名称为 `Fe_single_atom` 等；可以改名。页面底部不再显示默认 INCAR 参数提示，生成成功后仍显示输出路径。
 3. 新目录中生成 `INCAR`、`KPOINTS`、`POSCAR`。同名目录已存在时不会覆盖，需另选名称；取消不生成文件。状态栏显示实际输出路径。
 
 POSCAR 为 13×14×15 Å 正交晶胞，只有所选的一个原子，Direct 坐标 `(0.5, 0.5, 0.5)`，对应笛卡尔 `(6.5, 7, 7.5)` Å。KPOINTS 为 Γ 中心的 `1 1 1` 网格、零偏移。
@@ -652,7 +654,7 @@ H  -0.758602   0.000000   0.504284
 
 选择分子后核对 **Charge、Multiplicity、Lx／Ly／Lz**，右侧自动显示三维预览。气相预览采用 0.5 倍共价半径的球棍样式，避免范德华球遮挡；不修改全局元素半径或输出坐标。预览不替换当前加载系统或修改其选择；显示的键只是距离推断，不能代替输入中未保存的配位／键级资料。晶胞默认至少 13×14×15 Å，且每边留至少 6 Å 的包围盒边距，可自行调整。
 
-点击 **Generate inputs**，填写新文件夹名称与父目录，生成 INCAR、Gamma 1×1×1 KPOINTS、按元素分组且整体居中的 POSCAR。保留原子间距离，不改源文件，不覆盖既有目录；源文件几何或元数据已变化时要求刷新后重新确认。
+未单独保存当前结构时，点击 **Generate inputs**，填写新文件夹名称与父目录，生成 INCAR、Gamma 1×1×1 KPOINTS、按元素分组且整体居中的 POSCAR。保留原子间距离，不改源文件，不覆盖既有目录；源文件几何或元数据已变化时要求刷新后重新确认。
 
 INCAR 以内部 Standard 预设为基础，设置 `ISPIN=2`、`ISMEAR=0`、`SIGMA=0.01`、`NUPDOWN=multiplicity−1`，不设置 MAGMOM；其他基础参数保留。界面只填写 **Charge**（如 -1、+1、0），不再输入 NELECT，也不要求已有 POTCAR。中性体系不写 NELECT；带电 INCAR 写入 `NELECT = SET_AFTER_POTCAR` 和公式注释，保存后需按实际 POTCAR 的 ZVAL 总和减 Charge 补成数值才能运行。Charge=-1 加一个电子，+1 减一个电子；程序不猜电子数。保存弹窗及成功状态均提醒待补全。NUPDOWN 固定自旋电子数差，不保证得到特定自旋本征态／基态。赝势、带电气相有限尺寸修正和收敛性仍需核对，生成文件不等于完成计算。
 

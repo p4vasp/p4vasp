@@ -1,8 +1,12 @@
 # p4vasp maintenance memory
 
-## Current checkpoint · 2026-12-29 · Models 1.31.0
+## Current checkpoint · 2026-12-29 · Saved POSCAR folder reuse
 
-[Model POSCAR saving and toolbar handoff](update_history/update_2026_12_29.md#model-poscar-save-and-toolbar-handoff) implemented locally. ModelsApplet and gtk3/model_poscar.py supply geometry to File → Save, Ctrl+S, Build, Control and Show. macOS offscreen checks and 18 geometry/input tests passed. Live dialogs and Windows pending. One push approved for [1.31.0](update_history/update_2026_12_29.md#release-1310). Check the Windows workflow and assets after push. Further pushes require fresh approval.
+[Local follow-up](update_history/update_2026_12_29.md#saved-poscar-folder-reuse) in gtk3/model_poscar.py and file_dialogs.py. Generate inputs writes INCAR and KPOINTS beside a matching saved POSCAR for Gas and Single atom. Model save dialogs allow confirmed replacement and selected file deletion. macOS offscreen and input checks passed. Live dialogs and Windows pending. Requires new approval and a minor version bump before publishing.
+
+## Last published release · p4vasp 1.31.0
+
+[Model POSCAR saving and toolbar handoff](update_history/update_2026_12_29.md#model-poscar-save-and-toolbar-handoff) published at 03a60dc. [Windows run 52654986887](https://github.com/p4vasp/p4vasp/actions/runs/52654986887) passed. The annotated tag, CI status and ZIP digest match [release records](update_history/update_2026_12_29.md#release-1310). This build predates the saved-folder follow-up.
 
 ## Previous release · p4vasp 1.30.0
 
