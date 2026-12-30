@@ -2,7 +2,7 @@
 
 ## Current checkpoint · 2026-12-30 · Model POTCAR export
 
-[Generate inputs](update_history/update_2026_12_30.md#model-potcar-export) uses a saved library for single atoms and gas phase. Local only, macOS offscreen tests passed. Windows and real potentials untested. New push needs approval.
+[Generate inputs](update_history/update_2026_12_30.md#model-potcar-export) uses a saved library for single atoms and gas phase. User approved the 1.34.0 push and Windows build. macOS offscreen tests passed. Windows verification pending. Real potentials untested.
 
 ## Anvil installer
 

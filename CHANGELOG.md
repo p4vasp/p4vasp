@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.34.0] - 2026-12-30
+
+- In Models → Single atom and Gas phase, **Generate inputs** now writes POTCAR when you save a library in **Settings → General → POTCAR**. It uses the POSCAR element order and your preferred potentials. Missing potentials stop the export before any files change. Review NELECT for charged templates.
+- 在 **Settings → General → POTCAR** 保存势库路径后，单原子和气相模型的 **Generate inputs** 会按 POSCAR 元素顺序及默认势生成 POTCAR。若缺少所需势，程序会在写入任何文件前停止。带电模板仍需核对 NELECT。
+
 ## [1.33.1] - 2026-12-30
 
 - Fixed the Linux cluster installer’s exact FLTK version lookup on Anvil. The full installation now accepts patch releases of FLTK 1.3 and Python 3.12.
