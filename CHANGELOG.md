@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.33.1] - 2026-12-30
+
+- Fixed the Linux cluster installer’s exact FLTK version lookup on Anvil. The full installation now accepts patch releases of FLTK 1.3 and Python 3.12.
+- 修复 Anvil 上集群安装程序找不到 FLTK 的问题。完整安装现在接受 FLTK 1.3 和 Python 3.12 系列的补丁版本。
+
 ## [1.33.0] - 2026-12-30
 
 - The VASP output panel follows new lines automatically. Scroll up to hold your place and return to the bottom to resume.

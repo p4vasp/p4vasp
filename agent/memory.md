@@ -2,7 +2,7 @@
 
 ## Current checkpoint · 2026-12-30 · Anvil installer
 
-[Cluster package ranges](update_history/update_2026_12_30.md#anvil-cluster-installation) fixed locally. Linux-64 Conda solve passed from macOS. Anvil build pending. No push approved.
+[Cluster package ranges](update_history/update_2026_12_30.md#anvil-cluster-installation) fixed for 1.33.1. Linux-64 Conda solve passed from macOS. Anvil build pending. User approved this fix for GitHub.
 
 ## Release 1.33.0
 
