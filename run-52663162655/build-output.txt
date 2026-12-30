@@ -1,0 +1,27 @@
+Source commit: 967293c2c356eba7d269c581c53ee0cf35d3c09f
+Build logs: D:/a/p4vasp/p4vasp/src/build/windows-update/967293c2-v1_05ljt
+Building Windows native extension...
+Packaging portable folder...
+Checking portable runtime, GUI and bundled models (test windows will open briefly)...
+Build stopped. Previous releases were preserved. Logs: D:/a/p4vasp/p4vasp/src/build/windows-update/967293c2-v1_05ljt
+Traceback (most recent call last):
+  File "D:/a/p4vasp/p4vasp/src/install/windows/update_build.py", line 136, in <module>
+    main()
+    ~~~~^^
+  File "D:/a/p4vasp/p4vasp/src/install/windows/update_build.py", line 121, in main
+    verify(release, release.with_name(release.name+'-checks'))
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:/a/p4vasp/p4vasp/src/install/windows/update_build.py", line 52, in verify
+    logged([release/executable, option, reports/name],
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           tempfile.gettempdir(), reports/(name+'.log'), env=env, timeout=180 if name=='models' else 60)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:/a/p4vasp/p4vasp/src/install/windows/update_build.py", line 37, in logged
+    subprocess.run([str(x) for x in command], cwd=cwd, env=env, stdout=output,
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   stderr=subprocess.STDOUT, timeout=timeout, check=True)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:/a/_temp/msys64/ucrt64/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:/a/p4vasp/p4vasp/src/dist/windows-releases/p4vasp-1.32.0/p4v.exe', '--check-models', 'D:/a/p4vasp/p4vasp/src/dist/windows-releases/p4vasp-1.32.0-checks/models']' returned non-zero exit status 1.
