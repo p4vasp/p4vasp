@@ -24,6 +24,8 @@ testTipsGtk.py checks order, both icon styles and neighboring button sizes.
 
 ## Local VASP runner
 
+Settings → General in gtk3/general_settings.py edits the same vasp_run.py paths as the sidebar. Installation invokes the GTK-free module with isolated Python. The frozen GUI performs first-launch setup in p4v.py. Run testInstallFinish, testGeneralSettings.py and testVaspRunGtk.py for path detection, user overrides and synchronization.
+
 frame.glade opens VaspRunApplet between MLIP and AI chat, using models.glade as
 a plain host. gtk3/vasp_run.py owns settings/log/preview widgets; vasp_run.py owns
 launch validation, the app-wide RunSession and its subprocess. Page destruction

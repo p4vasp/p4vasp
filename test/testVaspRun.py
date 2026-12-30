@@ -35,6 +35,45 @@ class VaspRunTest(unittest.TestCase):
         self.exe.chmod(0o755)
         self.settings = dict(run.DEFAULTS, program=str(self.exe), ranks=1, folder=str(self.folder))
 
+    def test_install_detection(self):
+        vasp = self.root/'opt/vasp.6.5.1/bin/vasp_std'
+        vasp.parent.mkdir(parents=True)
+        mpi = self.root/'mpi tools/bin/mpirun'
+        mpi.parent.mkdir(parents=True)
+        for path in (vasp, mpi):
+            path.write_text('never execute this file')
+            path.chmod(0o755)
+        with patch.dict(os.environ, {'PATH': '', 'MPI_HOME': str(mpi.parents[1])}, clear=True):
+            paths = run.configure_launchers()
+            self.assertEqual(paths, {'program': str(vasp), 'mpi': str(mpi)})
+            self.assertEqual(run.load_settings()['ranks'], 4)
+            with patch.object(run, 'save_settings') as write:
+                run.configure_launchers()
+                write.assert_not_called()
+            run.save_settings(dict(self.settings, variant='gam', threads=3, extra='keep'))
+            run.configure_launchers()
+            self.assertEqual(run.load_settings(), dict(self.settings, mpi=str(mpi), variant='gam', threads=3, extra='keep'))
+
+    def test_unavailable_and_broken_settings(self):
+        with patch.object(run, 'detect_program', return_value=''), patch.object(run, 'detect_mpi', return_value=''):
+            run.configure_launchers()
+            self.assertFalse(run.settings_path().exists())
+        run.settings_path().parent.mkdir()
+        run.settings_path().write_text('{bad')
+        with self.assertRaises(ValueError):
+            run.configure_launchers()
+        self.assertEqual(run.settings_path().read_text(), '{bad')
+
+    def test_windows_install_locations(self):
+        launcher = self.root/'VASP-build/VASP-6.7.0-Win64/Run-VASP.cmd'
+        mpi = self.root/'Microsoft MPI/Bin/mpiexec.exe'
+        for path in (launcher, mpi):
+            path.parent.mkdir(parents=True)
+            path.touch()
+        env = {'PATH': '', 'LOCALAPPDATA':str(self.root), 'ProgramFiles':str(self.root)}
+        with patch.dict(os.environ, env, clear=True), patch.object(run, 'WINDOWS', True):
+            self.assertEqual(run.configure_launchers(), {'program':str(launcher), 'mpi':str(mpi)})
+
     def test_restart_backup(self):
         wave = self.folder/'WAVECAR'
         wave.write_bytes(b'old wave')
@@ -100,7 +139,7 @@ class VaspRunTest(unittest.TestCase):
             run.command(dict(self.settings, ranks=1), self.folder)
             run.command(dict(self.settings, ranks=2, mpi=str(launchers[1])), self.folder)
             which.assert_not_called()
-            with self.assertRaisesRegex(ValueError, 'compatible MPI'):
+            with patch.object(run, 'detect_mpi', return_value=''), self.assertRaisesRegex(ValueError, 'compatible MPI'):
                 run.command(dict(self.settings, ranks=2), self.folder)
 
     def test_preflight_and_protection(self):

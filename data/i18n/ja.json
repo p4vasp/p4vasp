@@ -4,6 +4,10 @@
  "strings": {
   "Calculation folder": "計算フォルダー",
   "Use current structure folder": "現在の構造のフォルダーを使う",
+  "VASP executable": "VASP 実行ファイル",
+  "Click Save to keep the detected path.": "検出したパスを使うには保存をクリックしてください。",
+  "Not found. Browse to select the executable.": "見つかりません。参照から実行ファイルを選択してください。",
+  "Check that MPI matches your VASP installation.": "MPI がインストール済みの VASP に対応しているか確認してください。",
   "VASP executable / Run-VASP.cmd": "VASP 実行ファイル / Run-VASP.cmd",
   "Detect VASP": "VASP を検出",
   "Variant": "種類",

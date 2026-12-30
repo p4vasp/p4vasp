@@ -4,6 +4,10 @@
  "strings": {
   "Calculation folder": "مجلد الحساب",
   "Use current structure folder": "استخدام مجلد البنية الحالية",
+  "VASP executable": "ملف VASP التنفيذي",
+  "Click Save to keep the detected path.": "انقر على حفظ للاحتفاظ بالمسار المكتشف.",
+  "Not found. Browse to select the executable.": "لم يُعثر عليه. انقر على استعراض لاختيار الملف التنفيذي.",
+  "Check that MPI matches your VASP installation.": "تحقق من توافق MPI مع نسخة VASP المثبتة لديك.",
   "VASP executable / Run-VASP.cmd": "ملف VASP التنفيذي / Run-VASP.cmd",
   "Detect VASP": "اكتشاف VASP",
   "Variant": "الإصدار",

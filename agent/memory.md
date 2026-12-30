@@ -1,6 +1,10 @@
 # p4vasp maintenance memory
 
-## Current checkpoint · 2026-12-29 · Models navigation
+## Current checkpoint · 2026-12-29 · Automatic VASP and MPI paths
+
+[Automatic launcher setup](update_history/update_2026_12_29.md#automatic-launcher-setup) in vasp_run.py, installer hooks, p4v.py and GTK General. macOS detector saved MPI only. No local VASP found. Isolated installer, launcher and offscreen checks passed. Native Windows and cluster deployment untested. Both local changes need approval before pushing.
+
+## 2026-12-29 · Models navigation
 
 [Models navigation](update_history/update_2026_12_29.md#models-navigation) retains the notebook, settings and completed structures in this session. macOS offscreen GTK and ASE round trips passed. Live desktop and Windows unverified. Local change only. A new push needs explicit approval.
 

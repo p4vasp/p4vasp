@@ -481,6 +481,8 @@ Use `p4v wave list EIGENVAL`, `p4v wave vbm EIGENVAL`, `p4v wave cbm EIGENVAL --
 
 ## Optional local VASP / 可选本地 VASP
 
+Desktop and cluster setup automatically save missing VASP and MPI paths for this user. Review them in **Settings → General → VASP**. Load cluster modules before installing or set `VASP_EXE` and `MPIEXEC` to absolute executable paths. The portable Windows package performs initial detection on first launch. Reinstallation keeps existing paths. See [automatic setup](../doc/vasp-run.md#automatic-setup--自动设置).
+
 The **VASP** sidebar runs your own installation. For the Windows package choose your installed Run-VASP.cmd; it supplies Intel MPI and DLL paths. On native Linux/macOS choose VASP and the matching MPI. On WSL, the Windows launcher requires a Windows-drive job folder. No VASP binary, MPI installation or POTCAR is added to p4vasp packages. See [settings, usage and verification limits](../doc/vasp-run.md).
 
 左侧 VASP 使用用户自己的程序和完整输入文件；Windows 启动器自带运行库设置，原生 Linux/macOS 使用匹配 MPI，WSL 调用 Windows 启动器时须选择 Windows 磁盘目录。p4vasp 不附带或下载 VASP／赝势。

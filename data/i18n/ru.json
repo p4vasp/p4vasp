@@ -4,6 +4,10 @@
  "strings": {
   "Calculation folder": "Папка расчёта",
   "Use current structure folder": "Использовать папку текущей структуры",
+  "VASP executable": "Исполняемый файл VASP",
+  "Click Save to keep the detected path.": "Нажмите «Сохранить», чтобы использовать найденный путь.",
+  "Not found. Browse to select the executable.": "Не найдено. Нажмите «Обзор» и выберите исполняемый файл.",
+  "Check that MPI matches your VASP installation.": "Проверьте совместимость MPI с установленной версией VASP.",
   "VASP executable / Run-VASP.cmd": "Программа VASP / Run-VASP.cmd",
   "Detect VASP": "Найти VASP",
   "Variant": "Вариант",

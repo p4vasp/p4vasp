@@ -68,6 +68,18 @@ with tempfile.TemporaryDirectory() as temp, patch.object(Path, 'home', return_va
     assert page.run_button.get_mapped() and page.viewer.frames
     assert any(c[0] == 'Sidebar › VASP' for c in MenuWindow()._sidebar())
     assert not page.mpi_options.get_visible() and page.threads.get_mapped()
+    from p4vasp.gtk3.general_settings import GeneralSettings
+    from p4vasp.resource_data import ResourceStore
+    general = GeneralSettings(ResourceStore(), lambda: host)
+    assert general.program.get_text() == str(exe)
+    general.mpi.set_text(str(exe))
+    general.launcher_save.clicked()
+    assert runner.load_settings()['mpi'] == page.mpi.get_text() == str(exe)
+    assert runner.load_settings()['folder'] == str(folder)
+    general.mpi.set_text('')
+    general.launcher_save.clicked()
+    assert page.mpi.get_text() == ''
+    general.destroy()
     page.threads.set_value(3)
     with patch.object(runner, 'detect_mpi', return_value='/opt/mpi/bin/mpiexec'):
         page.ranks.set_value(4)

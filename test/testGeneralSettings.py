@@ -83,6 +83,31 @@ with tempfile.TemporaryDirectory() as tmp:
         assert 0 <= y < window.get_allocated_height() < page.save_button.translate_coordinates(window, 0, 0)[1]
         assert page.library.get_allocated_width() > 80
         assert page.library.get_text() == '' and page.sphere.get_value() == 3.0
+        from p4vasp import vasp_run
+        for field in (page.program, page.mpi, page.launcher_save):
+            assert field.get_mapped() and field.get_allocated_width() > 40
+            assert field.translate_coordinates(window, 0, 0)[0]+field.get_allocated_width() <= window.get_allocated_width()
+        with patch.object(Path, 'home', return_value=tmp):
+            fake_exe = tmp/'vasp_std'
+            fake_exe.touch()
+            fake_exe.chmod(0o755)
+            page.load_launchers()
+            assert page.program.get_text() == ''
+            page.program.set_text(str(tmp/'missing'))
+            page.launcher_save.clicked()
+            assert 'Cannot run' in page.launcher_info.get_text() and not vasp_run.settings_path().exists()
+            with patch.dict(os.environ, VASP_EXE=str(fake_exe)):
+                grid = page.program.get_parent()
+                grid.get_child_at(3, 7).get_children()[1].clicked()
+            assert page.program.get_text() == str(fake_exe)
+            page.launcher_save.clicked()
+            assert vasp_run.load_settings()['program'] == str(fake_exe)
+            page.mpi.set_text(str(fake_exe))
+            assert page.save()
+            assert vasp_run.load_settings()['mpi'] == str(fake_exe)
+            page.program.set_text('')
+            page.load_launchers()
+            assert page.program.get_text() == str(fake_exe)
         from p4vasp import mlip_manager
         with patch.object(Path, 'home', return_value=tmp):
             page.load_mlip()

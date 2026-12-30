@@ -1269,6 +1269,14 @@ def startApplet(widget,applet,frame,model_owner=None,hosted_stm=False):
                     (applet, type(exc).__name__, exc))
 
 def init():
+    # Portable Windows builds have no installer. Configure on first GUI launch.
+    if getattr(sys, 'frozen', False):
+        from p4vasp import vasp_run
+        try:
+            if not vasp_run.settings_path().exists():
+                vasp_run.configure_launchers()
+        except (OSError, ValueError, RuntimeError) as error:
+            msg().message("VASP/MPI setup skipped: %s" % error)
 #  msg().message("p4vasp init:")
 #  yield 1
     try:

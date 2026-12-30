@@ -4,9 +4,20 @@ Open **VASP** in the left sidebar, between **MLIP** and **AI chat**. This runs a
 
 点击左侧 **VASP**，位置在 **MLIP** 与 **AI chat** 之间。此页调用本机已有 VASP，进行真正的电子结构计算；不会安装、升级或打包 VASP／赝势。机器学习预优化仍使用独立的 MLIP 页。
 
+## Automatic setup / 自动设置
+
+The desktop and cluster installers fill missing VASP and MPI paths in `~/.p4vasp/vasp-run.json`. The portable Windows app does this on first GUI launch if the settings file is absent. Existing paths, calculation folder, variant, rank count and thread count survive reinstall. No calculation is started. Missing tools leave the corresponding paths empty.
+
+Open **Settings → General → VASP** to review both paths. **Auto** searches again and **Browse…** selects a file. Click **Save** to share the paths with the VASP sidebar. A detected MPI may belong to a different software environment. Check compatibility with the build of VASP you plan to use. The Windows wrapper uses its own MPI.
+
+- For a custom installation, set `VASP_EXE` and `MPIEXEC` to absolute executable paths before installing. These take priority during detection. They take file paths only, without arguments.
+- The search then checks PATH, installation roots (`VASP_HOME`, `VASP_ROOT`, `MPI_HOME`, `I_MPI_ROOT`, `MPI_ROOT`), and common locations such as `~/opt/vasp.6.5.1/bin`, Homebrew, Microsoft MPI and Intel oneAPI. Windows also checks `MSMPI_BIN`. On a cluster, load the VASP and MPI modules first. Load the same runtime modules again for the calculation.
+
+桌面版和集群版安装时会自动查找 VASP 和 MPI，并将缺失的路径保存到 `~/.p4vasp/vasp-run.json`。Windows 便携版首次启动时若没有该配置文件，也会自动检测。已有路径、计算目录、版本类型、进程数和线程数会保留。未找到的程序留空，不影响安装。打开 **设置 → 常规 → VASP**，点击 **自动** 重新检测或 **浏览** 手动选择，再点击 **保存**。请确认 MPI 与 VASP 的编译环境兼容。在集群上请先加载对应模块。
+
 ## Windows launcher / Windows 启动器
 
-1. Select your installed **Run-VASP.cmd**, or click **Detect VASP**. Detection checks PATH and the common `VASP-build/VASP-6.6.1-Win64` folder under the current user's Local AppData. Browse to another installation if detection fails.
+1. Select your installed **Run-VASP.cmd**, or click **Detect VASP**. Detection checks PATH and the common `VASP-build/VASP-*-Win64` folder under the current user's Local AppData. Browse to another installation if detection fails.
 2. Select a prepared calculation folder containing **INCAR, POSCAR, POTCAR and KPOINTS**. KPOINTS may be omitted when INCAR specifies KSPACING. The files must already be saved to disk: editing an unsaved structure in Show does not prepare this folder.
 3. Choose **std** for standard calculations, **gam** for a single Gamma point, or **ncl** for SOC/noncollinear inputs. Set the **MPI processes**. The launcher configures its own Intel MPI and DLL search path. p4vasp hides the MPI executable and thread controls and uses **one thread per process**. Your native settings return when you switch back.
 4. Click **Save settings**, **Check inputs**, then **Run**. Check inputs only checks files, launcher and a few variant constraints; it does not validate numerical settings or establish scientific correctness.
@@ -28,7 +39,7 @@ WSL 下请选择 `/mnt/c/.../Run-VASP.cmd`，并把输入放在 Windows 磁盘�
 
 ## Native executables / 原生可执行文件
 
-Choose `vasp_std`, `vasp_gam`, `vasp_ncl` or the matching `.exe`. For these names, the selected variant resolves the corresponding sibling executable. With one process VASP runs directly and the MPI path is hidden. For multiple processes, a manual MPI path takes priority. Otherwise p4vasp searches PATH for `mpiexec`, then `mpirun`. Check the detected path and expand **MPI executable** to override it. Clear the field to return to automatic detection. If neither is found, the field opens for selection. Configure required runtime libraries before launching p4vasp. An MPI from a different implementation is not interchangeable. On WSL, native Windows `.exe` files must use the supplied Run-VASP.cmd route so its runtime is configured.
+Choose `vasp_std`, `vasp_gam`, `vasp_ncl` or the matching `.exe`. For these names, the selected variant resolves the corresponding sibling executable. With one process VASP runs directly and the MPI path is hidden. For multiple processes, a manual MPI path takes priority. Otherwise p4vasp uses automatic detection as described above. Check the detected path and expand **MPI executable** to override it. Clear the field to return to automatic detection. If neither is found, the field opens for selection. Configure required runtime libraries before launching p4vasp. An MPI from a different implementation is not interchangeable. On WSL, native Windows `.exe` files must use the supplied Run-VASP.cmd route so its runtime is configured.
 
 直接选择对应 VASP 可执行文件时，单进程直接运行并隐藏 MPI 路径。多进程优先使用手动设置的 MPI 启动程序，否则依次搜索 PATH 中的 `mpiexec` 和 `mpirun`。请核对自动检测的路径，可展开 **MPI 启动程序** 手动修改，清空后恢复自动检测。找不到时自动展开供选择。标准命名的文件会按所选变体查找同目录的对应版本。MPI 与运行库必须匹配自己的 VASP 构建；不是任意 MPI 都可互换。WSL 下的 Windows VASP 请使用 Run-VASP.cmd，而非直接调用 exe。
 

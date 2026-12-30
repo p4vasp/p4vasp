@@ -50,6 +50,9 @@ setup_science() {
 finish_install() {
     local gui_result='SKIPPED (not requested; GUI not verified).'
     setup_science
+    if [[ "${CONFIGURE_SHELL:-1}" -eq 1 && -f "$ROOT/lib/p4vasp/vasp_run.py" ]]; then
+        "${PYTHON:-python3}" -I "$ROOT/lib/p4vasp/vasp_run.py" || echo 'Skipping optional VASP/MPI setup.' >&2
+    fi
     if [[ "$LAUNCH" -eq 1 ]]; then
         if [[ "$(uname -s)" != Darwin && -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" ]]; then
             gui_result='SKIPPED (no graphical display; GUI not verified).'

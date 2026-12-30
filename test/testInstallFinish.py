@@ -1,6 +1,8 @@
 """Automatic alias setup uses disposable rc files, never the developer's HOME."""
 import os
+import json
 from pathlib import Path
+from unittest.mock import patch
 import shlex
 import shutil
 import subprocess
@@ -26,6 +28,25 @@ class FinishTest(unittest.TestCase):
             env.update(ZDOTDIR=str(zdotdir),P4VASP_SHELL_RC='')
         return subprocess.run(['bash','-c','set -euo pipefail; uname() { echo Linux; }; ROOT="$TEST_ROOT"; LAUNCH="$TEST_LAUNCH"; CONFIGURE_SHELL="$TEST_CONFIGURE"; SCIENCE="$TEST_SCIENCE"; APP_ARGS=(); source "$FINISH_SCRIPT"; finish_install'],
                               env=env,text=True,capture_output=True)
+
+    def test_launchers_installed_without_gui(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            module = root/'lib/p4vasp/vasp_run.py'
+            module.parent.mkdir(parents=True)
+            shutil.copy(ROOT/'lib/p4vasp/vasp_run.py', module)
+            for name in ('vasp_std', 'mpiexec'):
+                file = root/name
+                file.write_text('#!/bin/sh\ntouch "' + str(root/'unexpected-run') + '"\n')
+                file.chmod(0o755)
+            with patch.dict(os.environ, HOME=folder, PATH=folder+os.pathsep+os.environ['PATH'],
+                            VASP_EXE='', MPIEXEC=''):
+                result = self.run_finish(root,launch=0)
+                self.assertEqual(result.returncode,0,result.stderr)
+                settings = json.loads((root/'.p4vasp/vasp-run.json').read_text())
+                self.assertEqual(settings['program'],str(root/'vasp_std'))
+                self.assertEqual(settings['mpi'],str(root/'mpiexec'))
+                self.assertFalse((root/'unexpected-run').exists())
 
     def test_success_quoted_alias_and_repeat_install(self):
         with tempfile.TemporaryDirectory(prefix="p4vasp quote ' $ ` ") as folder:

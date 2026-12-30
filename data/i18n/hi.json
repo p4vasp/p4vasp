@@ -4,6 +4,10 @@
  "strings": {
   "Calculation folder": "गणना फ़ोल्डर",
   "Use current structure folder": "वर्तमान संरचना का फ़ोल्डर चुनें",
+  "VASP executable": "VASP निष्पादन फ़ाइल",
+  "Click Save to keep the detected path.": "मिला हुआ पथ रखने के लिए सहेजें पर क्लिक करें।",
+  "Not found. Browse to select the executable.": "फ़ाइल नहीं मिली। ब्राउज़ करके निष्पादन फ़ाइल चुनें।",
+  "Check that MPI matches your VASP installation.": "जाँचें कि MPI आपके VASP संस्करण के अनुकूल है।",
   "VASP executable / Run-VASP.cmd": "VASP प्रोग्राम / Run-VASP.cmd",
   "Detect VASP": "VASP खोजें",
   "Variant": "प्रकार",

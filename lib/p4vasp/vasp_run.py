@@ -21,21 +21,30 @@ def settings_path():
     return Path.home()/'.p4vasp'/'vasp-run.json'
 
 
-def load_settings():
+def _read_settings():
     try:
         data = json.loads(settings_path().read_text(encoding='utf-8'))
-        saved = dict(DEFAULTS, **{key: value for key, value in data.items() if key in DEFAULTS})
-        saved['ranks'] = integer(saved['ranks'], 'MPI processes', 4096)
-        saved['threads'] = integer(saved['threads'], 'Threads per process', 256)
-        if saved['variant'] not in VARIANTS or any(not isinstance(saved[k], str) for k in ('program', 'mpi', 'folder')):
-            return DEFAULTS.copy()
-        return saved
-    except (OSError, ValueError, AttributeError):
+    except FileNotFoundError:
+        return DEFAULTS.copy()
+    if not isinstance(data, dict):
+        raise ValueError('Invalid VASP settings.')
+    saved = {**DEFAULTS, **data}
+    saved['ranks'] = integer(saved['ranks'], 'MPI processes', 4096)
+    saved['threads'] = integer(saved['threads'], 'Threads per process', 256)
+    if saved['variant'] not in VARIANTS or any(not isinstance(saved[k], str) for k in ('program', 'mpi', 'folder')):
+        raise ValueError('Invalid VASP settings.')
+    return saved
+
+
+def load_settings():
+    try:
+        return _read_settings()
+    except (OSError, ValueError):
         return DEFAULTS.copy()
 
 
 def save_settings(settings):
-    data = {key: settings.get(key, default) for key, default in DEFAULTS.items()}
+    data = {**DEFAULTS, **settings}
     path = settings_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=path.parent, delete=False) as out:
@@ -65,29 +74,110 @@ def convert_path(value, style):
         raise ValueError('Cannot translate the Windows/WSL path: ' + str(value)) from error
 
 
-def detect_program():
-    for name in ('Run-VASP.cmd', 'vasp_std', 'vasp_std.exe', 'vasp'):
+def _env_path(key):
+    value = os.environ.get(key, '').strip().strip('"')
+    if value:
+        path = Path(value)
+        if path.is_absolute():
+            return path
+    return None
+
+
+def _candidates(names, direct, prefixes):
+    yield _env_path(direct)
+    for name in names:
         found = shutil.which(name)
         if found:
-            return found
-    local = os.environ.get('LOCALAPPDATA')
-    roots = [Path(local)] if local else []
-    if not WINDOWS:
-        roots.append(Path('/mnt/c/Users')/Path.home().name/'AppData/Local')
-    for root in roots:
-        script = root/'VASP-build/VASP-6.6.1-Win64/Run-VASP.cmd'
-        if script.is_file():
-            return str(script)
+            path = Path(found)
+            # A calculation folder must not become a permanent executable source.
+            if path.is_absolute() and path.parent != Path.cwd():
+                yield path
+    for key in prefixes:
+        root = _env_path(key)
+        if root:
+            for name in names:
+                yield root/'bin'/name
+                yield root/name
+
+
+def _first_executable(paths, *, program=False):
+    for path in paths:
+        if not path or not path.is_file():
+            continue
+        if program and path.name.casefold() == 'run-vasp.cmd':
+            if WINDOWS or str(path).startswith('/mnt/'):
+                return str(path)
+        elif WINDOWS:
+            if path.suffix.lower() == '.exe':
+                return str(path)
+        elif path.suffix.lower() not in ('.exe', '.cmd', '.bat') and os.access(path, os.X_OK):
+            return str(path)
     return ''
+
+
+def _program_candidates():
+    names = ('Run-VASP.cmd', 'vasp_std.exe', 'vasp.exe') if WINDOWS else ('vasp_std', 'vasp', 'Run-VASP.cmd')
+    yield from _candidates(names, 'VASP_EXE', ('VASP_HOME', 'VASP_ROOT'))
+    local = _env_path('LOCALAPPDATA')
+    if not WINDOWS:
+        local = Path('/mnt/c/Users')/Path.home().name/'AppData/Local'
+        for root in (Path.home()/'opt', Path.home(), Path('/opt'), Path('/usr/local')):
+            for folder in sorted(root.glob('vasp*'), reverse=True):
+                if re.fullmatch(r'vasp([.-]\d[\w.-]*)?', folder.name, re.I):
+                    for name in names:
+                        yield folder/'bin'/name
+        for folder in (Path.home()/'.local/bin', Path.home()/'bin', Path('/opt/homebrew/bin'), Path('/usr/local/bin')):
+            for name in names:
+                yield folder/name
+    if local:
+        for folder in sorted((local/'VASP-build').glob('VASP-*-Win64'), reverse=True):
+            yield folder/'Run-VASP.cmd'
+    if WINDOWS:
+        for root in (_env_path('ProgramFiles'), local):
+            if root:
+                for name in names:
+                    yield root/'VASP'/name
+                    yield root/'VASP/bin'/name
+
+
+def detect_program():
+    return _first_executable(_program_candidates(), program=True)
+
+
+def _mpi_candidates():
+    names = ('mpiexec.exe', 'mpirun.exe') if WINDOWS else ('mpiexec', 'mpirun')
+    yield from _candidates(names, 'MPIEXEC', ('MPI_HOME', 'I_MPI_ROOT', 'MPI_ROOT'))
+    if WINDOWS:
+        msmpi = _env_path('MSMPI_BIN')
+        if msmpi:
+            yield msmpi/'mpiexec.exe'
+        for root in (_env_path('ProgramFiles'), _env_path('ProgramFiles(x86)')):
+            if root:
+                yield root/'Microsoft MPI/Bin/mpiexec.exe'
+                yield root/'Intel/oneAPI/mpi/latest/bin/mpiexec.exe'
+    else:
+        for folder in (Path('/opt/homebrew/bin'), Path('/usr/local/bin'), Path('/opt/intel/oneapi/mpi/latest/bin')):
+            for name in names:
+                yield folder/name
 
 
 def detect_mpi():
-    # Keep the launcher choice identical in the form and the native command.
-    for name in ('mpiexec', 'mpirun'):
-        found = shutil.which(name)
-        if found:
-            return str(Path(found).absolute())
-    return ''
+    return _first_executable(_mpi_candidates())
+
+
+def configure_launchers():
+    """Fill only missing paths, without launching programs or resetting preferences."""
+    saved = _read_settings()
+    changes = {}
+    for key, detect in (('program', detect_program), ('mpi', detect_mpi)):
+        if not saved[key].strip():
+            found = detect()
+            if found:
+                changes[key] = found
+    if changes:
+        saved.update(changes)
+        save_settings(saved)
+    return {key: saved[key] for key in ('program', 'mpi')}
 
 
 def integer(value, name, maximum):
@@ -283,3 +373,12 @@ class RunSession:
 
 
 SESSION = RunSession()
+
+if __name__ == '__main__':
+    # The installers run this GTK-free module with isolated Python.
+    try:
+        paths = configure_launchers()
+        for name, key in (('VASP', 'program'), ('MPI', 'mpi')):
+            print(name + ' executable: ' + (paths[key] or 'not found (Settings > General)'))
+    except (OSError, ValueError, RuntimeError) as error:
+        raise SystemExit('Could not configure VASP/MPI paths: ' + str(error))

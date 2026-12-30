@@ -5,6 +5,10 @@
  "strings": {
   "Calculation folder": "計算目錄",
   "Use current structure folder": "使用目前結構所在目錄",
+  "VASP executable": "VASP 執行檔",
+  "Click Save to keep the detected path.": "按一下儲存以使用偵測到的路徑。",
+  "Not found. Browse to select the executable.": "找不到執行檔，請按瀏覽選取。",
+  "Check that MPI matches your VASP installation.": "請確認 MPI 與安裝的 VASP 相容。",
   "VASP executable / Run-VASP.cmd": "VASP 執行檔 / Run-VASP.cmd",
   "Detect VASP": "偵測 VASP",
   "Variant": "計算版本",

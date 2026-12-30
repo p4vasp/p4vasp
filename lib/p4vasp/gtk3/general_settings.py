@@ -3,9 +3,9 @@ import json
 from pathlib import Path
 
 from p4vasp.gtk3 import Gtk
-from p4vasp.gtk3.file_dialogs import entry
+from p4vasp.gtk3.file_dialogs import entry, error_label, CompactFileDialog
 from p4vasp.gtk3.mlip_folder import WARNING, browse_folder
-from p4vasp import mlip_manager
+from p4vasp import mlip_manager, vasp_run
 from p4vasp.i18n import tr
 from p4vasp.resource_data import SPHERE_SIZE_RANGE
 from p4vasp.general_settings import CELL_LINE_WIDTH_RANGE
@@ -129,6 +129,18 @@ class GeneralSettings(Gtk.Box):
         self.mlip_info.set_max_width_chars(60)
         grid.attach(self.mlip_info, 2, 5, 2, 1)
         grid.attach(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL), 0, 6, 4, 1)
+        for _ in range(4):
+            grid.insert_row(7)
+        grid.attach(self.heading('VASP'), 0, 7, 1, 3)
+        self.program = self.launcher_row(grid, 7, 'VASP executable', vasp_run.detect_program)
+        self.mpi = self.launcher_row(grid, 8, 'MPI executable', vasp_run.detect_mpi)
+        self.launcher_save = Gtk.Button(label='Save')
+        self.launcher_save.connect('clicked', self.save_launchers)
+        self.launcher_save.set_halign(Gtk.Align.START)
+        self.launcher_info = error_label()
+        grid.attach(self.launcher_info, 2, 9, 1, 1)
+        grid.attach(self.launcher_save, 3, 9, 1, 1)
+        grid.attach(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL), 0, 10, 4, 1)
         self.pack_start(grid, False, False, 0)
 
         actions = Gtk.Box(spacing=6)
@@ -172,6 +184,70 @@ class GeneralSettings(Gtk.Box):
         return label
 
     # Values ---------------------------------------------------------------------
+    def launcher_row(self, grid, row, label, detect):
+        field = entry('')
+        field.set_placeholder_text(tr('Auto'))
+        field.connect('changed', lambda w: w.set_tooltip_text(w.get_text()))
+        field.connect('activate', self.save_launchers)
+
+        def browse(*_):
+            path = Path(field.get_text()).expanduser()
+            start = path.parent if path.is_file() else Path.home()
+            selected = CompactFileDialog(self.parent_window(), start, tr(label)).run()
+            if selected:
+                field.set_text(selected)
+
+        def auto(*_):
+            found = detect()
+            if found:
+                field.set_text(found)
+                self.launcher_info.set_text(tr('Click Save to keep the detected path.'))
+            else:
+                self.launcher_info.set_text(tr('Not found. Browse to select the executable.'))
+
+        buttons = Gtk.Box(spacing=6)
+        for title, callback in (('Browse…', browse), ('Auto', auto)):
+            button = Gtk.Button(label=title)
+            button.connect('clicked', callback)
+            buttons.add(button)
+        grid.attach(Gtk.Label(label=label, xalign=0), 1, row, 1, 1)
+        grid.attach(field, 2, row, 1, 1)
+        grid.attach(buttons, 3, row, 1, 1)
+        return field
+
+    def load_launchers(self):
+        saved = vasp_run.load_settings()
+        self.launcher_original = {key: saved[key] for key in ('program', 'mpi')}
+        for key, value in self.launcher_original.items():
+            getattr(self, key).set_text(value)
+        self.launcher_info.set_text(tr('Check that MPI matches your VASP installation.'))
+
+    def store_launchers(self):
+        changes = {}
+        for key, original in self.launcher_original.items():
+            value = getattr(self, key).get_text().strip()
+            if value != original:
+                changes[key] = str(vasp_run.executable(value, key)) if value else ''
+        if not changes:
+            return False
+        vasp_run.save_settings({**vasp_run.load_settings(), **changes})
+        self.load_launchers()
+        # A still-open VASP page must use the new paths on its next run.
+        from p4vasp.applet import getAppletFrame
+        from p4vasp.applet.VaspRunApplet import VaspRunApplet
+        active = getattr(getAppletFrame(), 'embedded_applet', None)
+        if isinstance(active, VaspRunApplet):
+            for key, value in changes.items():
+                getattr(active.page, key).set_text(value)
+        return True
+
+    def save_launchers(self, *_):
+        try:
+            changed = self.store_launchers()
+            self.launcher_info.set_text(tr('Saved' if changed else 'No changes to save.'))
+        except (OSError, ValueError, RuntimeError) as error:
+            self.launcher_info.set_text(str(error))
+
     def load_mlip(self):
         self.mlip_original = str(mlip_manager.install_root())
         self.mlip_folder.set_text(self.mlip_original)
@@ -193,6 +269,7 @@ class GeneralSettings(Gtk.Box):
             self.mlip_info.set_text(tr(str(error), log=False))
 
     def load(self):
+        self.load_launchers()
         self.load_mlip()
         from p4vasp.general_settings import load
         try:
@@ -290,6 +367,8 @@ class GeneralSettings(Gtk.Box):
         try:
             if key: mp_key.validate(key)
             saved = []
+            if self.store_launchers():
+                saved.append('VASP / MPI')
             if self.store_mlip():
                 saved.append('MLIP installation folder')
             if self.store_library():

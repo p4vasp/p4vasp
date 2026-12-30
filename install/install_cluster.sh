@@ -99,6 +99,7 @@ fi
 
 if ((!check)); then
     "$python" "$root/install/cluster_potcars.py" "$root/cluster/files/potcars.tar.gz"
+    "$python" -I "$root/lib/p4vasp/vasp_run.py" || echo 'Skipping optional VASP/MPI setup.' >&2
     mkdir -p "$HOME/.local/bin"
     launcher="$HOME/.local/bin/p4v"
     if [[ ! -e "$launcher" && ! -L "$launcher" ]]; then
