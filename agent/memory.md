@@ -2,7 +2,7 @@
 
 ## Current checkpoint · 2026-12-30 · Release 1.33.0
 
-[Release 1.33.0](update_history/update_2026_12_30.md#release-1330) includes the Linux/WSL wrapper and output scrolling fixes. User lifted the hold and approved this release push and Windows build. Verify the tag, checks and published assets on GitHub.
+[Release 1.33.0](update_history/update_2026_12_30.md#release-1330) includes the Linux/WSL wrapper and output scrolling fixes. Published v1.33.0 at 404a13a. Windows run 52689122870 passed runtime, GUI and model checks. ZIP and checksum verified against GitHub metadata. Real WSL/Intel VASP execution remains unverified. Any new push requires fresh approval.
 
 ## 2026-12-29 · VASP output scrolling
 
@@ -40,7 +40,7 @@
 
 [Local follow-up](update_history/update_2026_12_29.md#saved-poscar-folder-reuse) in gtk3/model_poscar.py and file_dialogs.py. Generate inputs writes INCAR and KPOINTS beside a matching saved POSCAR for Gas and Single atom. Model save dialogs allow confirmed replacement and selected file deletion. macOS offscreen and input checks passed. Live dialogs and Windows pending. Included in the source push through 3f450a3.
 
-## Last published release · p4vasp 1.31.0
+## Earlier release · p4vasp 1.31.0
 
 [Model POSCAR saving and toolbar handoff](update_history/update_2026_12_29.md#model-poscar-save-and-toolbar-handoff) published at 03a60dc. [Windows run 52654986887](https://github.com/p4vasp/p4vasp/actions/runs/52654986887) passed. The annotated tag, CI status and ZIP digest match [release records](update_history/update_2026_12_29.md#release-1310). This build predates the saved-folder follow-up.
 
