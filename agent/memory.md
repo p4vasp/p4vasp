@@ -1,6 +1,10 @@
 # p4vasp maintenance memory
 
-## Current checkpoint · 2026-12-29 · WSL VASP launch
+## Current checkpoint · 2026-12-29 · VASP output scrolling
+
+[Output scrolling](update_history/update_2026_12_29.md#vasp-output-scrolling) in gtk3/vasp_run.py follows new lines and holds the display while reading older ones. macOS GTK offscreen passed. Windows unverified. User put the release on hold before any push or build for these local changes.
+
+## 2026-12-29 · WSL VASP launch
 
 [WSL launch](update_history/update_2026_12_29.md#wsl-vasp-launch) supports explicit run-vasp scripts and Intel oneAPI setup. Tested locally with stand-ins and offscreen GTK. Real WSL, Intel libraries and packaged Windows remain unverified. GitHub still lists 1.31.0 as the latest Windows package. No push authorized for this change.
 

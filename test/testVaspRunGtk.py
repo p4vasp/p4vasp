@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as temp, patch.object(Path, 'home', return_va
                            KPOINTS='Gamma\n0\nGamma\n1 1 1\n').items():
         (folder/name).write_text(text)
     exe = Path(temp)/'fake-vasp'
-    exe.write_text('#!' + sys.executable + '\nimport pathlib, time\nprint("FAKE VASP START",flush=True)\n'
+    exe.write_text('#!' + sys.executable + '\nimport pathlib, time\nprint("iteration output\\n"*250)\nprint("FAKE VASP START",flush=True)\n'
                    'while not pathlib.Path("STOPCAR").exists(): time.sleep(.02)\n'
                    'pathlib.Path("CONTCAR").write_text(pathlib.Path("POSCAR").read_text())\n')
     exe.chmod(0o755)
@@ -130,6 +130,45 @@ with tempfile.TemporaryDirectory() as temp, patch.object(Path, 'home', return_va
     pump(lambda: runner.SESSION.poll() == 127)
     page.refresh()
     assert 'libmkl_intel_lp64.so.3' in page.status.get_text() and 'oneAPI' in page.status.get_text()
+    # Use a temporary log and real GTK layout to check scrolling across refreshes.
+    def displayed():
+        buf = page.output.get_buffer()
+        return buf.get_text(*buf.get_bounds(), True)
+
+    def at_end():
+        adj = page.output.get_parent().get_vadjustment()
+        return adj.get_upper() > adj.get_page_size() and adj.get_upper()-adj.get_page_size()-adj.get_value() < 2
+
+    test_log = folder/'scroll.log'
+    with patch.object(runner.SESSION, 'log', test_log):
+        test_log.write_text(''.join('iteration %d\n' % i for i in range(300)))
+        page.refresh()
+        pump(at_end)
+        with test_log.open('a') as stream:
+            stream.write('latest line\n')
+        page.refresh()
+        pump(lambda: displayed().endswith('latest line\n') and at_end())
+        adj = page.output.get_parent().get_vadjustment()
+        adj.set_value(175)
+        pump()
+        position = adj.get_value()
+        before = displayed()
+        with test_log.open('a') as stream:
+            stream.write(''.join('next iteration %d\n' % i for i in range(5000)))
+        page.refresh()
+        pump()
+        assert adj.get_value() == position and displayed() == before
+        adj.set_value(adj.get_upper()-adj.get_page_size())
+        page.refresh()
+        pump(lambda: displayed() == runner.SESSION.tail() and at_end())
+        with test_log.open('a') as stream:
+            stream.write('final line\n')
+        page.refresh()
+        pump(lambda: displayed().endswith('final line\n') and at_end())
+        adj.set_value(0)
+    page.refresh()
+    assert 'libmkl_intel_lp64.so.3' in displayed()
+    print('PASS VASP log follows output, pauses while reading and resumes across 64 KiB rollover')
     page.program.set_text(str(exe))
     page.variant.set_active_id('std')
     page.check.clicked(); pump()
@@ -144,6 +183,10 @@ with tempfile.TemporaryDirectory() as temp, patch.object(Path, 'home', return_va
     page = frame.embedded_applet.page
     assert page is not old_page and not page.run_button.get_sensitive()
     assert 'Running' in page.summary.get_text()
+    pump(lambda: 'FAKE VASP START' in displayed() and at_end())
+    with runner.SESSION.log.open('a') as stream:
+        stream.write('new output while running\n')
+    pump(lambda: displayed().endswith('new output while running\n') and at_end())
     page.stop_button.clicked()
     pump(lambda: runner.SESSION.poll() is not None)
     page.refresh(); pump()
