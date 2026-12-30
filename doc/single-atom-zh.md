@@ -34,7 +34,7 @@
 未提供ZVAL时允许导出明确标注的模板，INCAR写`NELECT = SET_AFTER_POTCAR`，**必须在运行VASP前根据所选POTCAR替换为数值**。
 弹窗、目录窗口及主页面均提示待完成NELECT；不能从NIST全电子组态擅自推算POTCAR价电子数。参见[NELECT](https://vasp.at/wiki/NELECT)。
 
-该弹窗的设置用于当前原子输入，不改 Settings → Elements 中的质量、颜色、Magmom/U/J默认资料；不会运行VASP或生成POTCAR。
+该弹窗的设置用于当前原子输入，不改 Settings → Elements 中的质量、颜色、Magmom/U/J默认资料；不会运行 VASP。在 Settings → General → POTCAR 保存势库路径后，Generate inputs 会同时生成所选元素的 POTCAR，采用 Settings → Elements 的默认势。
 
 ## 固相结构参考
 

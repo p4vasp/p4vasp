@@ -1,5 +1,7 @@
 """Offscreen model export and handoff through real menu and toolbar widgets."""
 from pathlib import Path
+import json
+from testPotcar import fake
 import sys
 import tempfile
 import time
@@ -47,7 +49,8 @@ def click(name):
     pump()
 
 
-with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.choose_save_file') as chooser:
+config = json.loads((ROOT/'data/resources/potcar.json').read_text())
+with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.potcar.settings', return_value=config), patch('p4vasp.gtk3.model_poscar.choose_save_file') as chooser:
     folder = Path(tmp)
     (folder/'water.xyz').write_text('3\nWater\nO 0 0 0\nH .76 0 .5\nH -.76 0 .5\n')
     original = folder/'POSCAR_original'
@@ -90,18 +93,33 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.choos
                 assert path.read_text() == 'old'
                 page.save_button.clicked()
                 assert path.read_text() == page.model_poscar()
+            library = (folder/'library').resolve()
+            config['library'] = str(library)
+            fake(library, 'H')
+            fake(library, 'O')
             stamp = path.stat().st_mtime_ns
             page.charge.set_text('0')
             page.multiplicity.set_text('1')
             with patch('p4vasp.gtk3.model_poscar.choose_output_folder') as browser:
                 page.generate_button.clicked()
                 assert (folder/'KPOINTS').is_file() and 'ISPIN' in (folder/'INCAR').read_text()
+                species = path.read_text().splitlines()[5].split()
+                expected = b''.join((library/name/'POTCAR').read_bytes() for name in species)
+                assert (folder/'POTCAR').read_bytes() == expected
+                (folder/'POTCAR').write_bytes(b'old')
+                (library/'H/POTCAR').unlink()
+                page.generate_button.clicked()
+                assert 'Missing H' in page.status.get_text() and (folder/'POTCAR').read_bytes() == b'old'
+                fake(library, 'H')
                 (folder/'INCAR').write_text('old')
                 with patch('p4vasp.gtk3.model_poscar.confirm_files', side_effect=[False, True]):
                     page.generate_button.clicked()
                     assert (folder/'INCAR').read_text() == 'old'
+                    assert (folder/'POTCAR').read_bytes() == b'old'
                     page.generate_button.clicked()
                 browser.assert_not_called()
+                assert (folder/'POTCAR').read_bytes() == expected
+                config['library'] = ''
                 assert path.stat().st_mtime_ns == stamp and 'ISPIN' in (folder/'INCAR').read_text()
                 page.cell[0].set_text('22')
                 browser.return_value = None
@@ -219,6 +237,10 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.choos
         browser.assert_not_called()
     assert {p.name for p in atom_dir.iterdir()} == {'Cu.vasp', 'INCAR', 'KPOINTS'}
     assert '18 0 0' in atom.model_poscar()
+    config['library'] = str(library)
+    config['preferences'][str(library)] = {'Cu': 'Cu'}
+    cu = fake(library, 'Cu')
+    fake(library, 'Cu_pv')
     fresh = folder/'Cu'
     fresh.mkdir()
     with patch.object(atom, 'get_toplevel', return_value=None), patch(
@@ -226,7 +248,9 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.choos
         dialog = AtomInputDialog(atom)
         dialog.cell[0].set_text('19')
         dialog.response(Gtk.ResponseType.APPLY)
-    assert {p.name for p in fresh.iterdir()} == {'POSCAR','INCAR','KPOINTS'}
+    assert {p.name for p in fresh.iterdir()} == {'POSCAR','INCAR','KPOINTS','POTCAR'}
+    assert (fresh/'POTCAR').read_bytes() == cu.read_bytes()
+    config['library'] = ''
     assert atom.directory == fresh and atom.poscar_path == fresh/'POSCAR'
     print('PASS direct single atom folder save')
     slab = 'Cu slab\n1\n3 0 0\n0 4 0\n0 0 7\nCu\n1\nSelective dynamics\nDirect\n.2 .3 .4 F F T\n'

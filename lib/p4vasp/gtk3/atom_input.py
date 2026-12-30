@@ -158,19 +158,12 @@ class AtomInputDialog(Gtk.Dialog):
             return
         if response!=Gtk.ResponseType.APPLY:self.destroy();return
         try:
-            from p4vasp.gtk3.model_poscar import generate_beside_poscar, matching_poscar
-            request=self.request();files=input_contents(self.symbol,self.config,request)
-            saved = matching_poscar(self.page, files['POSCAR'])
-            if saved is not None:
-                if generate_beside_poscar(self.page, self, saved, files):
-                    self.page.input_settings[self.symbol] = settings_values(self.symbol, request)
-                    self.destroy()
-                return
-        except (ValueError,TypeError,OverflowError,OSError) as error:self.status.set_text(str(error));self.status.show();return
-        from p4vasp.gtk3.model_poscar import save_model_folder
-        pending='SET_AFTER_POTCAR' in files['INCAR']
-        output = save_model_folder(self.page, self, 'Generate inputs', files)
-        if output is not None:
-            self.page.input_settings[self.symbol]=settings_values(self.symbol,request)
-            self.page.status.set_text('Created INCAR, KPOINTS and POSCAR in: '+str(output)+('\nComplete NELECT before running VASP.' if pending else ''))
-            self.page.status.show();self.destroy()
+            from p4vasp.gtk3.model_poscar import generate_model_inputs
+            request = self.request()
+            files = input_contents(self.symbol, self.config, request)
+            if generate_model_inputs(self.page, self, 'Generate inputs', files):
+                self.page.input_settings[self.symbol] = settings_values(self.symbol, request)
+                self.destroy()
+        except (ValueError, TypeError, OverflowError, OSError) as error:
+            self.status.set_text(str(error))
+            self.status.show()

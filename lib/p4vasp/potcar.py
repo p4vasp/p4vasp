@@ -180,10 +180,12 @@ def poscar_text_species(text):
     return names, [int(n) for n in counts]
 
 
-def prepare_for_poscar_text(text, store=None):
+def prepare_for_poscar_text(text, store=None, *, config=None):
     """Plan a POTCAR for POSCAR text (e.g. NEB images) from the saved library defaults."""
     names, counts = poscar_text_species(text)
-    config = settings(store); library = choose_library(config)
+    if config is None:
+        config = settings(store)
+    library = choose_library(config)
     records = plan(names, library, config)
     for record, count in zip(records, counts):
         record['count'] = count; record['electrons'] = count*record['zval']

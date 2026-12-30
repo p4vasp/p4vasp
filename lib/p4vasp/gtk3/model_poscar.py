@@ -38,8 +38,8 @@ def write_model_files(parent, directory, files, *, source=None, validate=None):
     replaced, created = {}, []
     try:
         for i, path in enumerate(targets):
-            with (stage/str(i)).open('x', encoding='utf-8', newline='\n') as stream:
-                stream.write(files[path.name])
+            content = files[path.name]
+            (stage/str(i)).write_bytes(content if isinstance(content, bytes) else content.encode('utf-8'))
         for i, path in enumerate(targets):
             if path in existing:
                 if path.is_symlink() or path.stat() != existing[path]:
@@ -75,15 +75,42 @@ def matching_poscar(page, text):
     return None
 
 
-def generate_beside_poscar(page, parent, path, files):
-    if path.name.upper() in ('INCAR', 'KPOINTS'):
-        raise ValueError(tr('Choose a different POSCAR filename before generating inputs.'))
-    inputs = {name: files[name] for name in ('INCAR', 'KPOINTS')}
-    if not write_model_files(parent, path.parent, inputs, source=(path, files['POSCAR'])):
+def generate_model_inputs(page, parent, title, files, *, validate=None):
+    """Export either beside an unchanged POSCAR or into a chosen directory."""
+    from p4vasp import potcar
+    saved = matching_poscar(page, files['POSCAR'])
+    inputs = dict(files)
+    if saved is not None:
+        del inputs['POSCAR']
+
+    config = potcar.settings()
+    plan = None
+    if config['library']:
+        plan = potcar.prepare_for_poscar_text(files['POSCAR'], config=config)
+        inputs['POTCAR'] = plan['payload']
+
+    if saved is not None:
+        if saved.name.upper() in inputs:
+            raise ValueError(tr('Choose a different POSCAR filename before generating inputs.'))
+        directory = saved.parent
+    else:
+        selected = choose_output_folder(parent, page.directory, title)
+        if not selected:
+            return False
+        directory = Path(selected)
+    if plan and directory.resolve().is_relative_to(plan['library']):
+        raise ValueError(tr('Choose a folder outside the POTCAR library.'))
+
+    source = (saved, files['POSCAR']) if saved is not None else None
+    if not write_model_files(parent, directory, inputs, source=source, validate=validate):
         return False
-    message = tr('Saved in %s: %s') % (path.parent, 'INCAR, KPOINTS')
-    if 'SET_AFTER_POTCAR' in files['INCAR']:
-        message += '\n' + tr('Charged template: complete NELECT using POTCAR before running.')
+    page.directory = directory
+    page.poscar_path = saved or directory/'POSCAR'
+    message = tr('Saved in %s: %s') % (directory, ', '.join(inputs))
+    if plan:
+        message += ' (' + ', '.join(record['name'] for record in plan['records']) + ')'
+    if 'SET_AFTER_POTCAR' in inputs['INCAR']:
+        message += '\n' + tr('Fill NELECT in INCAR using POTCAR before running.')
     page.status.set_text(message)
     page.status.show()
     return True

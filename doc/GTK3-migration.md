@@ -689,10 +689,12 @@ offscreen to verify the model, cell, selection of the active page and save targe
 Frame.leaveEmbeddedApplet detaches the Models panel while keeping the applet in the repository. ModelsApplet.suspend_models cancels pending workers and stops NEB playback. Reopening Models reattaches the notebook without rebuilding its pages. Run `test/testModelPoscarGtk.py --build-bulk` with the ASE worker to exercise toolbar round trips, preview zoom and independent structure edits.
 
 Gas and Single atom keep the POSCAR path on the current page. When the
-saved text still matches the selected geometry, Generate inputs writes only
-INCAR and KPOINTS beside that file. File → Save, model POSCAR saves and PNG export use
+saved text still matches the selected geometry, Generate inputs writes
+INCAR and KPOINTS beside that file. With a library saved in Settings → General,
+generate_model_inputs includes binary POTCAR in the same staged export, using
+the POSCAR species order and saved element preferences. File → Save, model POSCAR saves and PNG export use
 Gtk.FileChooserNative. Surface and Bulk bundles and fresh Gas and Single atom
-inputs use SELECT_FOLDER with creation enabled. save_model_folder writes
+inputs use SELECT_FOLDER with creation enabled. save_model_folder and generate_model_inputs write
 directly in that folder through write_model_files. Shift-clicking a single
 model Save keeps CompactFileDialog file management available. Confirmations list the actual files to replace or delete.
 Deletion acts only on a selected regular file. Other compact saves retain

@@ -4,7 +4,7 @@ from p4vasp.gtk3 import Gtk, GLib
 from p4vasp.i18n import tr
 from p4vasp.gtk3.file_dialogs import entry
 from p4vasp.gtk3.model_preview import ModelPreview
-from p4vasp.gtk3.model_poscar import save_model_folder
+from p4vasp.gtk3.model_poscar import generate_model_inputs
 from p4vasp.smiles_builder import SmilesTask, molecule_from_result
 from p4vasp.gas_phase_inputs import library_path, scan_library, suggested_cell, poscar, input_contents, update_xyz
 
@@ -231,18 +231,10 @@ class GasPhasePage(Gtk.Box):
                 self.charge.set_text(charge);self.multiplicity.set_text(multiplicity)
             cell=self.lengths()
             from p4vasp.gas_phase_inputs import check_source
-            from p4vasp.gtk3.model_poscar import generate_beside_poscar, matching_poscar
-            files = input_contents(molecule,charge,multiplicity,cell)
+            files = input_contents(molecule, charge, multiplicity, cell)
             check_source(molecule)
-            saved = matching_poscar(self, files['POSCAR'])
-            if saved is not None:
-                generate_beside_poscar(self, self.parent_window(), saved, files)
-                return
-            pending = int(charge) != 0
-            output = save_model_folder(self, self.parent_window(), 'Generate gas phase inputs',
-                                       files, validate=lambda: check_source(molecule))
-            if output is not None:
-                self.status.set_text(('Created templates. Fill NELECT in INCAR using POTCAR before running. Folder: ' if pending else 'Created INCAR, KPOINTS and POSCAR in: ')+str(output))
+            generate_model_inputs(self, self.parent_window(), 'Generate gas phase inputs',
+                                  files, validate=lambda: check_source(molecule))
         except Exception as error:self.status.set_text(str(error))
 
     def set_busy(self,busy):

@@ -1,8 +1,12 @@
 # p4vasp maintenance memory
 
-## Current checkpoint · 2026-12-30 · Anvil installer
+## Current checkpoint · 2026-12-30 · Model POTCAR export
 
-[Cluster package ranges](update_history/update_2026_12_30.md#anvil-cluster-installation) fixed for 1.33.1. Linux-64 Conda solve passed from macOS. Anvil build pending. User approved this fix for GitHub.
+[Generate inputs](update_history/update_2026_12_30.md#model-potcar-export) uses a saved library for single atoms and gas phase. Local only, macOS offscreen tests passed. Windows and real potentials untested. New push needs approval.
+
+## Anvil installer
+
+[Cluster package ranges](update_history/update_2026_12_30.md#anvil-cluster-installation) fixed for 1.33.1. Linux-64 Conda solve passed from macOS. Anvil build pending. Pushed to GitHub at 894fe3f.
 
 ## Release 1.33.0
 
