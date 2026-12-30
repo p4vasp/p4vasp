@@ -212,6 +212,7 @@ class AdsorptionPage(Gtk.Grid):
         dialog = CompactFileDialog(self.parent_window(), self.directory, button.get_label())
         path = dialog.run()
         if path:
+            path = Path(path)
             self.directory = path.parent
             try:
                 if panel is self.species and path.suffix.lower() == '.xyz':
@@ -321,15 +322,12 @@ class AdsorptionPage(Gtk.Grid):
         self.save_button.set_sensitive(True)
         self.status.set_text(status)
 
+    def model_poscar(self):
+        if self.result.structure:
+            stream = StringIO()
+            self.result.structure.write(stream, newformat=1)
+            return stream.getvalue()
+
     def save(self, *_):
-        dialog = CompactFileDialog(self.parent_window(), self.directory, 'Save adsorption POSCAR', 'POSCAR')
-        path = dialog.run()
-        if path:
-            try:
-                with path.open('x', encoding='utf-8') as stream:
-                    self.result.structure.write(stream)
-            except OSError as error:
-                self.status.set_text(str(error))
-                return
-            self.directory = path.parent
-            self.status.set_text(f'Saved {path.name}.')
+        from p4vasp.gtk3.model_poscar import save_poscar
+        return save_poscar(self)

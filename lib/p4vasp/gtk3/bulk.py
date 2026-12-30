@@ -346,7 +346,7 @@ class BulkPage(Gtk.Box):
             else:
                 self.summary.set_text('%s · %d atoms · ASE %s\nCell vectors (Å):\n%s\nVolume: %.6g Å³' %
                                       (result['formula'], result['atoms'], result['ase_version'], rows, result['volume']))
-                self.status.set_text('Bulk generated. Preview or save POSCAR to a new folder. Open the saved file in p4vasp for editing.')
+                self.status.set_text('Bulk generated. Use Build to edit the structure or save POSCAR to a new folder.')
         self.show_structure()
         self.set_busy(False)
         return False
@@ -364,6 +364,10 @@ class BulkPage(Gtk.Box):
     def parent_window(self):
         window = self.get_toplevel()
         return window if isinstance(window, Gtk.Window) else None
+
+    def model_poscar(self):
+        if self.result is not None:
+            return self.result['poscar']
 
     def save(self, *_):
         if self.result is None: return
@@ -386,6 +390,7 @@ class BulkPage(Gtk.Box):
             writer=lambda parent, name: write_contents(contents, parent, name),
             action_label='Save POSCAR').run()
         if output is not None:
+            self.poscar_path = output/'POSCAR'
             self.directory = output.parent
             self.status.set_text('Saved POSCAR and replay scripts in '+str(output))
 

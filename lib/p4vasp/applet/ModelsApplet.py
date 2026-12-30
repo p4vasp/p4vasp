@@ -43,6 +43,14 @@ class ModelsApplet(Applet):
         self.notebook.connect('switch-page', self.switch_page)
         self.panel.show_all()
 
+    def save_model(self):
+        from p4vasp.gtk3.model_poscar import save_poscar
+        return save_poscar(self._page_contents[self.notebook.get_current_page()])
+
+    def activate_model(self):
+        from p4vasp.gtk3.model_poscar import activate_model
+        return activate_model(self._page_contents[self.notebook.get_current_page()])
+
     def switch_page(self, notebook, page, index):
         if index in self._page_contents:
             if index == 1:

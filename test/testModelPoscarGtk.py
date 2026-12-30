@@ -1,0 +1,168 @@
+"""Offscreen model export and handoff through real menu and toolbar widgets."""
+from pathlib import Path
+import sys
+import tempfile
+import time
+from unittest.mock import patch
+
+from p4vasp import scheduler
+from p4vasp.applet import appletfactory, applets, setAppletFrame
+from p4vasp.gtk3 import Gdk, Gtk
+from p4vasp.gtk3.structure_shortcuts import StructureShortcuts
+from p4vasp.gtk3.glade import XML
+from p4vasp.SystemPM import getCurrentSystemPM, PoscarSystemPM, SetupPM, systemlist
+
+ROOT = Path(__file__).resolve().parents[1]
+assert Gtk.init_check()[0]
+ns = {'__name__': 'model_poscar_test', '__file__': str(ROOT/'p4v.py')}
+exec(compile((ROOT/'p4v.py').read_text().split('\nschedule(init())')[0], str(ROOT/'p4v.py'), 'exec'), ns)
+frame = ns['Frame']()
+frame.xml = XML(str(ROOT/'data/glade2/frame.glade'), 'frame_box')
+frame.applet_box = frame.xml.get_widget('applet_box')
+frame.toolbar = frame.xml.get_widget('toolbar')
+host = Gtk.OffscreenWindow()
+host.set_size_request(1120, 850)
+host.add(frame.xml.get_widget('frame_box'))
+frame.root_window = host
+setAppletFrame(frame)
+appletfactory().registerApplets()
+applets().notify_on_append.append(lambda repo, applet: frame.showApplet(applet))
+frame.initToolbarAppletButtons()
+menu = frame.xml.get_widget('save_system')
+frame.xml.signal_connect('show_save_system_fileselection', frame.show_save_system_fileselection)
+StructureShortcuts(host, frame.show_save_system_fileselection, getCurrentSystemPM)
+host.show_all()
+
+
+def pump():
+    for _ in range(15):
+        next(scheduler())
+        while Gtk.events_pending():
+            Gtk.main_iteration_do(False)
+        time.sleep(.01)
+
+
+def click(name):
+    frame.xml.get_widget('astart p4vasp.applet.%s.%s' % (name, name)).emit('clicked')
+    pump()
+
+
+with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.CompactFileDialog') as chooser:
+    folder = Path(tmp)
+    (folder/'water.xyz').write_text('3\nWater\nO 0 0 0\nH .76 0 .5\nH -.76 0 .5\n')
+    original = folder/'POSCAR_original'
+    original.write_text('He\n1\n5 0 0\n0 5 0\n0 0 5\nHe\n1\nDirect\n0 0 0\n')
+    previous = PoscarSystemPM(str(original))
+    systemlist().activate(previous)
+    for index, action in enumerate(('StructureWindowApplet', 'BuilderApplet', 'StructureWindowControlApplet')):
+        with patch('p4vasp.gtk3.gas_phase.library_path', return_value=folder):
+            click('ModelsApplet')
+            app = frame.embedded_applet
+            app.notebook.set_current_page(1)
+            pump()
+        page = app.gas_phase_page
+        assert menu.get_label() == 'Save'
+        assert not page.save_button.get_sensitive()
+        chooser.reset_mock()
+        menu.activate()
+        chooser.assert_not_called()
+        page.tree.get_selection().select_path('0')
+        pump()
+        assert page.save_button.get_mapped() and page.save_button.get_sensitive()
+        assert page.save_button.get_allocation().x < page.generate_button.get_allocation().x
+        assert page.charge.get_text() == ''
+        page.cell[0].set_text(str(17+index))
+        if index == 1:
+            path = folder/'POSCAR'
+            chooser.return_value.run.return_value = str(path)
+            page.save_button.clicked()
+            assert path.read_text() == page.model_poscar()
+            assert not (folder/'INCAR').exists() and not (folder/'KPOINTS').exists()
+            other = folder/'copy.vasp'
+            shortcut = folder/'shortcut.vasp'
+            chooser.return_value.run.return_value = str(shortcut)
+            event = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
+            event.keyval = Gdk.KEY_s
+            event.state = Gdk.ModifierType.CONTROL_MASK
+            assert host.emit('key-press-event', event)
+            assert shortcut.read_bytes() == path.read_bytes()
+            chooser.return_value.run.return_value = str(other)
+            menu.activate()
+            assert other.read_bytes() == path.read_bytes()
+            chooser.return_value.run.return_value = None
+            menu.activate()
+            assert page.poscar_path == other
+        if index == 2:
+            path = folder/'stale.vasp'
+            chooser.return_value.run.return_value = str(path)
+            menu.activate()
+            path.write_text(original.read_text())
+            frame.model_owner.setSequenceType(frame.model_owner.NONE_SEQUENCE)
+            page.cell[0].set_text('0')
+            click(action)
+            assert frame.embedded_applet is app and len(systemlist()) == 3
+            page.cell[0].set_text('19')
+        click(action)
+        current = getCurrentSystemPM()
+        assert current is not previous and len(current.INITIAL_STRUCTURE) == 3
+        assert current.INITIAL_STRUCTURE.basis[0][0] == 17+index
+        if index == 1:
+            assert isinstance(current, PoscarSystemPM) and current.poscarpath == str(other)
+        else:
+            assert isinstance(current, SetupPM)
+        assert frame.model_owner.system is current
+        view = frame.model_owner._cairo_window.view
+        assert view.get_mapped() and view.data['symbols'] == ['O', 'H', 'H']
+        assert view.data['cell'][0][0] == 17+index
+        assert frame.embedded_applet.system is current
+        assert menu.get_label() != 'Save'
+        assert len(previous.INITIAL_STRUCTURE) == 1
+        if index == 0:
+            click('BuilderApplet')
+            click('StructureWindowControlApplet')
+            assert getCurrentSystemPM() is current
+        print('PASS', action)
+    assert len(systemlist()) == 4
+    click('ModelsApplet')
+    app = frame.embedded_applet
+    atom = app.single_atom_page
+    from p4vasp.gtk3.atom_input import AtomInputDialog
+    atom.symbol = 'Cu'
+    with patch.object(atom, 'get_toplevel', return_value=None):
+        dialog = AtomInputDialog(atom)
+    dialog.cell[0].set_text('18')
+    dialog.charge.set_text('invalid')
+    chooser.return_value.run.return_value = folder/'Cu.vasp'
+    dialog.response(Gtk.ResponseType.ACCEPT)
+    assert (folder/'Cu.vasp').read_text() == atom.model_poscar()
+    assert '18 0 0' in atom.model_poscar()
+    slab = 'Cu slab\n1\n3 0 0\n0 4 0\n0 0 7\nCu\n1\nSelective dynamics\nDirect\n.2 .3 .4 F F T\n'
+    for i in (2, 3):
+        app.notebook.set_current_page(i)
+        page = app._page_contents[i]
+        page.result = {'poscar': slab}
+        chooser.return_value.run.return_value = folder/('slab%d.vasp' % i)
+        menu.activate()
+        assert page.poscar_path.read_text() == slab
+    click('StructureWindowApplet')
+    assert list(getCurrentSystemPM().INITIAL_STRUCTURE.selective[0]) == [False, False, True]
+    click('ModelsApplet')
+    app = frame.embedded_applet
+    app.notebook.set_current_page(4)
+    ads = app.adsorption_page
+    ads.result.set_structure(getCurrentSystemPM().INITIAL_STRUCTURE)
+    chooser.return_value.run.return_value = str(folder/'adsorption.vasp')
+    ads.save()
+    assert ads.poscar_path.read_text() == ads.model_poscar()
+    app.notebook.set_current_page(5)
+    neb = app.neb_page
+    neb.result = {'folders': ['00', '01', '02'], 'images': [slab]}
+    neb.sources = (original.read_text(), original.read_text())
+    neb.show_images()
+    neb.viewer.show(1)
+    chooser.return_value.run.return_value = str(folder/'image.vasp')
+    menu.activate()
+    assert neb.poscar_path.read_text() == slab
+    print('PASS adsorption and displayed NEB image')
+    print('PASS atom cell, bulk, surface constraints, changed files and invalid input')
+host.destroy()

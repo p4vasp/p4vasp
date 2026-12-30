@@ -610,6 +610,12 @@ Models 独立为左侧按钮，Database 菜单为 Databases、Useful tools、Use
 
 首次打开Models只创建默认单原子页；气相、bulk、surface 和 adsorption 在首次点击对应标签时创建，之后复用，切换标签保留建模输入；元素资料改由 Settings 独立窗口编辑。气相页再次进入时仍刷新本地XYZ文件列表；首次进入不重复扫描。首次访问各页仍需完成该页自身加载，不代表全部计算在后台执行。
 
+### 只保存 POSCAR 或继续编辑
+
+- 在 **Models → gas phase** 选中 XYZ 或生成 SMILES 结构，确认晶胞尺寸。点击 **Generate inputs** 前面的 **Save**，选择位置和文件名（默认为 POSCAR）。单原子页和单原子设置窗口也有 **Save**。单独保存结构无需填写电荷或自旋参数。要同时生成 INCAR 和 KPOINTS，使用 **Generate inputs**。
+- 在 Models 内，**File → Save** 和 **Ctrl+S** 保存当前标签页的结构。bulk、surface 和 adsorption 保存当前结果，NEB 保存当前显示的一帧。需要重建脚本、表面元数据或全套 NEB 图像时，使用各页原有的完整导出功能。
+- 直接点击 **Build、Control 或 Show**，当前模型会作为新体系加入结构列表，保留原有体系。已保存且内容一致时使用对应文件。尚未保存或已修改时，在内存中打开当前几何，退出程序前请保存需要保留的结构。单纯浏览分子列表不会增加体系。
+
 ### 单原子输入生成
 
 1. 打开 **Models → single atom**。周期表包含 118 个元素，格底色使用结构视图的元素配色，格子与字号自动适应面板大小，无需最大化或滚动即可完整显示；点击后高亮并弹出中性原子参考与计算设置窗口，显示电子组态/基态能级/S和多重度；可设Charge、ISPIN、MAGMOM、可选NUPDOWN、POTCAR ZVAL及盒子，查看INCAR preview后点击弹窗Generate inputs。
@@ -624,7 +630,7 @@ INCAR 复用当前 **INCAR generator** 的全部 Standard 基础预设，覆盖 
 
 ### ASE体相建模
 
-在 **Models → bulk** 选择化学式和晶体原型，填写晶格参数、晶胞形式与超胞重复数，点击 **Build bulk**。完成后可查看原子数／晶胞／体积，使用 **Preview 3D** 预览，或 **Save POSCAR** 将 `POSCAR`、独立 Python 脚本 `rebuild_bulk.py` 和含 `p4v bulk` 命令的 `rebuild_bulk.sh` 写入新文件夹。保存后Open打开POSCAR可继续编辑。
+在 **Models → bulk** 选择化学式和晶体原型，填写晶格参数、晶胞形式与超胞重复数，点击 **Build bulk**。完成后可查看原子数／晶胞／体积，使用 **Preview 3D** 预览，或 **Save POSCAR** 将 `POSCAR`、独立 Python 脚本 `rebuild_bulk.py` 和含 `p4v bulk` 命令的 `rebuild_bulk.sh` 写入新文件夹。点击 Build 可直接继续编辑。
 
 首次使用在项目目录执行 `bash install/install-science.sh`；当前维护设备已安装独立ASE环境。参数变化后必须重新生成；surface首版现可切面、加真空、固定底层并保存。详细范围、示例、晶胞选择和限制见 [ASE体相建模说明](ase-bulk-zh.md)。本轮未更新Windows便携包。
 

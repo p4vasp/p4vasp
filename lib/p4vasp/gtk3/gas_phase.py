@@ -20,8 +20,11 @@ class GasPhasePage(Gtk.Box):
         self.refresh_button=Gtk.Button(label='Refresh');self.refresh_button.connect('clicked',self.refresh)
         self.open_button=Gtk.Button(label='Open library folder');self.open_button.connect('clicked',self.open_folder)
         self.preview_button=Gtk.Button(label='Preview 3D');self.preview_button.connect('clicked',self.preview)
+        from p4vasp.gtk3.model_poscar import save_poscar
+        self.save_button = Gtk.Button(label='Save')
+        self.save_button.connect('clicked', lambda *_: save_poscar(self))
         self.generate_button=Gtk.Button(label='Generate inputs');self.generate_button.connect('clicked',self.generate)
-        for button in (self.refresh_button,self.open_button,self.preview_button,self.generate_button):actions.pack_start(button,False,False,0)
+        for button in (self.refresh_button,self.open_button,self.preview_button,self.save_button,self.generate_button):actions.pack_start(button,False,False,0)
         self.pack_start(actions,False,False,0)
         path=entry(self.folder);path.set_editable(False);self.pack_start(path,False,False,0)
         smiles_row=Gtk.Box(spacing=6)
@@ -105,6 +108,7 @@ class GasPhasePage(Gtk.Box):
         self.molecule=molecule
         self.preview_panel.clear()
         self.preview_button.set_sensitive(molecule is not None)
+        self.save_button.set_sensitive(molecule is not None)
         self.generate_button.set_sensitive(molecule is not None)
         if molecule is None:
             self.charge.set_text('0');self.multiplicity.set_text('1')
@@ -121,7 +125,7 @@ class GasPhasePage(Gtk.Box):
             self.charge.set_text(charge);self.multiplicity.set_text(multiplicity)
         for widget,length in zip(self.cell,suggested_cell(molecule)):widget.set_text(str(length))
         try:
-            self.preview_panel.load(poscar(molecule, self.lengths()))
+            self.preview_panel.load(self.model_poscar())
         except Exception as error:
             self.status.set_text(str(error))
             return
@@ -129,6 +133,10 @@ class GasPhasePage(Gtk.Box):
             self.status.set_text(self.generated_note+' Confirm charge / multiplicity before exporting.')
             return
         self.status.set_text(molecule.name+' — geometry retained; no added atoms or fragment rearrangement. Confirm charge, multiplicity and cell before generating.')
+
+    def model_poscar(self):
+        if self.molecule is not None:
+            return poscar(self.molecule, self.lengths())
 
     def lengths(self):
         try:return tuple(float(field.get_text()) for field in self.cell)
@@ -147,7 +155,7 @@ class GasPhasePage(Gtk.Box):
     def preview(self,*args):
         if self.molecule is None:return
         try:
-            self.preview_panel.load(poscar(self.molecule, self.lengths()))
+            self.preview_panel.load(self.model_poscar())
             self.status.set_text('3D preview: '+self.molecule.name+'. Coordinates are unchanged by preview.')
         except Exception as error:self.status.set_text(str(error))
 
@@ -168,6 +176,7 @@ class GasPhasePage(Gtk.Box):
                 title='Generate gas phase inputs',folder_name=stem+'_gas_phase',
                 summary='Creates INCAR, KPOINTS and POSCAR.\nCell (Å): '+ ' × '.join(map(str,cell))+'. Molecular geometry is retained.'+note,writer=writer).run()
             if output is not None:
+                self.poscar_path = output/'POSCAR'
                 self.directory=output.parent;self.status.set_text(('Created templates. Fill NELECT in INCAR using POTCAR before running. Folder: ' if pending else 'Created INCAR, KPOINTS and POSCAR in: ')+str(output))
         except Exception as error:self.status.set_text(str(error))
 
@@ -176,6 +185,7 @@ class GasPhasePage(Gtk.Box):
                        self.charge,self.multiplicity,*self.cell):widget.set_sensitive(not busy)
         self.cancel_button.set_sensitive(busy)
         self.preview_button.set_sensitive(not busy and self.molecule is not None)
+        self.save_button.set_sensitive(not busy and self.molecule is not None)
         self.generate_button.set_sensitive(not busy and self.molecule is not None)
 
     def build_smiles(self,*args):

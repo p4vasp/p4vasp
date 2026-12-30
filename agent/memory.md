@@ -1,6 +1,10 @@
 # p4vasp maintenance memory
 
-## Current checkpoint · 2026-12-29 · p4vasp 1.30.0
+## Current checkpoint · 2026-12-29 · Models
+
+[Model POSCAR saving and toolbar handoff](update_history/update_2026_12_29.md#model-poscar-save-and-toolbar-handoff) implemented locally. ModelsApplet and gtk3/model_poscar.py supply geometry to File → Save, Ctrl+S, Build, Control and Show. macOS offscreen checks and 18 geometry/input tests passed. Live dialogs and Windows pending. Next publication requires explicit approval and a minor version bump.
+
+## Last published release · p4vasp 1.30.0
 
 Approved push completed on `origin/p4vasp-py3` at [b1b0e12](https://github.com/p4vasp/p4vasp/commit/b1b0e125272f0bc7f21ae9bd10b857f98635a587). Includes simulation-local restart backups, embedded model previews and New folder. macOS release checks passed (27 tests, translations, CLI and diff). [Windows workflow 52647819432](https://github.com/p4vasp/p4vasp/actions/runs/52647819432) passed both jobs. Tag v1.30.0 resolves to b1b0e12. Published ZIP digest matches the checksum. [Release evidence](update_history/update_2026_12_29.md#release-1300). Further pushes require fresh explicit approval.
 

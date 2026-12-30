@@ -17,6 +17,7 @@ class AtomInputDialog(Gtk.Dialog):
         self.page=page;self.symbol=page.symbol;self.config=load_presets();self.reference=reference(self.symbol)
         super().__init__(title='Single atom — '+self.symbol,transient_for=parent,modal=True,destroy_with_parent=True,use_header_bar=False)
         self.add_button('Cancel',Gtk.ResponseType.CANCEL)
+        self.save_button = self.add_button('Save', Gtk.ResponseType.ACCEPT)
         self.generate=self.add_button('Generate inputs',Gtk.ResponseType.APPLY)
         self.set_default_response(Gtk.ResponseType.APPLY);fit_dialog(self,parent,560,650)
         notebook=Gtk.Notebook();self.get_content_area().pack_start(notebook,True,True,0)
@@ -141,6 +142,20 @@ class AtomInputDialog(Gtk.Dialog):
             self._updating=False
 
     def respond(self,dialog,response):
+        if response == Gtk.ResponseType.ACCEPT:
+            from p4vasp.single_atom_inputs import poscar
+            from p4vasp.gtk3.model_poscar import save_poscar
+            try:
+                cell = [float(field.get_text()) for field in self.cell]
+                text = poscar(self.symbol, cell)
+            except ValueError as error:
+                self.status.set_text(str(error))
+                self.status.show()
+                return
+            if save_poscar(self.page, parent=self, text=text):
+                self.page.input_settings.setdefault(self.symbol, {})['cell'] = cell
+                self.destroy()
+            return
         if response!=Gtk.ResponseType.APPLY:self.destroy();return
         try:
             request=self.request();files=input_contents(self.symbol,self.config,request)
@@ -152,6 +167,7 @@ class AtomInputDialog(Gtk.Dialog):
             writer=lambda parent,name:write_contents(files,parent,name)).run()
         if output is not None:
             self.page.input_settings[self.symbol]=settings_values(self.symbol,request)
+            self.page.poscar_path = output/'POSCAR'
             self.page.directory=output.parent
             self.page.status.set_text('Created INCAR, KPOINTS and POSCAR in: '+str(output)+('\nComplete NELECT before running VASP.' if pending else ''))
             self.page.status.show();self.destroy()

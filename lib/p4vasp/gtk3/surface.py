@@ -215,6 +215,10 @@ class SurfacePage(Gtk.Box):
     def parent_window(self):
         window=self.get_toplevel();return window if isinstance(window,Gtk.Window) else None
 
+    def model_poscar(self):
+        if self.result is not None:
+            return self.result['poscar']
+
     def save(self,*_):
         if self.result is None:return
         from p4vasp.single_atom_inputs import write_contents
@@ -224,7 +228,9 @@ class SurfacePage(Gtk.Box):
             folder_name=re.sub('[^A-Za-z0-9_-]','_',result['formula'])+'_surface',
             summary='Creates POSCAR, surface.json and replay scripts:\nrebuild_surface.py / rebuild_surface.sh\nExisting folders are not overwritten.',
             writer=lambda parent,name:write_contents(files,parent,name),action_label='Save POSCAR').run()
-        if output:self.directory=output.parent;self.status.set_text('Saved structure and replay scripts to '+str(output))
+        if output:
+            self.poscar_path = output/'POSCAR'
+            self.directory=output.parent;self.status.set_text('Saved structure and replay scripts to '+str(output))
 
     def destroyed(self,*_):
         self.alive=False

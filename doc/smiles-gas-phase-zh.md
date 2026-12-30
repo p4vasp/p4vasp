@@ -6,10 +6,10 @@
 
 1. 输入 SMILES，例如乙醇 `CCO`、苯 `c1ccccc1`、铵离子 `[NH4+]`。
 2. 点击 **Build 3D + optimize**。程序补全显式氢，生成三维候选构象并做分子力场优化。完成后列表出现 `[SMILES]` 条目，并在列表右侧自动显示三维预览，球体使用 0.5 倍共价半径的球棍样式。
-3. 核对结构、Charge、Multiplicity 和晶胞。形式电荷由 SMILES 填入；**自旋多重度一律留空，由用户确认**，不能仅凭 SMILES 判断磁态。例如氧气的普通 SMILES 不足以确定其自旋态。
-4. 继续使用已有 **Preview 3D** 和 **Generate inputs**，选择文件夹生成 INCAR、KPOINTS、POSCAR。带电体系沿用 `NELECT = SET_AFTER_POTCAR` 待填模板。
+3. 核对结构、Charge、Multiplicity 和晶胞。初始值为电荷 0、多重度 1，重新生成时沿用已填写的值。请自行核对电荷和磁态。例如氧气的普通 SMILES 不足以确定其自旋态。
+4. 点击 **Save** 或 **File → Save** 单独保存 POSCAR。要生成 INCAR、KPOINTS、POSCAR，点击 **Generate inputs** 并选择文件夹。带电体系沿用 `NELECT = SET_AFTER_POTCAR` 待填模板。
 
-生成结构暂存在当前 Models 页面内存中，不自动写入 XYZ 库；离开 Models 前用 Generate inputs 保存，POSCAR 保留优化后几何。列表中的 XYZ 文件仍能照常选择；Refresh 保留当前生成结构及已填参数。重新生成只保留最新一份 SMILES 结构。失败或取消不会覆盖之前的结构。
+生成结构暂存在当前 Models 页面内存中，不自动写入 XYZ 库；点击 **Build、Control 或 Show** 可直接把当前几何作为新体系打开，未保存的几何需另行保存到磁盘。列表中的 XYZ 文件仍能照常选择；Refresh 保留当前生成结构及已填参数。重新生成只保留最新一份 SMILES 结构。失败或取消不会覆盖之前的结构。
 
 ## 初步优化的含义
 

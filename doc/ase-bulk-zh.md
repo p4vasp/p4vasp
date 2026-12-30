@@ -51,7 +51,7 @@ hcp、bct、wurtzite需要a和c；orthorhombic需要a、b和c；rhombohedral需�
 
 例如：Cu，fcc，cubic，a=3.615 Å，重复2×2×2，应得到32个Cu原子，晶胞边长7.23 Å。
 
-预览与气相预览复用会话内辅助窗口，窗口标题与元素显示参数按模型更新。预览不改写当前加载系统，也不通过方向键／Delete编辑当前系统。预览不是原子结构优化；旋转窗口不会旋转保存的科学坐标。
+预览在当前页右侧显示。预览不改写当前加载系统，也不通过方向键／Delete编辑当前系统。预览不是原子结构优化；旋转窗口不会旋转保存的科学坐标。
 
 改变任何设置都会使旧结果失效，并禁用预览／保存，需重新Build bulk，避免把新参数与旧结构混淆。
 
@@ -69,7 +69,7 @@ bash rebuild_bulk.sh POSCAR.command
 
 Python 脚本只需 ASE，可编辑其中的 `REQUEST`，建议使用保存时标注的 ASE 版本。Bash 脚本内含可复制编辑的 `p4v bulk` 命令，使用 PATH 上的 `p4v`，也可回退到导出机器的启动器。两个脚本未指定输出时都在当前目录创建 `POSCAR.rebuilt`。
 
-本页生成结构和重建脚本，不生成INCAR、KPOINTS或POTCAR，不设置磁矩、自旋、U／J或计算任务。POSCAR按元素分组、使用Direct坐标；没有额外添加固定原子约束。保存后使用Open打开该POSCAR，即可进入现有Show／Build／Move等编辑流程。
+本页生成结构和重建脚本，不生成INCAR、KPOINTS或POTCAR，不设置磁矩、自旋、U／J或计算任务。POSCAR按元素分组、使用Direct坐标；没有额外添加固定原子约束。用 **File → Save** 可单独保存 POSCAR。点击 **Show、Build、Control** 可将当前晶体直接作为新体系打开。
 
 预览和保存读取同一份生成结果，不根据当前表单再次偷偷计算。会话结果只暂存于页面内存，离开Models前请先保存。
 

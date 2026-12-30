@@ -668,6 +668,14 @@ share no native preview window or FLTK event handlers. Surface X marks reflect
 selective dynamics. Check testModelsLazyGtk, testGasPhaseGtk, testSmilesGtk,
 testBulkGtk and testSurfaceGtk. The latter four exercise dialogs or windows.
 
+ModelsApplet routes the existing frame.glade save_system signal and Ctrl+S
+to gtk3/model_poscar.py. Each page supplies model_poscar() for its current
+geometry. The gas and single-atom Save buttons use the same writer. Explicit
+toolbar navigation via Frame.openModelAction activates a matching saved
+PoscarSystemPM or an in-memory SetupPM before opening Show, Control or Build.
+File opening and drops bypass this handoff. Run test/testModelPoscarGtk.py
+offscreen to verify the model, cell, selection of the active page and save target.
+
 FolderDialog and CompactFileDialog in save mode have an inline New folder row.
 The shared destination validator rejects traversal and Windows reserved names.
 Creation enters the folder and preserves the proposed filename. Use the

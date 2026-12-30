@@ -748,6 +748,8 @@ class Frame(SystemListListener):
         self.load_system_fileselection.show()
     def show_save_system_fileselection(self,*arg, target=None):
         from p4vasp.applet.BuilderApplet import BuilderApplet
+        if target is None and hasattr(self.embedded_applet, "save_model"):
+            return self.embedded_applet.save_model()
         current=getCurrentSystemPM()
         if target is None:
             target=current
@@ -887,6 +889,12 @@ class Frame(SystemListListener):
         from p4vasp.applet.StructureWindowApplet import StructureWindowApplet
 
         action=self.MODEL_ACTIONS[name]
+        model_selected = False
+        if widget is not None and action in ('build', 'control', 'show') and hasattr(self.embedded_applet, 'activate_model'):
+            previous_system = getCurrentSystemPM()
+            if not self.embedded_applet.activate_model():
+                return
+            model_selected = getCurrentSystemPM() is not previous_system
         if action=='show' and widget is not None:
             system=getCurrentSystemPM()
             if system is None or not system.INITIAL_STRUCTURE:
@@ -902,7 +910,7 @@ class Frame(SystemListListener):
         viewer=owner._cairo_window
         if viewer._legacy_visible:
             viewer.return_to_cairo()
-        if action=='build':
+        if action=='build' or model_selected:
             if owner.sequencetype!=owner.INITIAL_SEQUENCE:
                 owner.setSequenceType(owner.INITIAL_SEQUENCE)
         if previous_view is not None and previous_view.data and viewer.view.data:
@@ -979,6 +987,10 @@ class Frame(SystemListListener):
         self.system_list_panel.update(systemlist(),getCurrentSystemPM())
 
     def updateContextControls(self):
+        from p4vasp.i18n import tr
+        save_item = self.xml.get_widget('save_system')
+        if save_item is not None:
+            save_item.set_label(tr('Save' if hasattr(self.embedded_applet, 'save_model') else 'Save system as'))
         controls = self.xml.get_widget('table1')
         visible = getattr(self.embedded_applet, 'show_system_selection', True)
         if controls is not None:

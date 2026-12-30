@@ -57,9 +57,15 @@ class SingleAtomPage(Gtk.Box):
         self.symbol=None;self.directory=None;self.buttons={};self.atom_dialog=None;self.input_settings={}
         actions=Gtk.Box(spacing=12)
         self.selection=Gtk.Label(label='Choose an element.',xalign=0)
+        from p4vasp.gtk3.model_poscar import save_poscar
+        self.save_button = Gtk.Button(label='Save')
+        self.save_button.set_sensitive(False)
+        self.save_button.connect('clicked', lambda *_: save_poscar(self))
         self.generate=Gtk.Button(label='Generate inputs');self.generate.set_sensitive(False)
         self.generate.connect('clicked',self.generate_inputs)
-        actions.pack_start(self.selection,True,True,0);actions.pack_start(self.generate,False,False,0)
+        actions.pack_start(self.selection,True,True,0)
+        actions.pack_start(self.save_button,False,False,0)
+        actions.pack_start(self.generate,False,False,0)
         self.pack_start(actions,False,False,0)
         self.grid=grid=FittedPeriodicGrid(columns=18,rows=9)
         palette = getAtomtypes()
@@ -98,10 +104,16 @@ class SingleAtomPage(Gtk.Box):
 
     def choose(self,button,symbol):
         if self.symbol:self.buttons[self.symbol].get_style_context().remove_class('suggested-action')
+        self.save_button.set_sensitive(True)
         self.symbol=symbol;button.get_style_context().add_class('suggested-action')
         self.selection.set_text('Selected: '+symbol);self.generate.set_sensitive(True)
         if self.atom_dialog is not None:self.atom_dialog.destroy()
         self.generate_inputs()
+
+    def model_poscar(self):
+        from p4vasp.single_atom_inputs import poscar
+        if self.symbol:
+            return poscar(self.symbol, self.input_settings.get(self.symbol, {}).get('cell', (13, 14, 15)))
 
     def generate_inputs(self,*args):
         if self.symbol is None:return

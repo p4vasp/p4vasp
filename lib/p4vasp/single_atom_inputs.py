@@ -52,9 +52,15 @@ def input_contents(symbol, config=None, settings=None):
     if values['charge'] and values['nelect'] is None:
         incar+=('\n# Charged template: complete NELECT before running VASP.\n'
                 '# NELECT = POTCAR ZVAL - (%+d)\nNELECT = SET_AFTER_POTCAR\n')%values['charge']
-    cell=''.join(' '.join('%.12g'%(values['cell'][i] if i==j else 0) for j in range(3))+'\n' for i in range(3))
     return {'INCAR':incar,'KPOINTS':'Single atom Gamma mesh\n0\nGamma\n1 1 1\n0 0 0\n',
-            'POSCAR':symbol+' single atom\n1.0\n'+cell+symbol+'\n1\nDirect\n0.5 0.5 0.5\n'}
+            'POSCAR':poscar(symbol, values['cell'])}
+
+
+def poscar(symbol, lengths):
+    values = settings_values(symbol, {'cell': lengths})
+    cell = ''.join(' '.join('%.12g' % (values['cell'][i] if i == j else 0)
+                           for j in range(3)) + '\n' for i in range(3))
+    return symbol+' single atom\n1.0\n'+cell+symbol+'\n1\nDirect\n0.5 0.5 0.5\n'
 
 
 def destination(parent, name):

@@ -431,6 +431,11 @@ class NebPage(Gtk.Paned):
         try: return Path(os.path.commonpath(folders))
         except ValueError: return Path(folders[0])
 
+    def model_poscar(self):
+        if self.result is not None and self.viewer.frames:
+            folder = self.result['folders'][self.viewer.index]
+            return self.contents()[folder+'/POSCAR']
+
     def save(self, *_):
         if self.result is None: return
         from p4vasp.gtk3.single_atom import InputFolderDialog
