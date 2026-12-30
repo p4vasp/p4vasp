@@ -1,6 +1,10 @@
 # p4vasp maintenance memory
 
-## Current checkpoint · 2026-12-30 · Release 1.33.0
+## Current checkpoint · 2026-12-30 · Anvil installer
+
+[Cluster package ranges](update_history/update_2026_12_30.md#anvil-cluster-installation) fixed locally. Linux-64 Conda solve passed from macOS. Anvil build pending. No push approved.
+
+## Release 1.33.0
 
 [Release 1.33.0](update_history/update_2026_12_30.md#release-1330) includes the Linux/WSL wrapper and output scrolling fixes. Published v1.33.0 at 404a13a. Windows run 52689122870 passed runtime, GUI and model checks. ZIP and checksum verified against GitHub metadata. Real WSL/Intel VASP execution remains unverified. Any new push requires fresh approval.
 

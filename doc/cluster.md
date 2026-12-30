@@ -26,6 +26,11 @@ is the desktop installer. Plain `install_cluster.sh` keeps the lightweight
 The full installer uses [Conda dependencies](../install/cluster-linux.txt)
 for Python 3.12, the native build and GTK3, builds the extension, then runs
 the AI SDK, science and model installers. For CPU-only nodes add `--cpu`.
+If Conda reports `fltk==1.3` on an older checkout, use the explicit patch
+ranges in [cluster-linux.txt](../install/cluster-linux.txt) and retry.
+To check package resolution alone, run
+`conda create --dry-run -p "$PWD/.cluster-check" --override-channels -c conda-forge --file install/cluster-linux.txt`.
+The installer's own `--dry-run` only prints the installation plan.
 Choose the CPU or GPU setup before installation. Use separate checkouts for
 different builds. The installer preserves existing commands in ~/.local/bin.
 Use the checkout-specific PATH above in fresh shells and jobs. You can also

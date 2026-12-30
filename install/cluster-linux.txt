@@ -1,12 +1,13 @@
 # Linux desktop/native toolchain, isolated from the per-model Python environments.
-python=3.12
+# Explicit ranges allow patch releases even with exact-match --file parsers.
+python>=3.12,<3.13
 pip
 git
 cxx-compiler
 make
 pkg-config
 swig
-fltk=1.3
+fltk>=1.3,<1.4
 libglu
 libgl-devel
 freeglut
