@@ -7,19 +7,18 @@ from unittest.mock import patch
 from p4vasp.gtk3 import Gtk,GLib
 from p4vasp.gtk3.gas_phase import GasPhasePage
 from p4vasp.gtk3.single_atom import InputFolderDialog
-import cp4vasp
 
 
 def pump_until(predicate,timeout=20):
     deadline=time.monotonic()+timeout
     while not predicate() and time.monotonic()<deadline:
         while Gtk.events_pending():Gtk.main_iteration()
-        cp4vasp.VisCheck();time.sleep(.01)
+        time.sleep(.01)
     assert predicate(),'GUI task timed out'
 
 
 def main():
-    assert Gtk.init_check()[0];cp4vasp.VisInit()
+    assert Gtk.init_check()[0]
     with tempfile.TemporaryDirectory() as temporary:
         root=Path(temporary)
         page=GasPhasePage(root);window=Gtk.OffscreenWindow();window.set_size_request(900,600)
@@ -33,20 +32,12 @@ def main():
         assert page.molecule is page.generated and page.molecule.path is None,page.status.get_text()
         assert len(page.molecule.symbols)==9 and page.charge.get_text()=='0'
         assert page.multiplicity.get_text()=='1'
-        assert page.preview_window is not None and len(page.preview_window.structure)==9
-        import math
-        drawer=page.preview_window.structure_drawer
-        assert abs(drawer.getBondFactor()-1.2)<1e-8
-        radii={symbol:page.preview_window.atomtypes.getRecordForElement(symbol).covalent for symbol in page.molecule.symbols}
-        bonds=[]
-        for i,first in enumerate(page.molecule.symbols):
-            for j in range(i+1,len(page.molecule.symbols)):
-                second=page.molecule.symbols[j]
-                if math.dist(page.molecule.positions[i],page.molecule.positions[j])<=drawer.getBondFactor()*(radii[first]+radii[second]):bonds.append((first,second))
+        view=page.preview_panel.view
+        assert view.get_mapped() and view.get_toplevel() is window and len(view.positions)==9
+        assert view.bond_factor==1.2
+        bonds=[(view.data['symbols'][i],view.data['symbols'][j]) for i,j in view.bonds]
         assert len(bonds)==8,bonds
         assert sum(set(pair)=={'C','H'} for pair in bonds)==5,bonds
-        for _ in range(12):cp4vasp.VisCheck();time.sleep(.02)
-        page.preview_window.win.saveScreenshot('/tmp/p4vasp-ethanol-bonds.tga')
         page.charge.set_text(' ');page.multiplicity.set_text('')
         def choose_folder(*args,**kwargs):
             dialog=InputFolderDialog(None,*args[1:],**kwargs)

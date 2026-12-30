@@ -630,6 +630,8 @@
   "Fix bottom geometric layers": "Fixer les couches géométriques inférieures",
   "Fix the spin-electron difference. Blank MAGMOM uses NUPDOWN for this one atom. Supply ZVAL to check electron parity.": "Fixe la différence d’électrons de spin. MAGMOM vide utilise NUPDOWN pour cet atome. Indiquez ZVAL pour vérifier la parité électronique.",
   "Folder": "Dossier",
+  "New folder": "Nouveau dossier",
+  "Create": "Créer",
   "Folder name:": "Nom du dossier :",
   "Folder:": "Dossier :",
   "Folder: %s": "Dossier : %s",

@@ -610,6 +610,8 @@
   "Fix bottom geometric layers": "تثبيت الطبقات الهندسية السفلية",
   "Fix the spin-electron difference. Blank MAGMOM uses NUPDOWN for this one atom. Supply ZVAL to check electron parity.": "يثبّت فرق إلكترونات اللف المغزلي. عند ترك MAGMOM فارغًا يُستخدم NUPDOWN لهذه الذرة. أدخل ZVAL للتحقق من زوجية الإلكترونات.",
   "Folder": "المجلد",
+  "New folder": "مجلد جديد",
+  "Create": "إنشاء",
   "Folder name:": "اسم المجلد:",
   "Folder:": "المجلد:",
   "Folder: %s": "المجلد: %s",

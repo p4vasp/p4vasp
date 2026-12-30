@@ -204,8 +204,8 @@ loader. This is a GTK3 runtime migration, not a GTK4 port or a wholesale UI rede
 Historical generated documentation is not rewritten.
 
 Ordinary Show now uses the shared GTK/Cairo structure canvas (2026-11-26).
-FLTK/OpenGL remains for dedicated volume, STM and model previews;
-the separate GLUT k-point viewer also remains. Native dependencies are retained.
+FLTK/OpenGL remains for dedicated volume and STM previews.
+The separate GLUT k-point viewer also remains. Native dependencies are retained.
 
 ### macOS Quartz event ownership (2026-11-03)
 
@@ -661,12 +661,17 @@ default change; no macOS/Windows acceptance or new EXE build was performed.
 
 ### ASE Surface page (2026-11-22)
 
-Models toolbar / ModelsApplet / models.glade / GTK3 adapter retains its five
-notebook hosts; tab 3 is now a lazily created, scrolled SurfacePage. Neighboring
-Bulk/gas/data pages remain lazy and retain settings. The page uses existing
-compact file/folder dialogs, InstallHint and shared native model preview.
-Fixed atoms are marked using preview-only rings; shared preview selection is
-cleared before each new model to avoid leaking markers to Bulk/gas previews.
+ModelsApplet uses models.glade through the GTK3 adapter. Gas, Bulk and Surface
+use lazy scrolled hosts. Gas and Surface use model_preview.ModelPreview with a
+read-only ModeView per page. Bulk refits its existing StructureView. The pages
+share no native preview window or FLTK event handlers. Surface X marks reflect
+selective dynamics. Check testModelsLazyGtk, testGasPhaseGtk, testSmilesGtk,
+testBulkGtk and testSurfaceGtk. The latter four exercise dialogs or windows.
+
+FolderDialog and CompactFileDialog in save mode have an inline New folder row.
+The shared destination validator rejects traversal and Windows reserved names.
+Creation enters the folder and preserves the proposed filename. Use the
+offscreen testNewFolderGtk to check creation and builder output.
 
 surface_geometry.py validates requests and invokes ASE metal presets or build.surface
 in a SurfaceTask, reusing BulkTask's isolated, bounded/cancellable transport.
@@ -1252,8 +1257,8 @@ window), `test/testFileDropFrameGtk.py` (shows the main window).
 
 The startup preview, Show window, its toolbar Sphere slider and the Control
 sphere adjustment start at 2.0× (radius factor 1.0) from
-`viewer_style.STRUCTURE_SPHERE_SIZE`. Vibrations and Surface previews
-(`ModeView`) and the native Models preview window keep their own size.
+`viewer_style.STRUCTURE_SPHERE_SIZE`. Vibrations, Gas and Surface previews
+(`ModeView`) keep their own size.
 Checks: `test/testCairoShowGtk.py`, `test/testMeasureGtk.py` (show windows).
 
 ### Models › NEB (2026-12-07)

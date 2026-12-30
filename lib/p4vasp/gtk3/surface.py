@@ -1,5 +1,5 @@
 """Lazy ASE surface builder using the existing model worker/preview/save flows."""
-from io import StringIO
+from p4vasp.gtk3.model_preview import ModelPreview
 from pathlib import Path
 import re
 from p4vasp.gtk3 import Gtk, GLib
@@ -13,7 +13,7 @@ class SurfacePage(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL,spacing=8)
         self.set_border_width(8)
         self.bulk_result=bulk_result
-        self.result=None;self.task=None;self.alive=True;self.directory=None;self.preview_window=None
+        self.result=None;self.task=None;self.alive=True;self.directory=None
         self.source_poscar=None;self.source_path=None;self.placement='center';self._positioning=False
         self.bulk_parameters={};self._showing_preset=True
         grid=Gtk.Grid(column_spacing=8,row_spacing=8)
@@ -56,7 +56,12 @@ class SurfacePage(Gtk.Box):
         for button,placement in ((self.center_button,'center'),(self.bottom_button,'bottom')):
             button.set_mode(False);button.connect('toggled',self.position_changed,placement)
         row(10,'Slab position',[self.center_button,self.bottom_button])
-        self.settings=grid;self.pack_start(grid,False,False,0)
+        self.settings = grid
+        self.preview_panel = ModelPreview()
+        split = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
+        split.pack1(grid, False, False)
+        split.pack2(self.preview_panel, True, False)
+        self.pack_start(split, True, True, 0)
         actions=Gtk.FlowBox();actions.set_selection_mode(Gtk.SelectionMode.NONE)
         self.build_button=Gtk.Button(label='Build surface');self.cancel_button=Gtk.Button(label='Cancel')
         self.preview_button=Gtk.Button(label='Preview 3D');self.save_button=Gtk.Button(label='Save POSCAR')
@@ -114,7 +119,7 @@ class SurfacePage(Gtk.Box):
 
     def changed(self,*_):
         if getattr(self,'_updating_fields',False):return
-        self.update_fields();self.result=None;self.summary.set_text('');self.close_preview()
+        self.update_fields();self.result=None;self.summary.set_text('');self.preview_panel.clear()
         self.preview_button.set_sensitive(False);self.save_button.set_sensitive(False)
         self.status.set_text('Settings changed. Build again; Miller indices refer to the chosen input cell.')
 
@@ -153,7 +158,7 @@ class SurfacePage(Gtk.Box):
         if self.task is not None:return
         try:request=self.request()
         except ValueError as error:self.status.set_text(str(error));return
-        self.result=None;self.summary.set_text('');self.close_preview()
+        self.result=None;self.summary.set_text('');self.preview_panel.clear()
         task=SurfaceTask(request,lambda result,error:GLib.idle_add(self.finished,task,result,error))
         self.task=task;self.set_busy(True);self.status.set_text('Building surface with ASE…');task.start()
 
@@ -165,7 +170,8 @@ class SurfacePage(Gtk.Box):
         else:
             self.result=result
             self.update_summary()
-            self.status.set_text('Preview or save POSCAR + surface.json. Generated slab is an initial model, not an optimized or stability-validated surface.')
+            if self.show_slab():
+                self.status.set_text('Preview or save POSCAR + surface.json. Generated slab is an initial model, not an optimized or stability-validated surface.')
         self.set_busy(False);return False
 
     def update_summary(self):
@@ -176,16 +182,15 @@ class SurfacePage(Gtk.Box):
 
     def position_changed(self,button,placement):
         if self._positioning or not button.get_active():return
-        previous=self.placement;preview_open=False
+        previous=self.placement
         try:
             if self.result is not None:
                 positioned=reposition_result(self.result,placement)
-                preview_open=self.preview_window is not None
                 self.result=positioned;self.update_summary()
             self.placement=placement
             self.vacuum_title.set_text('Vacuum EACH side (Å)' if placement=='center' else 'Half total vacuum (Å)')
             self.status.set_text('Center: vacuum on both sides.' if placement=='center' else 'Bottom: lowest atom z = 0.1 Å; cell and total vacuum unchanged.')
-            if preview_open:self.preview()
+            if self.result is not None:self.show_slab()
         except Exception as error:
             self._positioning=True
             (self.center_button if previous=='center' else self.bottom_button).set_active(True)
@@ -194,37 +199,18 @@ class SurfacePage(Gtk.Box):
     def cancel(self,*_):
         if self.task:self.task.cancel();self.cancel_button.set_sensitive(False);self.status.set_text('Cancelling surface generation…')
 
-    def preview(self,*_):
-        if self.result is None:return
+    def show_slab(self):
         try:
-            from math import pi
-            from p4vasp.Structure import Structure
-            from p4vasp.gtk3.mode_view import ModeView, _show_rotation
-            from p4vasp.gtk3.structure_view import structure_data
-            structure=Structure();structure.read(StringIO(self.result['poscar']))
-            data=structure_data(structure)
-            if self.preview_window is None:
-                window=Gtk.Window(transient_for=self.parent_window(), destroy_with_parent=True)
-                window.set_default_size(600,500)
-                window.connect('destroy',self.preview_closed)
-                view=ModeView()
-                view.wrap_positions=False
-                view.radius_factor=.5
-                window.add(view)
-                self.preview_window=window
-            window=self.preview_window
-            window.set_title('Surface preview — '+self.result['formula'])
-            view=window.get_child()
-            # View along -Y so +Z is upward; ModeView fits the full cell.
-            view.rotation=_show_rotation(pi/2,0)
-            view.set_data(data)
-            window.show_all()
-            window.present()
-            self.status.set_text('X marks atoms with one or more fixed coordinates.')
-        except Exception as error:self.status.set_text(str(error))
+            self.preview_panel.load(self.result['poscar'])
+            return True
+        except Exception as error:
+            self.preview_panel.clear()
+            self.status.set_text(str(error))
+            return False
 
-    def preview_closed(self,*_):
-        self.preview_window=None
+    def preview(self,*_):
+        if self.result is not None and self.show_slab():
+            self.status.set_text('X marks atoms with one or more fixed coordinates.')
 
     def parent_window(self):
         window=self.get_toplevel();return window if isinstance(window,Gtk.Window) else None
@@ -240,11 +226,6 @@ class SurfacePage(Gtk.Box):
             writer=lambda parent,name:write_contents(files,parent,name),action_label='Save POSCAR').run()
         if output:self.directory=output.parent;self.status.set_text('Saved structure and replay scripts to '+str(output))
 
-    def close_preview(self):
-        if self.preview_window is not None:
-            self.preview_window.destroy()
-
     def destroyed(self,*_):
         self.alive=False
         if self.task:self.task.cancel()
-        self.close_preview()

@@ -611,6 +611,8 @@
   "Fix bottom geometric layers": "下側の幾何学的層を固定",
   "Fix the spin-electron difference. Blank MAGMOM uses NUPDOWN for this one atom. Supply ZVAL to check electron parity.": "スピン電子数の差を固定します。MAGMOM が空欄ならこの原子に NUPDOWN を使います。電子数の偶奇を確認するには ZVAL を入力してください。",
   "Folder": "フォルダー",
+  "New folder": "新しいフォルダー",
+  "Create": "作成",
   "Folder name:": "フォルダー名:",
   "Folder:": "フォルダー:",
   "Folder: %s": "フォルダー：%s",

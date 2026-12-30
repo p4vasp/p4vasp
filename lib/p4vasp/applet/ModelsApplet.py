@@ -32,7 +32,7 @@ class ModelsApplet(Applet):
                 page = SingleAtomPage()
                 self.single_atom_page = page
                 self._page_contents[index] = page
-            elif index in (2,3):
+            elif index in (1, 2, 3):
                 page = Gtk.ScrolledWindow()
                 page.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
             else:
@@ -72,7 +72,7 @@ class ModelsApplet(Applet):
         else:
             return
         host = self._page_hosts[index]
-        if index in (2,3):
+        if index in (1, 2, 3):
             host.add(content)
         else:
             host.pack_start(content, True, True, 0)

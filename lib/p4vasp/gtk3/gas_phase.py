@@ -1,60 +1,12 @@
 """Local XYZ library, unchanged-geometry preview and gas input export."""
-from io import StringIO
 from pathlib import Path
 import re
-import math
 from p4vasp.gtk3 import Gtk, GLib
 from p4vasp.gtk3.file_dialogs import entry
+from p4vasp.gtk3.model_preview import ModelPreview
 from p4vasp.gtk3.single_atom import InputFolderDialog
 from p4vasp.smiles_builder import SmilesTask, molecule_from_result
 from p4vasp.gas_phase_inputs import library_path, scan_library, suggested_cell, poscar, input_contents, write_inputs
-
-
-# One session-owned auxiliary window avoids dangling asynchronous FLTK events.
-_shared_preview = None
-
-
-def handle_preview_event(event):
-    """Keep auxiliary preview close/selection events out of the active system."""
-    if _shared_preview is None: return False
-    import cp4vasp
-    if event.type in (cp4vasp.BE_SELECTED, cp4vasp.BE_DESELECTED):
-        drawer=event.getStructureDrawer()
-        return drawer is not None and drawer.this==_shared_preview.structure_drawer.this
-    if event.type not in (cp4vasp.BE_WIN_CLOSE, cp4vasp.BE_WIN_ACTIVATE, cp4vasp.BE_WIN_DEACTIVATE,
-                           cp4vasp.BE_WIN_SHOW, cp4vasp.BE_WIN_HIDE, cp4vasp.BE_ATOM_MOVE): return False
-    window=event.getWindow()
-    if window is None or window.this!=_shared_preview.win.this:return False
-    if event.type==cp4vasp.BE_WIN_CLOSE:
-        window.hide();cp4vasp.VisSync()
-    elif event.type==cp4vasp.BE_WIN_ACTIVATE:window.redraw()
-    return True
-
-
-def molecular_atomtypes():
-    """Preview-only covalent ball radii; leave the shared element data intact."""
-    from p4vasp.viewer_style import covalent_atomtypes
-    return covalent_atomtypes()
-
-
-def show_model_preview(structure, title, molecular=False, show_cell=False):
-    """Reuse the session-owned read-only model window and its event protection."""
-    from p4vasp.StructureWindow import StructureWindow
-    from p4vasp.util import getAtomtypes
-    global _shared_preview
-    if _shared_preview is None:
-        _shared_preview = StructureWindow(w=600, h=500, title=title)
-    window = _shared_preview
-    window.win.setTitle(title)
-    window.atomtypes = molecular_atomtypes() if molecular else getAtomtypes()
-    window.setRadiusFactor(.5)
-    window.structure_drawer.setBondFactor(1.2 if molecular else 1.0)
-    window.showCell(int(show_cell))
-    window.setStructure(None)
-    window.removeSelectedAll()
-    window.setStructure(structure)
-    window.win.show()
-    return window
 
 
 class GasPhasePage(Gtk.Box):
@@ -62,7 +14,7 @@ class GasPhasePage(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL,spacing=6)
         self.set_border_width(8)
         self.folder=Path(folder) if folder is not None else library_path()
-        self.molecule=None;self.directory=None;self.preview_window=None;self.refreshing=False
+        self.molecule=None;self.directory=None;self.refreshing=False
         self.task=None;self.alive=True;self.generated=None;self.generated_note=''
         actions=Gtk.Box(spacing=6)
         self.refresh_button=Gtk.Button(label='Refresh');self.refresh_button.connect('clicked',self.refresh)
@@ -92,7 +44,14 @@ class GasPhasePage(Gtk.Box):
             self.tree.append_column(column)
         self.tree.get_selection().connect('changed',self.selected)
         scroll=Gtk.ScrolledWindow();scroll.set_policy(Gtk.PolicyType.AUTOMATIC,Gtk.PolicyType.AUTOMATIC)
-        scroll.add(self.tree);self.pack_start(scroll,True,True,0)
+        scroll.add(self.tree)
+        scroll.set_size_request(210, 130)
+        self.preview_panel = ModelPreview(molecular=True)
+        split = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
+        split.pack1(scroll, True, False)
+        split.pack2(self.preview_panel, True, False)
+        split.set_position(350)
+        self.pack_start(split, True, True, 0)
         fields=Gtk.Grid(column_spacing=6,row_spacing=6)
         self.charge=entry('0');self.multiplicity=entry('1')
         self.charge.set_placeholder_text('Default: 0');self.multiplicity.set_placeholder_text('Default: 1')
@@ -144,6 +103,7 @@ class GasPhasePage(Gtk.Box):
         model,iterator=self.tree.get_selection().get_selected()
         molecule=model[iterator][4] if iterator is not None else None
         self.molecule=molecule
+        self.preview_panel.clear()
         self.preview_button.set_sensitive(molecule is not None)
         self.generate_button.set_sensitive(molecule is not None)
         if molecule is None:
@@ -160,6 +120,11 @@ class GasPhasePage(Gtk.Box):
             charge,multiplicity=getattr(self,'_smiles_settings',('0','1'))
             self.charge.set_text(charge);self.multiplicity.set_text(multiplicity)
         for widget,length in zip(self.cell,suggested_cell(molecule)):widget.set_text(str(length))
+        try:
+            self.preview_panel.load(poscar(molecule, self.lengths()))
+        except Exception as error:
+            self.status.set_text(str(error))
+            return
         if molecule.path is None:
             self.status.set_text(self.generated_note+' Confirm charge / multiplicity before exporting.')
             return
@@ -182,21 +147,9 @@ class GasPhasePage(Gtk.Box):
     def preview(self,*args):
         if self.molecule is None:return
         try:
-            from p4vasp.Structure import Structure
-            structure=Structure();structure.read(StringIO(poscar(self.molecule,self.lengths())))
-            self.preview_window=show_model_preview(structure, 'Gas phase preview', molecular=True)
+            self.preview_panel.load(poscar(self.molecule, self.lengths()))
             self.status.set_text('3D preview: '+self.molecule.name+'. Coordinates are unchanged by preview.')
         except Exception as error:self.status.set_text(str(error))
-
-    def close_preview(self,*args):
-        if self.preview_window is not None:
-            # Drain the queued FLTK hide while its drawer objects are alive.
-            # StructureWindow.hide frees drawers before its asynchronous hide.
-            import cp4vasp
-            preview=self.preview_window
-            preview.win.hide();cp4vasp.VisSync()
-            # The session-owned window keeps queued back-events safe and is reused.
-            self.preview_window=None
 
     def generate(self,*args):
         if self.molecule is None:return
@@ -253,15 +206,9 @@ class GasPhasePage(Gtk.Box):
             for row in self.model:
                 if row[4] is self.generated:
                     self.tree.get_selection().select_iter(row.iter);break
-            self.preview()
-            from p4vasp.i18n import tr  # the label may show the translated prefix
-            shown=tr('3D preview: %s. Coordinates are unchanged by preview.',log=False).split('%s')[0]
-            preview_note='' if self.status.get_text().startswith(('3D preview:',shown)) else ' Preview: '+self.status.get_text()
-            self.status.set_text(self.generated_note+' Confirm charge / multiplicity before exporting.'+preview_note)
         except Exception as exc:self.status.set_text(str(exc))
         return False
 
     def destroyed(self,*args):
         self.alive=False
         if self.task is not None:self.task.cancel()
-        self.close_preview()

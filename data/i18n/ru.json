@@ -610,6 +610,8 @@
   "Fix bottom geometric layers": "Закрепить нижние геометрические слои",
   "Fix the spin-electron difference. Blank MAGMOM uses NUPDOWN for this one atom. Supply ZVAL to check electron parity.": "Фиксирует разность электронов по спину. Пустой MAGMOM использует NUPDOWN для этого атома. Укажите ZVAL, чтобы проверить чётность электронов.",
   "Folder": "Папка",
+  "New folder": "Новая папка",
+  "Create": "Создать",
   "Folder name:": "Имя папки:",
   "Folder:": "Папка:",
   "Folder: %s": "Папка: %s",

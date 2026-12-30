@@ -82,13 +82,13 @@ def main(args):
         assert bulk.result is not None,bulk.status.get_text()
         assert bulk.result['atoms']==32 and ticks,'Bulk worker failed or GUI blocked'
         bulk.preview_button.clicked();pump()
-        assert bulk.preview_window is not None and len(bulk.preview_window.structure)==32
+        assert bulk.structure_view.get_mapped() and len(bulk.structure_view.positions)==32
         with patch.object(bulk_module,'InputFolderDialog',side_effect=auto_dialog(bulk_module.InputFolderDialog,'Cu_bulk')):
             bulk.save_button.clicked()
         structure=Structure();structure.read(str(out/'Cu_bulk/POSCAR'));assert len(structure)==32
         assert (out/'Cu_bulk/POSCAR').read_text()==bulk.result['poscar']
-        screenshot('bulk.png');bulk.close_preview()
-        report['checks'].append('actual bulk GUI -> bundled ASE -> 32 Cu atoms -> native preview -> real POSCAR save dialog')
+        screenshot('bulk.png')
+        report['checks'].append('actual bulk GUI -> bundled ASE -> 32 Cu atoms -> embedded preview -> real POSCAR save dialog')
         models.notebook.set_current_page(3);surface=models.surface_page
         surface.build_button.clicked();pump(lambda:surface.task is None,60)
         assert surface.result is not None,surface.status.get_text()
@@ -96,7 +96,7 @@ def main(args):
         surface.bottom_button.set_active(True);pump()
         assert abs(surface.result['vacuum_bottom']-.1)<1e-10
         surface.preview_button.clicked();pump()
-        assert surface.preview_window.get_visible() and len(surface.preview_window.get_child().constrained)==8
+        assert surface.preview_panel.view.get_mapped() and len(surface.preview_panel.view.constrained)==8
         with patch.object(surface_module,'InputFolderDialog',side_effect=auto_dialog(surface_module.InputFolderDialog,'Cu_surface')):
             surface.save_button.clicked()
         saved=Structure(str(out/'Cu_surface/POSCAR'))
@@ -105,7 +105,7 @@ def main(args):
         assert (out/'Cu_surface/surface.json').is_file()
         assert (out/'Cu_surface/rebuild_surface.py').is_file()
         assert (out/'Cu_surface/rebuild_surface.sh').is_file()
-        screenshot('surface.png');surface.close_preview()
+        screenshot('surface.png')
         report['checks'].append('actual surface GUI -> bundled ASE Cu(111) -> fixed bottom layers/preview -> POSCAR and metadata save')
         from p4vasp.windows_dos_check import check_dos
         check_dos(out,pump,report)
@@ -117,15 +117,15 @@ def main(args):
         assert gas.multiplicity.get_text()=='1','Build 3D must default to singlet multiplicity'
         gas.charge.set_text('');gas.multiplicity.set_text('')
         gas.preview_button.clicked();pump()
-        assert gas.preview_window is not None and len(gas.preview_window.structure)==9
+        assert gas.preview_panel.view.get_mapped() and len(gas.preview_panel.view.positions)==9
         with patch.object(gas_module,'InputFolderDialog',side_effect=auto_dialog(gas_module.InputFolderDialog,'ethanol_gas')):
             gas.generate_button.clicked()
         structure=Structure();structure.read(str(out/'ethanol_gas/POSCAR'));assert len(structure)==9
         assert {p.name for p in (out/'ethanol_gas').iterdir()}=={'INCAR','KPOINTS','POSCAR'}
         assert 'charge=0; multiplicity=1' in (out/'ethanol_gas/INCAR').read_text()
         assert gas.charge.get_text()=='0' and gas.multiplicity.get_text()=='1'
-        screenshot('smiles.png');gas.close_preview()
-        report['checks'].append('actual SMILES GUI -> bundled RDKit ethanol optimization -> native preview -> three-file export')
+        screenshot('smiles.png')
+        report['checks'].append('actual SMILES GUI -> bundled RDKit ethanol optimization -> embedded preview -> three-file export')
         bad=subprocess.run([str(worker),'--smiles'],input=json.dumps({'smiles':'[Na+].[Cl-]'}),capture_output=True,
                            text=True,timeout=30,**launch_options([str(worker),'--smiles']))
         assert bad.returncode and 'fragments' in json.loads(bad.stdout)['error'].lower()

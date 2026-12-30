@@ -1,4 +1,4 @@
-"""Displayed local library, native preview, metadata and generated files."""
+"""Displayed local library, embedded preview, metadata and generated files."""
 import os
 from pathlib import Path
 import tempfile
@@ -7,7 +7,6 @@ from unittest.mock import patch
 from p4vasp.gtk3 import Gtk, GLib
 from p4vasp.gtk3.gas_phase import GasPhasePage
 from p4vasp.incar_generator import parse_custom
-import cp4vasp
 
 
 def draw():
@@ -17,7 +16,7 @@ def draw():
 
 
 def main():
-    assert Gtk.init_check()[0];cp4vasp.VisInit()
+    assert Gtk.init_check()[0]
     with tempfile.TemporaryDirectory() as temporary:
         root=Path(temporary)
         (root/'water.xyz').write_text('3\nname="Water" charge=0 multiplicity=1 units=angstrom\nO 0 0 0\nH .76 0 .50\nH -.76 0 .50\n')
@@ -37,36 +36,14 @@ def main():
         page.multiplicity.set_text('1');before=page.molecule.positions
         from p4vasp.util import getAtomtypes
         baseline_radius=getAtomtypes().getRecordForElement('O').radius
+        view=page.preview_panel.view
+        assert view.get_mapped() and view.get_toplevel() is window and len(view.positions)==3
+        assert not view.show_cell and not view.wrap_positions and len(view.bonds)==2
+        assert abs(view.radii[0]-getAtomtypes().getRecordForElement('O').covalent)<1e-6
+        assert view.radius_factor==.5 and getAtomtypes().getRecordForElement('O').radius==baseline_radius
+        view.zoom=2.
         page.preview_button.clicked()
-        assert page.preview_window is not None,page.status.get_text()
-        assert len(page.preview_window.structure)==3
-        from p4vasp.util import getAtomtypes
-        original=getAtomtypes().getRecordForElement('O')
-        assert abs(page.preview_window.structure_drawer.info.getRecord(0).radius-original.covalent)<1e-6
-        assert abs(page.preview_window.getRadiusFactor()-.5)<1e-6
-        assert abs(page.preview_window.atomtypes.getRecordForElement('Og').radius-.7)<1e-8
-        assert abs(getAtomtypes().getRecordForElement('O').radius-baseline_radius)<1e-8
-        for _ in range(12):cp4vasp.VisCheck();time.sleep(.02)
-        page.preview_window.win.saveScreenshot('/tmp/p4vasp-gas-covalent.tga')
-        from p4vasp.gtk3.gas_phase import handle_preview_event
-        from types import SimpleNamespace
-        event=SimpleNamespace(type=cp4vasp.BE_SELECTED,getStructureDrawer=lambda:page.preview_window.structure_drawer)
-        assert handle_preview_event(event)
-        close=SimpleNamespace(type=cp4vasp.BE_WIN_CLOSE,getWindow=lambda:page.preview_window.win)
-        assert handle_preview_event(close)
-        namespace={'__name__':'gas_preview_event_test'}
-        app_root=Path(__file__).resolve().parents[1]
-        exec(compile((app_root/'p4v.py').read_text().split('\nschedule(init())')[0],'p4v.py','exec'),namespace)
-        class Queue:
-            def __init__(self):self.events=[event,close]
-            def current(self):return self.events[0] if self.events else None
-            def pop(self):self.events.pop(0)
-        queue=Queue();namespace['vbequeue']=queue
-        namespace['scheduler']=lambda:iter([None])
-        with patch.dict(namespace,{'getSelectionFromVisStructureDrawer':lambda drawer:(_ for _ in ()).throw(AssertionError('Preview changed global selection')),
-                                  'applets':lambda:(_ for _ in ()).throw(AssertionError('Preview touched applet repository'))}):
-            assert namespace['idle_func']() and not queue.events
-        page.preview_button.clicked()
+        assert view.zoom==view.default_zoom and view.get_toplevel() is window
         assert page.molecule.positions==before
         page.charge.set_text('1');page.multiplicity.set_text('2')
         assert not hasattr(page,'nelect')
@@ -91,14 +68,14 @@ def main():
         import shlex
         assert shlex.split(page.install_hint.command.get_text())[-1].endswith('/install/install-science.sh')
         assert not page.install_hint.command.get_editable()
-        page.close_preview()
+        select('bad.xyz')
+        assert not view.get_mapped() and view.data is None
         select('water.xyz')
         draw();window.get_pixbuf().savev('/tmp/p4vasp-gas-phase.png','png',[],[])
         page.preview_button.clicked()
-        assert page.preview_window is not None
+        assert view.get_mapped()
         window.destroy()
-        assert page.preview_window is None
-    print('PASS: XYZ library, invalid rows, metadata, refresh preservation, native preview and charged export/cancel',flush=True)
+    print('PASS: XYZ library, invalid rows, metadata, refresh preservation, embedded preview and charged export/cancel',flush=True)
 
 if __name__=='__main__':
     try:main()

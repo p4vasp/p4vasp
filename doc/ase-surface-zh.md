@@ -10,7 +10,7 @@
 3. Atomic layers填4，In-plane repeat填2、2。
 4. Vacuum EACH side填10 Å，Fix bottom geometric layers填2，Layer tolerance保留0.3 Å。
 5. 点击 **Build surface**，得到16原子、4几何层，其中底部8原子固定。
-6. 默认选中 **Center**。可点 **Bottom** 将最低原子移到z=0.1 Å，或点Center恢复居中。**Preview 3D**以完整晶胞侧视图显示真空，可旋转观察。有一个或多个固定坐标的原子会显示 X。
+6. 默认选中 **Center**。可点 **Bottom** 将最低原子移到z=0.1 Å，或点Center恢复居中。右侧自动显示完整晶胞的侧视图，可拖动旋转、滚轮缩放。点击 **Preview 3D** 恢复侧视图。有一个或多个固定坐标的原子会显示 X。
 7. **Save POSCAR** 选择父目录及新文件夹名，自动保存POSCAR、surface.json、rebuild_surface.py和rebuild_surface.sh；已有文件夹不覆盖。
 
 改变参数或输入来源后，旧结果和保存按钮失效，需重新Build。生成在独立进程运行，可Cancel，默认60秒超时。
@@ -86,7 +86,7 @@ Center按ASE center(axis=2)的几何包围盒居中，不是质量中心；保�
 Bottom只沿z平移，使最低原子的**笛卡尔z坐标为0.1 Å**。晶胞尺寸、总真空量、原子间距、层号及F/T标记不变；
 例如Center上下各10 Å的模型切到Bottom后，下方留0.1 Å，上方19.9 Å。
 
-预览打开时自动刷新，保存的是当前摆放方式。surface.json中的placement、vacuum_bottom、vacuum_top记录实际状态；
+页内预览自动刷新，保存的是当前摆放方式。surface.json中的placement、vacuum_bottom、vacuum_top记录实际状态；
 vacuum_each_side仅Center下有数值，Bottom下为null，request.vacuum仍为居中等效的每侧值。
 POSCAR若用Direct坐标，文件中的分数z不会直接等于0.1，换算到Å后才是0.1。
 总真空必须大于0.1 Å才能选择Bottom，不会为此自动拉长晶胞。

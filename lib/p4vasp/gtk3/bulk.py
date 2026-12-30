@@ -43,7 +43,6 @@ class BulkPage(Gtk.Box):
         self.task = None
         self.alive = True
         self.directory = None
-        self.preview_window = None
         grid = Gtk.Grid(column_spacing=10, row_spacing=8)
         self.name = entry('Cu')
         self.name.set_placeholder_text('Element / formula: Cu, Si, NaCl')
@@ -100,7 +99,7 @@ class BulkPage(Gtk.Box):
         right_box.pack_start(self.summary, False, False, 0)
         actions = Gtk.Box(spacing=8)
         self.cancel_button = Gtk.Button(label='Cancel')
-        self.preview_button = Gtk.Button(label='Open 3D window')
+        self.preview_button = Gtk.Button(label='Preview 3D')
         self.save_button = Gtk.Button(label='Save POSCAR')
         for button in (self.cancel_button, self.preview_button, self.save_button):
             actions.pack_start(button, False, False, 0)
@@ -272,7 +271,6 @@ class BulkPage(Gtk.Box):
         self.result = None
         self.result_origin = None
         self.summary.set_text('')
-        self.close_preview()
         self.show_structure()
 
     def update_fields(self):
@@ -360,16 +358,8 @@ class BulkPage(Gtk.Box):
             self.status.set_text('Cancelling bulk generation…')
 
     def preview(self, *_):
-        if self.result is None: return
-        try:
-            from p4vasp.Structure import Structure
-            from p4vasp.gtk3.gas_phase import show_model_preview
-            structure = Structure()
-            structure.read(StringIO(self.result['poscar']))
-            self.preview_window = show_model_preview(structure, 'Bulk preview — '+self.result['formula'],show_cell=True)
-            self.preview_window.fitToStructure(include_cell=True)
-            self.preview_window.redraw()
-        except Exception as error: self.status.set_text(str(error))
+        if self.result is not None:
+            self.show_structure()
 
     def parent_window(self):
         window = self.get_toplevel()
@@ -399,14 +389,6 @@ class BulkPage(Gtk.Box):
             self.directory = output.parent
             self.status.set_text('Saved POSCAR and replay scripts in '+str(output))
 
-    def close_preview(self):
-        if self.preview_window is not None:
-            if self.preview_window.win.getTitle().startswith('Bulk preview'):
-                import cp4vasp
-                self.preview_window.win.hide(); cp4vasp.VisSync()
-            self.preview_window = None
-
     def destroyed(self, *_):
         self.alive = False
         if self.task is not None: self.task.cancel()
-        self.close_preview()

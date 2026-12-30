@@ -31,6 +31,7 @@ class ModelsLazyTest(unittest.TestCase):
                      patch.object(module, 'SurfacePage', wraps=module.SurfacePage) as surface_factory:
                     applet = module.ModelsApplet()
                     window = Gtk.OffscreenWindow()
+                    window.set_size_request(720, 480)
                     try:
                         window.add(applet.createPanel())
                         applet.initUI()
@@ -48,6 +49,12 @@ class ModelsLazyTest(unittest.TestCase):
                         self.assertEqual(scans.call_count, 1)
                         gas.tree.get_selection().select_iter(gas.model.get_iter_first())
                         self.assertIsNotNone(gas.molecule)
+                        while Gtk.events_pending():
+                            Gtk.main_iteration_do(False)
+                        self.assertTrue(gas.preview_panel.view.get_mapped())
+                        self.assertIs(gas.preview_panel.view.get_toplevel(), window)
+                        self.assertIsInstance(tabs.get_nth_page(1), Gtk.ScrolledWindow)
+                        self.assertTrue(gas.generate_button.get_mapped())
                         gas.charge.set_text('-1')
                         tabs.set_current_page(2)
                         bulk = applet.bulk_page

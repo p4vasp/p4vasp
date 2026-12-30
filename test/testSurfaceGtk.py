@@ -13,13 +13,11 @@ from p4vasp.gtk3 import Gtk, GLib
 from p4vasp.applet.ModelsApplet import ModelsApplet
 from p4vasp.gtk3.single_atom import InputFolderDialog
 from p4vasp.Structure import Structure
-import cp4vasp
 
 
 def main():
     assert Gtk.init_check()[0]
     assert 'ase' not in sys.modules,'ASE must stay out of the GTK interpreter'
-    cp4vasp.VisInit()
     window=Gtk.Window();window.set_default_size(780,760)
     models=ModelsApplet();window.add(models.createPanel());models.initUI();window.show_all()
     assert not hasattr(models,'surface_page')
@@ -39,7 +37,6 @@ def main():
     def pump(until=lambda:True,timeout=30):
         end=time.monotonic()+timeout
         while time.monotonic()<end:
-            cp4vasp.VisCheck()
             for _ in range(30):
                 if not Gtk.events_pending():break
                 Gtk.main_iteration_do(False)
@@ -63,9 +60,8 @@ def main():
         assert 'ase' not in sys.modules
         result=page.result;source=result['poscar']
         page.preview_button.clicked();pump()
-        preview=page.preview_window
-        assert preview is not None and preview.get_visible()
-        view=preview.get_child()
+        view=page.preview_panel.view
+        assert view.get_mapped() and view.get_toplevel() is window
         assert len(view.positions)==16 and view.show_cell
         assert view.constrained=={i for i,layer in enumerate(result['layer_numbers']) if layer<=2}
         assert 'X marks' in page.status.get_text()
@@ -80,7 +76,7 @@ def main():
         shifted=Structure();shifted.read(StringIO(page.result['poscar']));shifted.setCartesian()
         assert abs(min(p[2] for p in shifted)-.1)<1e-10
         assert abs(page.result['vacuum_top']-19.9)<1e-10
-        assert page.preview_window is preview and len(view.constrained)==8
+        assert page.preview_panel.view is view and len(view.constrained)==8
         for _ in range(15):pump();time.sleep(.01)
         screenshot(view,'bottom')
         page.center_button.set_active(True);pump()
@@ -88,11 +84,9 @@ def main():
         assert 'EACH side' in page.vacuum_title.get_text()
         for _ in range(15):pump();time.sleep(.01)
         screenshot(view,'center')
-        preview.close()
-        pump(lambda: page.preview_window is None)
+        view.zoom=2.
         page.preview_button.clicked();pump()
-        assert page.preview_window is not preview
-        assert len(page.preview_window.get_child().constrained)==8
+        assert view.zoom==1. and len(view.constrained)==8
         page.bottom_button.set_active(True);source=page.result['poscar']
 
         with tempfile.TemporaryDirectory(prefix='surface UI ') as temporary:
@@ -153,7 +147,7 @@ def main():
             assert page.open_button.get_active() and sum(b.get_active() for b in page.source_buttons)==1
             # Changing input invalidates saves and hides the old surface preview.
             page.fixed.set_text('0')
-            assert page.result is None and not page.save_button.get_sensitive() and page.preview_window is None
+            assert page.result is None and not page.save_button.get_sensitive() and page.preview_panel.view.data is None
             page.layers.set_text('0');page.build_button.clicked()
             assert page.task is None and 'layers' in page.status.get_text()
             # Cancel/destroy must reject a late completion, even after inputs change.

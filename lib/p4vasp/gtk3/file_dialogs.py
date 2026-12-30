@@ -52,6 +52,22 @@ class FolderDialog:
         navigation.pack_start(self.home, False, False, 0)
         navigation.pack_start(self.location, True, True, 0)
         box.pack_start(navigation, False, False, 0)
+        if getattr(self, 'saving', True):
+            self.new_folder = Gtk.ToggleButton(label='New folder')
+            navigation.pack_end(self.new_folder, False, False, 0)
+            self.folder_row = Gtk.Box(spacing=6)
+            self.folder_name = entry('')
+            self.create_button = Gtk.Button(label='Create')
+            self.folder_row.pack_start(Gtk.Label(label='Folder name:'), False, False, 0)
+            self.folder_row.pack_start(self.folder_name, True, True, 0)
+            self.folder_row.pack_start(self.create_button, False, False, 0)
+            self.folder_row.show_all()
+            self.folder_row.hide()
+            self.folder_row.set_no_show_all(True)
+            box.pack_start(self.folder_row, False, False, 0)
+            self.new_folder.connect('toggled', self.toggle_folder)
+            self.folder_name.connect('activate', self.create_folder)
+            self.create_button.connect('clicked', self.create_folder)
         self.model = Gtk.ListStore(str, str, bool)
         self.tree = Gtk.TreeView(model=self.model)
         renderer = Gtk.CellRendererText()
@@ -76,6 +92,27 @@ class FolderDialog:
         self.location.connect('activate', lambda *_: self.navigate(self.location.get_text()))
         self.tree.connect('row-activated', lambda view, path, column: self.navigate(self.model[path][1]))
         self.navigate(directory)
+
+    def toggle_folder(self, button):
+        active = button.get_active()
+        self.dialog.set_response_sensitive(Gtk.ResponseType.OK, not active)
+        self.folder_row.set_visible(active)
+        self.error.set_text('')
+        if active:
+            self.folder_name.grab_focus()
+        else:
+            self.folder_name.set_text('')
+
+    def create_folder(self, *_):
+        from p4vasp.single_atom_inputs import destination
+        try:
+            path = destination(self.location.get_text().strip(), self.folder_name.get_text())
+            path.mkdir()
+        except (OSError, ValueError) as error:
+            self.error.set_text(str(error))
+            return
+        if self.navigate(path):
+            self.new_folder.set_active(False)
 
     def navigate(self, directory):
         try:
