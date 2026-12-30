@@ -1,13 +1,12 @@
 """Local XYZ library, unchanged-geometry preview and gas input export."""
 from pathlib import Path
-import re
 from p4vasp.gtk3 import Gtk, GLib
 from p4vasp.i18n import tr
 from p4vasp.gtk3.file_dialogs import entry
 from p4vasp.gtk3.model_preview import ModelPreview
-from p4vasp.gtk3.single_atom import InputFolderDialog
+from p4vasp.gtk3.model_poscar import save_model_folder
 from p4vasp.smiles_builder import SmilesTask, molecule_from_result
-from p4vasp.gas_phase_inputs import library_path, scan_library, suggested_cell, poscar, input_contents, write_inputs, update_xyz
+from p4vasp.gas_phase_inputs import library_path, scan_library, suggested_cell, poscar, input_contents, update_xyz
 
 
 class GasPhasePage(Gtk.Box):
@@ -239,16 +238,11 @@ class GasPhasePage(Gtk.Box):
             if saved is not None:
                 generate_beside_poscar(self, self.parent_window(), saved, files)
                 return
-            stem=re.sub(r'[^A-Za-z0-9_-]+','_',molecule.path.stem if molecule.path is not None else 'smiles_molecule').strip('_') or 'molecule'
-            writer=lambda parent,name:write_inputs(molecule,charge,multiplicity,cell,parent,name)
-            pending=int(charge)!=0
-            note='\nCharged template: fill NELECT in INCAR after choosing POTCAR.' if pending else ''
-            output=InputFolderDialog(self.parent_window(),molecule.name,self.directory,
-                title='Generate gas phase inputs',folder_name=stem+'_gas_phase',
-                summary='Creates INCAR, KPOINTS and POSCAR.\nCell (Å): '+ ' × '.join(map(str,cell))+'. Molecular geometry is retained.'+note,writer=writer).run()
+            pending = int(charge) != 0
+            output = save_model_folder(self, self.parent_window(), 'Generate gas phase inputs',
+                                       files, validate=lambda: check_source(molecule))
             if output is not None:
-                self.poscar_path = output/'POSCAR'
-                self.directory=output.parent;self.status.set_text(('Created templates. Fill NELECT in INCAR using POTCAR before running. Folder: ' if pending else 'Created INCAR, KPOINTS and POSCAR in: ')+str(output))
+                self.status.set_text(('Created templates. Fill NELECT in INCAR using POTCAR before running. Folder: ' if pending else 'Created INCAR, KPOINTS and POSCAR in: ')+str(output))
         except Exception as error:self.status.set_text(str(error))
 
     def set_busy(self,busy):

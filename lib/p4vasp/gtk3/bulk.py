@@ -1,10 +1,9 @@
 """Bulk page: build with ASE (top left), import from the Materials Project (bottom left),
 the current structure with preview and save on the right."""
 from io import StringIO
-import re
 from p4vasp.gtk3 import Gtk, GLib
 from p4vasp.gtk3.file_dialogs import entry
-from p4vasp.gtk3.single_atom import InputFolderDialog
+from p4vasp.gtk3.model_poscar import save_model_folder
 from p4vasp.ase_bulk import CRYSTALS, BulkTask, parameters
 from p4vasp.bulk_geometry import TYPICAL_U
 
@@ -341,12 +340,12 @@ class BulkPage(Gtk.Box):
                     '?' if source['energy_above_hull'] is None else '%.3f' % source['energy_above_hull'])
                 self.summary.set_text('%s · %d atoms\n%s\nCell vectors (Å):\n%s\nVolume: %.6g Å³' %
                                       (result['formula'], result['atoms'], origin, rows, result['volume']))
-                self.status.set_text('Imported a computed (DFT-relaxed) structure. Preview or save POSCAR to a new folder; '
+                self.status.set_text('Imported a computed (DFT-relaxed) structure. Preview or save POSCAR to a folder; '
                                      'check the functional and lattice before reuse.')
             else:
                 self.summary.set_text('%s · %d atoms · ASE %s\nCell vectors (Å):\n%s\nVolume: %.6g Å³' %
                                       (result['formula'], result['atoms'], result['ase_version'], rows, result['volume']))
-                self.status.set_text('Bulk generated. Use Build to edit the structure or save POSCAR to a new folder.')
+                self.status.set_text('Bulk generated. Use Build to edit the structure or save POSCAR to a folder.')
         self.show_structure()
         self.set_busy(False)
         return False
@@ -372,27 +371,17 @@ class BulkPage(Gtk.Box):
     def save(self, *_):
         if self.result is None: return
         from p4vasp.bulk_replay import bulk_contents
-        from p4vasp.single_atom_inputs import write_contents
         result = self.result
         source = result.get('source')
         if source:
             import json
-            name = re.sub('[^A-Za-z0-9_-]', '_', source['material_id']+'_'+result['formula'])
             contents = {'POSCAR': result['poscar'], 'mp_source.json': json.dumps(source, indent=2, ensure_ascii=False)+'\n'}
-            summary = ('Creates a new folder with POSCAR and mp_source.json (Materials Project ID, database version, '
-                       'cell choice and date; no API key).')
         else:
-            name = re.sub('[^A-Za-z0-9_-]', '_', result['formula'])+'_bulk'
             contents = bulk_contents(result)
-            summary = 'Creates a new folder with POSCAR, rebuild_bulk.py and rebuild_bulk.sh.'
-        output = InputFolderDialog(self.parent_window(), result['formula'], self.directory,
-            title='Save bulk POSCAR', folder_name=name, summary=summary,
-            writer=lambda parent, name: write_contents(contents, parent, name),
-            action_label='Save POSCAR').run()
-        if output is not None:
-            self.poscar_path = output/'POSCAR'
-            self.directory = output.parent
-            self.status.set_text('Saved POSCAR and replay scripts in '+str(output))
+        output = save_model_folder(self, self.parent_window(), 'Save bulk POSCAR', contents)
+        if output:
+            message = 'Saved POSCAR and mp_source.json in ' if source else 'Saved POSCAR and replay scripts in '
+            self.status.set_text(message + str(output))
 
     def destroyed(self, *_):
         self.alive = False

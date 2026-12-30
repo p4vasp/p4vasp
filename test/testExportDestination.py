@@ -134,7 +134,8 @@ class DestinationTests(unittest.TestCase):
         export.dialog = None
         export.start = exported.append
         self.later(lambda: save.dialog.response(Gtk.ResponseType.OK))
-        with patch('p4vasp.gtk3.file_dialogs.PngSaveDialog', return_value=save):
+        with patch('p4vasp.gtk3.file_dialogs.use_native_save',return_value=False), \
+                patch('p4vasp.gtk3.file_dialogs.PngSaveDialog', return_value=save):
             export.choose_file()
         self.assertEqual(exported, [str(self.root/'image 测试.png')])
         self.assertFalse((self.root/'image 测试.png').exists())

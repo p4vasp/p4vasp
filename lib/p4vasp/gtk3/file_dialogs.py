@@ -1,4 +1,4 @@
-"""Compact file/folder dialogs, independent of desktop chooser saved sizes."""
+"""Desktop save panels and compact fallback file and folder browsers."""
 from pathlib import Path
 
 from p4vasp.gtk3 import Gtk, Gdk
@@ -365,3 +365,78 @@ class PngSaveDialog:
             return None
         finally:
             self.dialog.destroy()
+
+
+def use_native_save():
+    """Shift-click keeps the compact file manager available for model deletion."""
+    event = Gtk.get_current_event()
+    return (hasattr(Gtk, 'FileChooserNative') and
+            not (event and getattr(event, 'state', 0) & Gdk.ModifierType.SHIFT_MASK))
+
+
+def native_save_dialog(parent, directory, title, name=None, *, overwrite=False):
+    """Keep the chooser free of custom widgets so GTK can delegate to the OS."""
+    action = Gtk.FileChooserAction.SELECT_FOLDER if name is None else Gtk.FileChooserAction.SAVE
+    dialog = Gtk.FileChooserNative.new(tr(title), parent, action, None, None)
+    dialog.set_modal(True)
+    dialog.set_local_only(True)
+    dialog.set_create_folders(True)
+    dialog.set_do_overwrite_confirmation(overwrite)
+    folder = Path(directory or Path.cwd()).expanduser().absolute()
+    if folder.is_file():
+        folder = folder.parent
+    dialog.set_current_folder(str(folder if folder.is_dir() else Path.home()))
+    if name is not None:
+        dialog.set_current_name(name)
+    return dialog
+
+
+def choose_output_folder(parent, directory, title):
+    """The selected folder itself is the destination, including a newly created one."""
+    if not use_native_save():
+        return FolderDialog(parent, directory or Path.cwd()).run()
+    dialog = native_save_dialog(parent, directory, title)
+    try:
+        if dialog.run() == Gtk.ResponseType.ACCEPT:
+            return dialog.get_filename()
+    finally:
+        dialog.destroy()
+
+
+def choose_save_file(parent, directory, title, name, *, kind):
+    """Use the desktop Save panel, preserving each writer's replacement rules."""
+    png = kind == 'png'
+    if kind != 'system' and not use_native_save():
+        if png:
+            return PngSaveDialog(parent, directory).run()
+        return CompactFileDialog(parent, directory, title, name, manage_files=True).run()
+
+    # Model files are confirmed by write_model_files after checking the target.
+    dialog = native_save_dialog(parent, directory, title, name, overwrite=kind != 'model')
+    try:
+        while dialog.run() == Gtk.ResponseType.ACCEPT:
+            selected = dialog.get_filename()
+            if not selected:
+                return None
+            path = Path(selected)
+            if png and not path.suffix:
+                path = path.with_name(path.name + '.png')
+                # The OS only checked the unsuffixed name.
+                if path.is_file() and not confirm_files(parent, [path]):
+                    continue
+            if path.is_symlink() or (path.exists() and not path.is_file()):
+                error = tr('Choose a regular file: %s') % path
+            elif png and path.suffix.lower() != '.png':
+                error = tr('Use a PNG filename ending in .png.')
+            else:
+                return str(path)
+            warning = Gtk.MessageDialog(transient_for=parent, modal=True,
+                                        message_type=Gtk.MessageType.WARNING,
+                                        buttons=Gtk.ButtonsType.OK, text=error)
+            try:
+                warning.run()
+            finally:
+                warning.destroy()
+        return None
+    finally:
+        dialog.destroy()

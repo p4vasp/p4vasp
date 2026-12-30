@@ -27,7 +27,7 @@
 
 ## 预览与导出
 
-**INCAR preview**标签显示即将导出的完整INCAR。点击弹窗底部 **Generate inputs**，选择父目录和新文件夹名，生成INCAR、KPOINTS、POSCAR，不覆盖已有目录。
+**INCAR preview**标签显示即将导出的完整INCAR。点击弹窗底部 **Generate inputs**，选择或新建目标文件夹，直接生成 INCAR、KPOINTS、POSCAR。替换同名文件前需确认。
 成功导出后记住本次会话中该元素的设置；Cancel不修改全局元素默认值或写文件，主页面Generate inputs可重新打开当前元素的设置。
 
 中性体系默认不写NELECT。带电时，若提供ZVAL，按`NELECT = ZVAL − Charge`写入；例如Cu的POTCAR若ZVAL=11，Charge=+1时NELECT=10，Charge=−1时为12。

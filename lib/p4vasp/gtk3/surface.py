@@ -1,10 +1,9 @@
 """Lazy ASE surface builder using the existing model worker/preview/save flows."""
 from p4vasp.gtk3.model_preview import ModelPreview
 from pathlib import Path
-import re
 from p4vasp.gtk3 import Gtk, GLib
 from p4vasp.gtk3.file_dialogs import entry, CompactFileDialog
-from p4vasp.gtk3.single_atom import InputFolderDialog
+from p4vasp.gtk3.model_poscar import save_model_folder
 from p4vasp.ase_surface import PRESETS, SurfaceTask, parameters, reposition_result
 
 
@@ -221,16 +220,11 @@ class SurfacePage(Gtk.Box):
 
     def save(self,*_):
         if self.result is None:return
-        from p4vasp.single_atom_inputs import write_contents
         from p4vasp.surface_replay import surface_contents
-        result=self.result;files=surface_contents(result)
-        output=InputFolderDialog(self.parent_window(),result['formula'],self.directory,title='Save surface POSCAR',
-            folder_name=re.sub('[^A-Za-z0-9_-]','_',result['formula'])+'_surface',
-            summary='Creates POSCAR, surface.json and replay scripts:\nrebuild_surface.py / rebuild_surface.sh\nExisting folders are not overwritten.',
-            writer=lambda parent,name:write_contents(files,parent,name),action_label='Save POSCAR').run()
+        output = save_model_folder(self, self.parent_window(), 'Save surface POSCAR',
+                                   surface_contents(self.result))
         if output:
-            self.poscar_path = output/'POSCAR'
-            self.directory=output.parent;self.status.set_text('Saved structure and replay scripts to '+str(output))
+            self.status.set_text('Saved structure and replay scripts to '+str(output))
 
     def destroyed(self,*_):
         self.alive=False

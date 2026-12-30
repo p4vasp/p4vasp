@@ -685,8 +685,11 @@ class Frame(SystemListListener):
     def save_system_selected(self,*arg):
         w=self.save_system_fileselection
         p=w.get_filename()
+        w.hide()
+        self.write_system(p, self.save_system_target)
+
+    def write_system(self, p, s):
         self.last_system_path=p
-        s=self.save_system_target
         if s is not None:
             if os.path.isdir(p):
                 try:
@@ -729,7 +732,6 @@ class Frame(SystemListListener):
                     msg().error("Can not write POSCAR. Check the p4vasp.log for details.")
         else:
             msg().error("System is None, nothing to write.")
-        w.hide()
 
     def show_load_system_fileselection(self,*arg,show=False):
         xml=p4vasp.util.loadGlade(self.gladefile,"load_system_fileselection")
@@ -756,6 +758,13 @@ class Frame(SystemListListener):
         if target is current and isinstance(self.embedded_applet,BuilderApplet):
             if not self.embedded_applet.textview2struct():
                 return
+        from p4vasp.gtk3.file_dialogs import choose_save_file, use_native_save
+        if use_native_save():
+            path = choose_save_file(self.root_window, self.last_system_path, 'Save POSCAR',
+                                    'POSCAR', kind='system')
+            if path:
+                self.write_system(path, target)
+            return
         self.save_system_target=target
         xml=p4vasp.util.loadGlade(self.gladefile,"save_system_fileselection")
         self.connect_signals(xml)

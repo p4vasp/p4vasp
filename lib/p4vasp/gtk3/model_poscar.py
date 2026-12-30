@@ -5,7 +5,7 @@ import shutil
 import tempfile
 
 from p4vasp.gtk3 import Gtk
-from p4vasp.gtk3.file_dialogs import CompactFileDialog, confirm_files
+from p4vasp.gtk3.file_dialogs import choose_output_folder, choose_save_file, confirm_files
 from p4vasp.i18n import tr
 
 
@@ -15,7 +15,7 @@ def current_text(page):
     return page.model_poscar()
 
 
-def write_model_files(parent, directory, files, *, source=None):
+def write_model_files(parent, directory, files, *, source=None, validate=None):
     """Stage the complete export and restore earlier files if a later write fails."""
     targets = [directory/name for name in files]
     existing = {}
@@ -26,6 +26,8 @@ def write_model_files(parent, directory, files, *, source=None):
             existing[path] = path.stat()
     if existing and not confirm_files(parent, existing):
         return False
+    if validate:
+        validate()
     if source is not None:
         path, expected = source
         if path.is_symlink() or path.read_text(encoding='utf-8') != expected:
@@ -86,6 +88,24 @@ def generate_beside_poscar(page, parent, path, files):
     return True
 
 
+def save_model_folder(page, parent, title, files, *, validate=None):
+    """Save a flat model bundle directly in the folder chosen by the user."""
+    try:
+        selected = choose_output_folder(parent, page.directory, title)
+        if not selected:
+            return None
+        directory = Path(selected)
+        if not write_model_files(parent, directory, files, validate=validate):
+            return None
+        page.directory = directory
+        page.poscar_path = directory/'POSCAR'
+        return directory
+    except (ValueError, OSError) as error:
+        page.status.set_text(str(error))
+        page.status.show()
+        return None
+
+
 def save_poscar(page, *, parent=None, text=None):
     """Save geometry alone, without requiring any electronic settings."""
     try:
@@ -97,8 +117,8 @@ def save_poscar(page, *, parent=None, text=None):
             parent = page.get_toplevel()
             if not isinstance(parent, Gtk.Window):
                 parent = None
-        path = CompactFileDialog(parent, page.directory or Path.cwd(), 'Save POSCAR', 'POSCAR',
-                                 manage_files=True).run()
+        path = choose_save_file(parent, page.directory or Path.cwd(), 'Save POSCAR', 'POSCAR',
+                                kind='model')
         if not path:
             return None
         path = Path(path)

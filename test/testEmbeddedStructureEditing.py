@@ -102,17 +102,15 @@ def exercise(frame,preview,folder,pump):
     assert source.selective[1] == [False, False, False]
     shortcut('z', shift=True)
     assert len(source) == 2 and len(view.data['positions']) == 2
-    # Exercise the shortcut, chooser OK and Frame save callback.
+    from unittest.mock import patch
     target=folder/'edited_POSCAR'
-    shortcut('s');pump()
-    chooser=frame.save_system_fileselection
-    chooser.set_current_folder(str(folder));chooser.set_current_name(target.name);pump()
-    chooser.ok_button.clicked();pump()
+    with patch('p4vasp.gtk3.file_dialogs.choose_save_file',return_value=str(target)) as choose:
+        shortcut('s');pump()
+        choose.assert_called_once()
     saved=Structure(str(target))
     assert len(saved)==2 and saved.selective==source.selective
     for p,q in zip(saved,source):assert all(abs(a-b)<1e-8 for a,b in zip(p,q))
     assert [saved.getRecordForAtom(i).element.strip() for i in range(2)]==['O','H']
-    chooser.destroy()
     key('Delete');assert len(source)==2
     selection().setSelection([0,1]);selection().notify(None);key('Delete')
     assert len(source)==0 and view.data is None and not selection(), (len(source),view.data is None,list(selection()),view.box,preview.editable_source() is source)

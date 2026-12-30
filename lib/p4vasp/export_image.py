@@ -121,8 +121,9 @@ class ExportImageDialog:
         if not self.busy: self.temp.cleanup()
 
     def choose_file(self, *args):
-        from p4vasp.gtk3.file_dialogs import PngSaveDialog
-        path = PngSaveDialog(self.dialog, getattr(self, 'export_folder', None)).run()
+        from p4vasp.gtk3.file_dialogs import choose_save_file
+        path = choose_save_file(self.dialog, getattr(self, 'export_folder', None),
+                                'Export PNG', 'structure.png', kind='png')
         if path:
             self.export_folder = str(Path(path).parent)
             self.start(path)

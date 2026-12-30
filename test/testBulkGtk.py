@@ -1,4 +1,4 @@
-"""Actual GTK/ASE/embedded preview and real POSCAR folder-dialog integration."""
+"""Actual GTK/ASE/embedded preview and POSCAR export to an existing folder."""
 from io import StringIO
 from pathlib import Path
 import tempfile
@@ -7,7 +7,6 @@ from unittest.mock import patch
 from p4vasp.gtk3 import Gtk, Gdk, GLib
 from p4vasp.applet.ModelsApplet import ModelsApplet
 from p4vasp.gtk3.bulk import BulkPage
-from p4vasp.gtk3.single_atom import InputFolderDialog
 from p4vasp.Structure import Structure
 
 assert Gtk.init_check()[0]
@@ -48,22 +47,10 @@ assert page.structure_view.get_toplevel() is window and page.structure_view.get_
 assert len(page.structure_view.positions)==32 and page.structure_view.show_cell
 assert page.structure_view.zoom==1.
 with tempfile.TemporaryDirectory() as temporary:
-    def actual_dialog(*args,**kwargs):
-        kwargs['folder_name']='copper-test'
-        dialog=InputFolderDialog(*args,**kwargs)
-        dialog.folder.set_text(temporary)
-        assert dialog.dialog.get_widget_for_response(Gtk.ResponseType.OK).get_label()=='Save POSCAR'
-        def confirm():
-            widget=dialog.dialog
-            image=Gdk.pixbuf_get_from_window(widget.get_window(),0,0,
-                                             widget.get_allocated_width(),widget.get_allocated_height())
-            if image is not None:
-                image.savev('/tmp/p4vasp-bulk-replay-dialog.png','png',[],[])
-            widget.response(Gtk.ResponseType.OK)
-            return False
-        GLib.timeout_add(150,confirm)
-        return dialog
-    with patch('p4vasp.gtk3.bulk.InputFolderDialog',side_effect=actual_dialog):page.save_button.clicked()
+    folder=Path(temporary)/'copper-test'
+    folder.mkdir()
+    with patch('p4vasp.gtk3.model_poscar.choose_output_folder',return_value=folder):
+        page.save_button.clicked()
     saved=Path(temporary)/'copper-test/POSCAR'
     assert saved.read_text()==page.result['poscar']
     assert {p.name for p in saved.parent.iterdir()}=={'POSCAR','rebuild_bulk.py','rebuild_bulk.sh'}
@@ -71,20 +58,14 @@ with tempfile.TemporaryDirectory() as temporary:
     compile((saved.parent/'rebuild_bulk.py').read_text(),'rebuild_bulk.py','exec')
     assert 'Saved POSCAR and replay scripts' in page.status.get_text()
     structure=Structure();structure.read(StringIO(saved.read_text()));assert len(structure)==32
-    # Existing-folder protection and cancellation use the same real dialog writer.
     before=saved.read_bytes()
-    dialog=InputFolderDialog(window,'Cu',temporary,folder_name='copper-test',
-        writer=lambda parent,name: __import__('p4vasp.single_atom_inputs',fromlist=['write_contents']).write_contents({'POSCAR':'bad'},parent,name))
-    try:
-        try:dialog.create();raise AssertionError('existing folder overwritten')
-        except FileExistsError:pass
-    finally:dialog.dialog.destroy()
+    with patch('p4vasp.gtk3.model_poscar.choose_output_folder',return_value=folder), \
+            patch('p4vasp.gtk3.model_poscar.confirm_files',return_value=False) as confirm:
+        page.save_button.clicked()
+        confirm.assert_called_once()
+    with patch('p4vasp.gtk3.model_poscar.choose_output_folder',return_value=None):
+        page.save_button.clicked()
     assert saved.read_bytes()==before
-    def cancel_dialog(*args,**kwargs):
-        dialog=InputFolderDialog(*args,**kwargs)
-        GLib.timeout_add(50,lambda:(dialog.dialog.response(Gtk.ResponseType.CANCEL),False)[1])
-        return dialog
-    with patch('p4vasp.gtk3.bulk.InputFolderDialog',side_effect=cancel_dialog):page.save_button.clicked()
 spin(.1)
 adjustment=applet.notebook.get_nth_page(2).get_vadjustment()
 adjustment.set_value(adjustment.get_upper()-adjustment.get_page_size())

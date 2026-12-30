@@ -47,7 +47,7 @@ def click(name):
     pump()
 
 
-with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.CompactFileDialog') as chooser:
+with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.choose_save_file') as chooser:
     folder = Path(tmp)
     (folder/'water.xyz').write_text('3\nWater\nO 0 0 0\nH .76 0 .5\nH -.76 0 .5\n')
     original = folder/'POSCAR_original'
@@ -74,7 +74,7 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.Compa
         page.cell[0].set_text(str(17+index))
         if index == 1:
             path = folder/'POSCAR'
-            chooser.return_value.run.return_value = str(path)
+            chooser.return_value = str(path)
             page.save_button.clicked()
             assert path.read_text() == page.model_poscar()
             assert not (folder/'INCAR').exists() and not (folder/'KPOINTS').exists()
@@ -87,7 +87,7 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.Compa
             stamp = path.stat().st_mtime_ns
             page.charge.set_text('0')
             page.multiplicity.set_text('1')
-            with patch('p4vasp.gtk3.gas_phase.InputFolderDialog') as browser:
+            with patch('p4vasp.gtk3.model_poscar.choose_output_folder') as browser:
                 page.generate_button.clicked()
                 assert (folder/'KPOINTS').is_file() and 'ISPIN' in (folder/'INCAR').read_text()
                 (folder/'INCAR').write_text('old')
@@ -98,28 +98,28 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.Compa
                 browser.assert_not_called()
                 assert path.stat().st_mtime_ns == stamp and 'ISPIN' in (folder/'INCAR').read_text()
                 page.cell[0].set_text('22')
-                browser.return_value.run.return_value = None
+                browser.return_value = None
                 page.generate_button.clicked()
                 browser.assert_called_once()
                 page.cell[0].set_text('18')
             print('PASS saved-folder generation, changed cell fallback and confirmed overwrites')
             other = folder/'copy.vasp'
             shortcut = folder/'shortcut.vasp'
-            chooser.return_value.run.return_value = str(shortcut)
+            chooser.return_value = str(shortcut)
             event = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
             event.keyval = Gdk.KEY_s
             event.state = Gdk.ModifierType.CONTROL_MASK
             assert host.emit('key-press-event', event)
             assert shortcut.read_bytes() == path.read_bytes()
-            chooser.return_value.run.return_value = str(other)
+            chooser.return_value = str(other)
             menu.activate()
             assert other.read_bytes() == path.read_bytes()
-            chooser.return_value.run.return_value = None
+            chooser.return_value = None
             menu.activate()
             assert page.poscar_path == other
         if index == 2:
             path = folder/'stale.vasp'
-            chooser.return_value.run.return_value = str(path)
+            chooser.return_value = str(path)
             menu.activate()
             path.write_text(original.read_text())
             frame.model_owner.setSequenceType(frame.model_owner.NONE_SEQUENCE)
@@ -148,6 +148,13 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.Compa
             assert getCurrentSystemPM() is current
         print('PASS', action)
     assert len(systemlist()) == 4
+    system_path = folder/'saved_system'
+    with patch('p4vasp.gtk3.file_dialogs.choose_save_file',side_effect=[None,str(system_path)]):
+        menu.activate()
+        assert not system_path.exists()
+        menu.activate()
+        assert len(PoscarSystemPM(str(system_path)).INITIAL_STRUCTURE) == 3
+    print('PASS system Save and Cancel')
     click('ModelsApplet')
     app = frame.embedded_applet
     atom = app.single_atom_page
@@ -158,21 +165,31 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.Compa
     dialog.cell[0].set_text('18')
     dialog.charge.set_text('invalid')
     atom_dir = folder/'atom'; atom_dir.mkdir()
-    chooser.return_value.run.return_value = atom_dir/'Cu.vasp'
+    chooser.return_value = atom_dir/'Cu.vasp'
     dialog.response(Gtk.ResponseType.ACCEPT)
     assert (atom_dir/'Cu.vasp').read_text() == atom.model_poscar()
-    with patch.object(atom, 'get_toplevel', return_value=None), patch('p4vasp.gtk3.single_atom.InputFolderDialog') as browser:
+    with patch.object(atom, 'get_toplevel', return_value=None), patch('p4vasp.gtk3.model_poscar.choose_output_folder') as browser:
         dialog = AtomInputDialog(atom)
         dialog.response(Gtk.ResponseType.APPLY)
         browser.assert_not_called()
     assert {p.name for p in atom_dir.iterdir()} == {'Cu.vasp', 'INCAR', 'KPOINTS'}
     assert '18 0 0' in atom.model_poscar()
+    fresh = folder/'Cu'
+    fresh.mkdir()
+    with patch.object(atom, 'get_toplevel', return_value=None), patch(
+            'p4vasp.gtk3.model_poscar.choose_output_folder', return_value=fresh):
+        dialog = AtomInputDialog(atom)
+        dialog.cell[0].set_text('19')
+        dialog.response(Gtk.ResponseType.APPLY)
+    assert {p.name for p in fresh.iterdir()} == {'POSCAR','INCAR','KPOINTS'}
+    assert atom.directory == fresh and atom.poscar_path == fresh/'POSCAR'
+    print('PASS direct single atom folder save')
     slab = 'Cu slab\n1\n3 0 0\n0 4 0\n0 0 7\nCu\n1\nSelective dynamics\nDirect\n.2 .3 .4 F F T\n'
     for i in (2, 3):
         app.notebook.set_current_page(i)
         page = app._page_contents[i]
         page.result = {'poscar': slab}
-        chooser.return_value.run.return_value = folder/('slab%d.vasp' % i)
+        chooser.return_value = folder/('slab%d.vasp' % i)
         menu.activate()
         assert page.poscar_path.read_text() == slab
     click('StructureWindowApplet')
@@ -182,7 +199,7 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.Compa
     app.notebook.set_current_page(4)
     ads = app.adsorption_page
     ads.result.set_structure(getCurrentSystemPM().INITIAL_STRUCTURE)
-    chooser.return_value.run.return_value = str(folder/'adsorption.vasp')
+    chooser.return_value = str(folder/'adsorption.vasp')
     ads.save()
     assert ads.poscar_path.read_text() == ads.model_poscar()
     app.notebook.set_current_page(5)
@@ -191,7 +208,7 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.gtk3.model_poscar.Compa
     neb.sources = (original.read_text(), original.read_text())
     neb.show_images()
     neb.viewer.show(1)
-    chooser.return_value.run.return_value = str(folder/'image.vasp')
+    chooser.return_value = str(folder/'image.vasp')
     menu.activate()
     assert neb.poscar_path.read_text() == slab
     print('PASS adsorption and displayed NEB image')

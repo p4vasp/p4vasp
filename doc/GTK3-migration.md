@@ -682,8 +682,11 @@ offscreen to verify the model, cell, selection of the active page and save targe
 
 Gas and Single atom keep the POSCAR path on the current page. When the
 saved text still matches the selected geometry, Generate inputs writes only
-INCAR and KPOINTS beside that file. Model saves opt into CompactFileDialog
-file management. Confirmations list the actual files to replace or delete.
+INCAR and KPOINTS beside that file. File → Save, model POSCAR saves and PNG export use
+Gtk.FileChooserNative. Surface and Bulk bundles and fresh Gas and Single atom
+inputs use SELECT_FOLDER with creation enabled. save_model_folder writes
+directly in that folder through write_model_files. Shift-clicking a single
+model Save keeps CompactFileDialog file management available. Confirmations list the actual files to replace or delete.
 Deletion acts only on a selected regular file. Other compact saves retain
 their existing no-overwrite behavior. testNewFolderGtk covers cancel, delete
 and rollback. testModelPoscarGtk covers folder reuse and changed cells.
@@ -699,7 +702,7 @@ Only the worker imports ASE. Custom Miller indices refer to the input cell,
 with no conventional-cell conversion. Equivalent-layer count and geometric layer
 groups are distinct; vacuum is per side. Replace old constraints with bottom
 geometric-layer FixAtoms; stable species grouping keeps POSCAR flags/metadata
-aligned. Preserve original bulk/files. Save to a new folder as POSCAR and
+aligned. Preserve original bulk/files. Save to the selected folder as POSCAR and
 surface.json plus rebuild_surface.py/.sh. surface_replay.py embeds the same geometry
 core and portable custom bulk input in standalone Python (ASE only). Bash invokes
 p4v --surface-replay through surface_cli.py before GTK/native imports, reusing

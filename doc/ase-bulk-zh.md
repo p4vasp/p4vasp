@@ -57,7 +57,7 @@ hcp、bct、wurtzite需要a和c；orthorhombic需要a、b和c；rhombohedral需�
 
 ## 4. 保存与重建 POSCAR
 
-点击 **Save POSCAR**，填写新文件夹名称与父目录。新文件夹包含 `POSCAR`、`rebuild_bulk.py` 和 `rebuild_bulk.sh`。不覆盖已有文件夹，取消不写文件，保存失败显示错误。两个脚本保留成功生成时的晶体原型、晶胞形式、晶格参数和全部重复数。
+点击 **Save POSCAR**，选择或新建目标文件夹。程序直接在该目录中保存 `POSCAR`、`rebuild_bulk.py` 和 `rebuild_bulk.sh`。替换同名文件前需确认，取消不写文件，保存失败显示错误。两个脚本保留成功生成时的晶体原型、晶胞形式、晶格参数和全部重复数。
 
 ```bash
 p4v bulk Cu fcc cubic --a 3.615 --repeat 2 2 2 -o POSCAR
@@ -78,7 +78,7 @@ Python 脚本只需 ASE，可编辑其中的 `REQUEST`，建议使用保存时�
 1. 先在 **Settings → General → Materials Project** 填入 API key 并点 Save。key 在 materialsproject.org 登录后的账户页（Dashboard / API）获取。key 只保存在 `~/.p4vasp/mp_api_key`（仅本人可读），不进 `~/.p4vasp/resources`、备份、Git 或保存的结构文件夹；未保存时也读取环境变量 `MP_API_KEY` 或 `PMG_MAPI_KEY`。
 2. 在 bulk 页左下 **Import from Materials Project** 区输入 ID（`mp-149`，可多个）、化学式（`Fe2O3`，可用 `*`）或化学体系（`Li-Fe-O`），点 Search。列表按 energy above hull 由低到高显示最多 50 条（不含已废弃条目），列出空间群、原子数及 stable／theoretical 标记。
 3. 选中一行，选择 Cell：`as stored`（数据库中的计算晶胞）、`primitive` 或 `conventional`（pymatgen 标准化，symprec 0.1），并在本区的 Supercell n1–n3 设置超胞（与 ASE 区的超胞互不影响）；点 Import selected 或双击该行。结构显示在右侧，随后 Preview 3D、Save POSCAR 和 Surface 页的 Use bulk result 与普通 bulk 结果相同。
-4. Save POSCAR 生成新文件夹（默认名如 `mp-149_Si8`），包含 `POSCAR` 和 `mp_source.json`（ID、数据库版本、晶胞选择、重复数、获取时间；不含 key）。不生成 rebuild 脚本：重新获取需要网络和 key，数据库也可能更新。
+4. Save POSCAR 直接在所选文件夹中保存 `POSCAR` 和 `mp_source.json`（ID、数据库版本、晶胞选择、重复数、获取时间；不含 key）。不生成 rebuild 脚本：重新获取需要网络和 key，数据库也可能更新。
 
 说明：导入的是数据库中的 DFT 弛豫结构（泛函视条目而定），晶格常数不等于你的计算设置下的优化结果，使用前请核对。请求在独立科学进程中经官方 REST 接口（`api.materialsproject.org`，请求头 `X-API-KEY`）完成，使用 Python 标准库 urllib 和已有的 pymatgen，不新增依赖；GUI 进程不导入 pymatgen，超时 60 秒，可取消。
 

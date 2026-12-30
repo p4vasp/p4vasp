@@ -11,7 +11,7 @@
 4. Vacuum EACH side填10 Å，Fix bottom geometric layers填2，Layer tolerance保留0.3 Å。
 5. 点击 **Build surface**，得到16原子、4几何层，其中底部8原子固定。
 6. 默认选中 **Center**。可点 **Bottom** 将最低原子移到z=0.1 Å，或点Center恢复居中。右侧自动显示完整晶胞的侧视图，可拖动旋转、滚轮缩放。点击 **Preview 3D** 恢复侧视图。有一个或多个固定坐标的原子会显示 X。
-7. **Save POSCAR** 选择父目录及新文件夹名，自动保存POSCAR、surface.json、rebuild_surface.py和rebuild_surface.sh；已有文件夹不覆盖。
+7. **Save POSCAR** 直接选择或新建目标文件夹。例如选中 `Cu111` 后，程序把 POSCAR、surface.json、rebuild_surface.py 和 rebuild_surface.sh 写入该目录。替换同名文件前会列出文件供确认，取消则保留原文件。
 
 改变参数或输入来源后，旧结果和保存按钮失效，需重新Build。生成在独立进程运行，可Cancel，默认60秒超时。
 这不是DFT优化或稳定性筛选；没有生成INCAR、KPOINTS或POTCAR。

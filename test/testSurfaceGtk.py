@@ -11,7 +11,6 @@ import cairo
 from unittest.mock import patch
 from p4vasp.gtk3 import Gtk, GLib
 from p4vasp.applet.ModelsApplet import ModelsApplet
-from p4vasp.gtk3.single_atom import InputFolderDialog
 from p4vasp.Structure import Structure
 
 
@@ -91,12 +90,11 @@ def main():
 
         with tempfile.TemporaryDirectory(prefix='surface UI ') as temporary:
             parent=Path(temporary)
-            def dialog(*args,**kwargs):
-                kwargs['folder_name']='Cu_111'
-                d=InputFolderDialog(*args,**kwargs);d.folder.set_text(str(parent))
-                GLib.timeout_add(50,lambda:(d.dialog.response(Gtk.ResponseType.OK),False)[1]);return d
-            with patch('p4vasp.gtk3.surface.InputFolderDialog',side_effect=dialog):page.save_button.clicked()
-            out=parent/'Cu_111'
+            out=parent/'Cu111'
+            out.mkdir()
+            with patch('p4vasp.gtk3.model_poscar.choose_output_folder',return_value=out):
+                page.save_button.clicked()
+            assert page.directory == out and page.poscar_path == out/'POSCAR'
             assert {f.name for f in out.iterdir()}=={'POSCAR','surface.json','rebuild_surface.py','rebuild_surface.sh'}
             atoms=Structure(str(out/'POSCAR'))
             assert len(atoms)==16 and sum(not all(flag) for flag in atoms.selective)==8
@@ -106,9 +104,18 @@ def main():
             assert (out/'POSCAR').read_text()==source
             from p4vasp.single_atom_inputs import write_contents
             before=(out/'POSCAR').read_bytes()
-            try:write_contents({'POSCAR':'bad'},parent,'Cu_111');raise AssertionError('overwrite allowed')
+            try:write_contents({'POSCAR':'bad'},parent,'Cu111');raise AssertionError('overwrite allowed')
             except FileExistsError:pass
             assert (out/'POSCAR').read_bytes()==before
+            (out/'notes.txt').write_text('keep')
+            (out/'POSCAR').write_text('original')
+            with patch('p4vasp.gtk3.model_poscar.choose_output_folder',return_value=out), \
+                    patch('p4vasp.gtk3.model_poscar.confirm_files', side_effect=[False,True]) as confirm:
+                page.save_button.clicked()
+                assert (out/'POSCAR').read_text()=='original'
+                assert len(confirm.call_args.args[1])==4
+                page.save_button.clicked()
+            assert (out/'POSCAR').read_bytes()==before and (out/'notes.txt').read_text()=='keep'
             # Bulk -> Surface takes an explicit snapshot and retains bulk output.
             models.notebook.set_current_page(2);bulk=models.bulk_page
             bulk.mode.set_active(2);bulk.fields['a'].set_text('3.6345');bulk.build_button.clicked();pump(lambda:bulk.task is None)

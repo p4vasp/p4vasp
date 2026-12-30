@@ -1,12 +1,16 @@
 # p4vasp maintenance memory
 
-## Current checkpoint · 2026-12-29 · Gas library editing
+## Current checkpoint · 2026-12-29 · Desktop save panels
 
-[Gas library editing](update_history/update_2026_12_29.md#gas-library-editing) in gtk3/gas_phase.py and gas_phase_inputs.py. Update saves a selected SMILES or XYZ entry to the personal library. macOS offscreen editing and reopening passed. Live desktop and Windows unverified. Local only, awaiting explicit approval before publishing both follow-ups with a minor bump.
+[Desktop save panels](update_history/update_2026_12_29.md#desktop-save-panels) in gtk3/file_dialogs.py and model_poscar.py. Model bundles write into the selected folder. macOS offscreen Cu111 export and replacement, system Save and folder reuse verified. Live OS panels and Windows unverified. User approved a source-only push for this change without a Windows release. Include these changes in the next approved minor release.
+
+## 2026-12-29 · Gas library editing
+
+[Gas library editing](update_history/update_2026_12_29.md#gas-library-editing) in gtk3/gas_phase.py and gas_phase_inputs.py. Update saves a selected SMILES or XYZ entry to the personal library. macOS offscreen editing and reopening passed. Live desktop and Windows unverified. Source pushed at 3f450a3 without a Windows release.
 
 ## 2026-12-29 · Saved POSCAR folder reuse
 
-[Local follow-up](update_history/update_2026_12_29.md#saved-poscar-folder-reuse) in gtk3/model_poscar.py and file_dialogs.py. Generate inputs writes INCAR and KPOINTS beside a matching saved POSCAR for Gas and Single atom. Model save dialogs allow confirmed replacement and selected file deletion. macOS offscreen and input checks passed. Live dialogs and Windows pending. Requires new approval and a minor version bump before publishing.
+[Local follow-up](update_history/update_2026_12_29.md#saved-poscar-folder-reuse) in gtk3/model_poscar.py and file_dialogs.py. Generate inputs writes INCAR and KPOINTS beside a matching saved POSCAR for Gas and Single atom. Model save dialogs allow confirmed replacement and selected file deletion. macOS offscreen and input checks passed. Live dialogs and Windows pending. Included in the source push through 3f450a3.
 
 ## Last published release · p4vasp 1.31.0
 

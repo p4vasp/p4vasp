@@ -47,19 +47,13 @@ def main():
         assert page.molecule.positions==before
         page.charge.set_text('1');page.multiplicity.set_text('2')
         assert not hasattr(page,'nelect')
-        from p4vasp.gtk3.single_atom import InputFolderDialog
-        def destination_dialog(*args,**kwargs):
-            dialog=InputFolderDialog(None,*args[1:],**kwargs)
-            dialog.folder.set_text(str(root));dialog.name.set_text('created')
-            GLib.idle_add(lambda:(dialog.dialog.response(Gtk.ResponseType.OK),False)[1])
-            return dialog
-        with patch('p4vasp.gtk3.gas_phase.InputFolderDialog',side_effect=destination_dialog) as factory:
+        (root/'created').mkdir()
+        with patch('p4vasp.gtk3.model_poscar.choose_output_folder',return_value=root/'created'):
             page.generate_button.clicked()
-            assert factory.call_args.kwargs['folder_name']=='water_gas_phase'
         params=parse_custom((root/'created/INCAR').read_text())
         assert params['NELECT']=='SET_AFTER_POTCAR' and params['NUPDOWN']=='1'
         assert 'created' in page.status.get_text() and 'Fill NELECT' in page.status.get_text()
-        with patch('p4vasp.gtk3.gas_phase.InputFolderDialog') as factory, \
+        with patch('p4vasp.gtk3.model_poscar.choose_output_folder') as factory, \
                 patch('p4vasp.gtk3.model_poscar.confirm_files', return_value=False) as confirm:
             page.generate_button.clicked()
             factory.assert_not_called()

@@ -85,20 +85,14 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         assert page.save_button.get_sensitive() and page.preview_button.get_sensitive()
         assert KEY not in json.dumps(page.result)
 
-        saved = {}
-        class Dialog:
-            def __init__(self, parent, symbol, directory=None, **options): saved.update(options)
-            def run(self): return saved['writer'](tmp/'out', saved['folder_name'])
-        (tmp/'out').mkdir()
-        with patch('p4vasp.gtk3.bulk.InputFolderDialog', Dialog):
+        folder = tmp/'out'
+        folder.mkdir()
+        with patch('p4vasp.gtk3.model_poscar.choose_output_folder',return_value=folder):
             page.save_button.clicked()
-        folder = tmp/'out'/'mp-149_Si8'
         assert sorted(p.name for p in folder.iterdir()) == ['POSCAR', 'mp_source.json'], list(folder.iterdir())
         source = json.loads((folder/'mp_source.json').read_text())
         assert source['material_id'] == 'mp-149' and source['database_version'] == '2026.01.01'
         for path in folder.iterdir(): assert KEY not in path.read_text()
-        assert 'no API key' in saved['summary']
-
         # Surface › Use bulk result reads poscar/formula/request.
         assert page.result['request']['name'] == 'Si' and page.result['poscar'].startswith('mp-149 Si')
 

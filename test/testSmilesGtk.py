@@ -6,7 +6,6 @@ import time
 from unittest.mock import patch
 from p4vasp.gtk3 import Gtk,GLib
 from p4vasp.gtk3.gas_phase import GasPhasePage
-from p4vasp.gtk3.single_atom import InputFolderDialog
 
 
 def pump_until(predicate,timeout=20):
@@ -39,12 +38,9 @@ def main():
         assert len(bonds)==8,bonds
         assert sum(set(pair)=={'C','H'} for pair in bonds)==5,bonds
         page.charge.set_text(' ');page.multiplicity.set_text('')
-        def choose_folder(*args,**kwargs):
-            dialog=InputFolderDialog(None,*args[1:],**kwargs)
-            dialog.folder.set_text(str(root));dialog.name.set_text('ethanol')
-            GLib.idle_add(lambda:(dialog.dialog.response(Gtk.ResponseType.OK),False)[1])
-            return dialog
-        with patch('p4vasp.gtk3.gas_phase.InputFolderDialog',side_effect=choose_folder):page.generate_button.clicked()
+        (root/'ethanol').mkdir()
+        with patch('p4vasp.gtk3.model_poscar.choose_output_folder',return_value=root/'ethanol'):
+            page.generate_button.clicked()
         assert (root/'ethanol/POSCAR').exists(),page.status.get_text()
         assert 'SMILES=CCO' in (root/'ethanol/INCAR').read_text()
         assert 'charge=0; multiplicity=1' in (root/'ethanol/INCAR').read_text()

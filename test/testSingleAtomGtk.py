@@ -45,10 +45,10 @@ with tempfile.TemporaryDirectory() as root:
     GLib.idle_add(lambda: (cancelled.dialog.response(Gtk.ResponseType.CANCEL),False)[1])
     assert cancelled.run() is None
     assert not (root/'H_single_atom').exists()
-    with patch('p4vasp.gtk3.single_atom.InputFolderDialog') as factory:
-        factory.return_value.run.return_value=output
+    with patch('p4vasp.gtk3.model_poscar.choose_output_folder',return_value=output) as factory, \
+            patch('p4vasp.gtk3.model_poscar.confirm_files',return_value=True):
         page.generate.clicked();page.atom_dialog.generate.clicked()
-        assert factory.call_args.args[1]=='Fe'
+        factory.assert_called_once()
         assert 'iron atom' in page.status.get_text()
 for _ in range(20):
     while Gtk.events_pending():Gtk.main_iteration()

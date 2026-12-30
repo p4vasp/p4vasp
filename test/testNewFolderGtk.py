@@ -11,6 +11,43 @@ from p4vasp.gtk3.single_atom import InputFolderDialog
 
 @unittest.skipUnless(Gtk.init_check()[0], 'Requires GTK')
 class NewFolderTest(unittest.TestCase):
+    def test_desktop_chooser_configuration(self):
+        from p4vasp.gtk3 import file_dialogs
+        self.assertTrue(file_dialogs.use_native_save())
+        for name, action in [(None, Gtk.FileChooserAction.SELECT_FOLDER),
+                             ('POSCAR', Gtk.FileChooserAction.SAVE)]:
+            dialog = file_dialogs.native_save_dialog(None, Path.cwd(), 'Save POSCAR', name)
+            try:
+                self.assertEqual(dialog.get_action(), action)
+                self.assertTrue(dialog.get_create_folders())
+                self.assertTrue(dialog.get_local_only())
+                if name:
+                    self.assertEqual(dialog.get_current_name(), name)
+            finally:
+                dialog.destroy()
+
+    def test_desktop_responses(self):
+        from p4vasp.gtk3 import file_dialogs
+        with tempfile.TemporaryDirectory() as tmp, patch.object(file_dialogs, 'native_save_dialog') as factory:
+            chooser = factory.return_value
+            chooser.run.return_value = Gtk.ResponseType.CANCEL
+            self.assertIsNone(file_dialogs.choose_output_folder(None, tmp, 'Save'))
+            chooser.destroy.assert_called_once()
+            chooser.run.return_value = Gtk.ResponseType.ACCEPT
+            chooser.get_filename.return_value = tmp
+            self.assertEqual(file_dialogs.choose_output_folder(None, tmp, 'Save'), tmp)
+            chooser.get_filename.return_value = str(Path(tmp)/'POSCAR')
+            self.assertEqual(file_dialogs.choose_save_file(None, tmp, 'Save', 'POSCAR', kind='model'),
+                             str(Path(tmp)/'POSCAR'))
+            chooser.get_filename.return_value = str(Path(tmp)/'image')
+            self.assertEqual(file_dialogs.choose_save_file(None, tmp, 'Save', 'image.png', kind='png'),
+                             str(Path(tmp)/'image.png'))
+            (Path(tmp)/'image.png').write_bytes(b'original')
+            chooser.run.side_effect = [Gtk.ResponseType.ACCEPT, Gtk.ResponseType.CANCEL]
+            with patch.object(file_dialogs, 'confirm_files', return_value=False) as confirm:
+                self.assertIsNone(file_dialogs.choose_save_file(None, tmp, 'Save', 'image.png', kind='png'))
+                confirm.assert_called_once()
+
     def test_manage_selected_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

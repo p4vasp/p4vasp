@@ -31,7 +31,7 @@ H  -0.758602   0.000000   0.504284
 
 晶胞默认每方向至少为 13／14／15 Å，并至少为该方向分子跨度加 12 Å（每边 6 Å），向上取整。可手动调整，但每方向必须大于分子跨度。这个默认尺寸只是起始值，最终真空收敛性由用户检查。
 
-已保存匹配的 POSCAR 时，**Generate inputs** 会在同一目录生成 INCAR 和 KPOINTS。否则点击 **Generate inputs**，填写新文件夹名称与父目录，生成三个文件：
+已保存匹配的 POSCAR 时，**Generate inputs** 会在同一目录生成 INCAR 和 KPOINTS。否则点击 **Generate inputs**，选择或新建目标文件夹，生成三个文件：
 
 - `POSCAR`：上述晶胞及居中的原始分子构型。
 - `KPOINTS`：Gamma `1 1 1`、零偏移。
@@ -49,7 +49,7 @@ NELECT = SET_AFTER_POTCAR
 
 总电荷和多重度记录在 INCAR 注释中；NUPDOWN 约束上下自旋电子数差，不保证目标自旋本征态或基态。参考 [NELECT](https://vasp.at/wiki/NELECT)、[NUPDOWN](https://vasp.at/wiki/NUPDOWN)。周期带电气相体系的有限尺寸／静电修正需自行选择，本功能不自动添加修正。
 
-只创建新目录，不覆盖已有目录；取消不生成文件。生成前检查 XYZ 内容是否已变化，变化时要求 Refresh 后重新确认；写入失败会清理本次已写的文件。生成输入不等于完成 VASP 计算，POTCAR 不在此功能中生成。
+直接写入所选目录，替换同名文件前需确认；取消不生成文件。生成前检查 XYZ 内容是否已变化，变化时要求 Refresh 后重新确认；写入失败会清理本次已写的文件。生成输入不等于完成 VASP 计算，POTCAR 不在此功能中生成。
 
 ## 从 SMILES 新建结构
 

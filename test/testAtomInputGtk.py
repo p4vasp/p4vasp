@@ -4,7 +4,7 @@ import tempfile
 import time
 from unittest.mock import patch
 from p4vasp.gtk3 import Gtk, GLib
-from p4vasp.gtk3.single_atom import SingleAtomPage, InputFolderDialog
+from p4vasp.gtk3.single_atom import SingleAtomPage
 from p4vasp.incar_generator import parse_custom
 
 assert Gtk.init_check()[0]
@@ -43,10 +43,9 @@ with tempfile.TemporaryDirectory() as name:
     shot=cairo.ImageSurface(cairo.FORMAT_ARGB32,dialog.get_allocated_width(),dialog.get_allocated_height())
     dialog.draw(cairo.Context(shot));shot.write_to_png('/tmp/p4vasp-atomic-reference-settings.png')
     expected=preview(dialog)
-    def auto(*args,**kwargs):
-        kwargs['folder_name']='Cu_atom';d=InputFolderDialog(*args,**kwargs);d.folder.set_text(str(parent))
-        GLib.timeout_add(50,lambda:(d.dialog.response(Gtk.ResponseType.OK),False)[1]);return d
-    with patch('p4vasp.gtk3.single_atom.InputFolderDialog',side_effect=auto):dialog.generate.clicked()
+    (parent/'Cu_atom').mkdir()
+    with patch('p4vasp.gtk3.model_poscar.choose_output_folder',return_value=parent/'Cu_atom'):
+        dialog.generate.clicked()
     assert page.atom_dialog is None
     assert (parent/'Cu_atom/INCAR').read_text()==expected
     assert set(path.name for path in (parent/'Cu_atom').iterdir())=={'INCAR','POSCAR','KPOINTS'}

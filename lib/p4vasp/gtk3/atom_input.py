@@ -8,7 +8,7 @@ from p4vasp.atomic_reference import reference, crystal_reference
 from p4vasp.element_data import ElementData, NUMBERS
 from p4vasp.resource_data import ResourceStore
 from p4vasp.incar_generator import load_presets
-from p4vasp.single_atom_inputs import input_contents, settings_values, write_contents
+from p4vasp.single_atom_inputs import input_contents, settings_values
 
 
 class AtomInputDialog(Gtk.Dialog):
@@ -167,14 +167,10 @@ class AtomInputDialog(Gtk.Dialog):
                     self.destroy()
                 return
         except (ValueError,TypeError,OverflowError,OSError) as error:self.status.set_text(str(error));self.status.show();return
-        from p4vasp.gtk3.single_atom import InputFolderDialog
+        from p4vasp.gtk3.model_poscar import save_model_folder
         pending='SET_AFTER_POTCAR' in files['INCAR']
-        output=InputFolderDialog(self,self.symbol,self.page.directory,
-            summary='Creates INCAR, Gamma 1×1×1 KPOINTS and a centered one-atom POSCAR.'+('\nCharged template: finish NELECT after choosing POTCAR.' if pending else ''),
-            writer=lambda parent,name:write_contents(files,parent,name)).run()
+        output = save_model_folder(self.page, self, 'Generate inputs', files)
         if output is not None:
             self.page.input_settings[self.symbol]=settings_values(self.symbol,request)
-            self.page.poscar_path = output/'POSCAR'
-            self.page.directory=output.parent
             self.page.status.set_text('Created INCAR, KPOINTS and POSCAR in: '+str(output)+('\nComplete NELECT before running VASP.' if pending else ''))
             self.page.status.show();self.destroy()
