@@ -2,18 +2,19 @@
 from pathlib import Path
 import re
 from p4vasp.gtk3 import Gtk, GLib
+from p4vasp.i18n import tr
 from p4vasp.gtk3.file_dialogs import entry
 from p4vasp.gtk3.model_preview import ModelPreview
 from p4vasp.gtk3.single_atom import InputFolderDialog
 from p4vasp.smiles_builder import SmilesTask, molecule_from_result
-from p4vasp.gas_phase_inputs import library_path, scan_library, suggested_cell, poscar, input_contents, write_inputs
+from p4vasp.gas_phase_inputs import library_path, scan_library, suggested_cell, poscar, input_contents, write_inputs, update_xyz
 
 
 class GasPhasePage(Gtk.Box):
     def __init__(self, folder=None):
         super().__init__(orientation=Gtk.Orientation.VERTICAL,spacing=6)
         self.set_border_width(8)
-        self.folder=Path(folder) if folder is not None else library_path()
+        self.folder=Path(folder).absolute() if folder is not None else library_path()
         self.molecule=None;self.directory=None;self.refreshing=False
         self.task=None;self.alive=True;self.generated=None;self.generated_note=''
         actions=Gtk.Box(spacing=6)
@@ -37,23 +38,40 @@ class GasPhasePage(Gtk.Box):
         smiles_row.pack_start(self.build_button,False,False,0)
         smiles_row.pack_start(self.cancel_button,False,False,0)
         self.pack_start(smiles_row,False,False,0)
-        self.model=Gtk.ListStore(str,str,int,str,object)
+        self.model=Gtk.ListStore(str,str,int,str,object,bool)
+        self.editor = None
         self.tree=Gtk.TreeView(model=self.model)
         from gi.repository import Pango
         for index,title in enumerate(('File','Name','Atoms','Status')):
             renderer=Gtk.CellRendererText();renderer.set_property('ellipsize',Pango.EllipsizeMode.END)
             column=Gtk.TreeViewColumn(title,renderer,text=index);column.set_resizable(True)
+            if index in (0, 1):
+                column.add_attribute(renderer, 'editable', 5)
+                renderer.connect('editing-started', self.editing_started)
+                renderer.connect('edited', self.edited, index)
             if index in (0,1,3):column.set_expand(True);column.set_max_width(260)
             self.tree.append_column(column)
         self.tree.get_selection().connect('changed',self.selected)
         scroll=Gtk.ScrolledWindow();scroll.set_policy(Gtk.PolicyType.AUTOMATIC,Gtk.PolicyType.AUTOMATIC)
         scroll.add(self.tree)
         scroll.set_size_request(210, 130)
+        library = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        library.pack_start(scroll, True, True, 0)
+        bar = Gtk.Box(spacing=6)
+        hint = Gtk.Label(label='Double-click File or Name to edit.', xalign=0)
+        hint.set_line_wrap(True)
+        hint.set_max_width_chars(34)
+        bar.pack_start(hint, True, True, 0)
+        self.update_button = Gtk.Button(label='Update')
+        self.update_button.set_focus_on_click(False)
+        self.update_button.connect('clicked', self.update_entry)
+        bar.pack_end(self.update_button, False, False, 0)
+        library.pack_end(bar, False, False, 0)
         self.preview_panel = ModelPreview(molecular=True)
         split = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
-        split.pack1(scroll, True, False)
+        split.pack1(library, True, False)
         split.pack2(self.preview_panel, True, False)
-        split.set_position(350)
+        split.set_position(420)
         self.pack_start(split, True, True, 0)
         fields=Gtk.Grid(column_spacing=6,row_spacing=6)
         self.charge=entry('0');self.multiplicity=entry('1')
@@ -73,6 +91,51 @@ class GasPhasePage(Gtk.Box):
         self.connect('destroy',self.destroyed)
         self.refresh()
 
+    def editing_started(self, renderer, editor, path):
+        self.tree.get_selection().select_path(path)
+        self.editor = editor
+        editor.connect('remove-widget', self.editor_closed)
+
+    def editor_closed(self, editor):
+        if self.editor is editor:
+            self.editor = None
+
+    def edited(self, renderer, path, text, column):
+        self.model[path][column] = text.strip()
+
+    def update_entry(self, *_):
+        if self.task is not None or self.molecule is None:
+            return
+        if self.editor is not None:
+            editor = self.editor
+            editor.editing_done()
+            editor.remove_widget()
+        model, iterator = self.tree.get_selection().get_selected()
+        if iterator is None:
+            return
+        row = model[iterator]
+        charge, spin = self.charge.get_text().strip(), self.multiplicity.get_text().strip()
+        if self.molecule.path is None:
+            charge, spin = charge or '0', spin or '1'
+        try:
+            updated = update_xyz(self.folder, self.molecule, row[0], row[1],
+                                 charge, spin, self.lengths())
+        except FileExistsError:
+            self.status.set_text(tr('File already exists. Choose another name.'))
+            return
+        except (ValueError, OSError) as error:
+            self.status.set_text(tr(str(error)))
+            return
+        if self.molecule is self.generated:
+            self.generated = None
+        self.molecule = updated
+        self.refresh()
+        self.load_selection()
+        if self.molecule is not None:
+            _, selected = self.tree.get_selection().get_selected()
+            self.tree.scroll_to_cell(self.model.get_path(selected))
+        self.status.set_text(tr('Saved in %s: %s') % (self.folder, updated.path.name))
+
     def refresh(self,*args):
         if self.task is not None:return
         old=self.molecule
@@ -81,12 +144,12 @@ class GasPhasePage(Gtk.Box):
             rows=scan_library(self.folder)
             for path,molecule,error in rows:
                 status=error or ('Ready' if molecule.charge is not None and molecule.multiplicity is not None else 'Confirm charge / multiplicity')
-                iterator=self.model.append([path.name,molecule.name if molecule else '',len(molecule.symbols) if molecule else 0,status,molecule])
+                iterator=self.model.append([path.name,molecule.name if molecule else '',len(molecule.symbols) if molecule else 0,status,molecule,molecule is not None])
                 if old and path==old.path:restore=iterator
             self.status.set_text('Select a molecule. One XYZ frame per file; coordinates in Å.' if rows else 'No XYZ files found. Add files to the library folder, then Refresh.')
         except OSError as error:self.status.set_text(str(error))
         if self.generated is not None:
-            iterator=self.model.append(['[SMILES]',self.generated.name,len(self.generated.symbols),'Optimized initial geometry',self.generated])
+            iterator=self.model.append(['[SMILES]',self.generated.name,len(self.generated.symbols),'Optimized initial geometry',self.generated,True])
             if old==self.generated:restore=iterator
         if restore is not None:
             current=self.model[restore][4]
@@ -107,6 +170,7 @@ class GasPhasePage(Gtk.Box):
         molecule=model[iterator][4] if iterator is not None else None
         self.molecule=molecule
         self.preview_panel.clear()
+        self.update_button.set_sensitive(molecule is not None)
         self.preview_button.set_sensitive(molecule is not None)
         self.save_button.set_sensitive(molecule is not None)
         self.generate_button.set_sensitive(molecule is not None)
@@ -123,7 +187,7 @@ class GasPhasePage(Gtk.Box):
         if molecule.path is None:
             charge,multiplicity=getattr(self,'_smiles_settings',('0','1'))
             self.charge.set_text(charge);self.multiplicity.set_text(multiplicity)
-        for widget,length in zip(self.cell,suggested_cell(molecule)):widget.set_text(str(length))
+        for widget,length in zip(self.cell,molecule.cell or suggested_cell(molecule)):widget.set_text(str(length))
         try:
             self.preview_panel.load(self.model_poscar())
         except Exception as error:
@@ -191,6 +255,7 @@ class GasPhasePage(Gtk.Box):
         for widget in (self.build_button,self.smiles_entry,self.tree,self.refresh_button,
                        self.charge,self.multiplicity,*self.cell):widget.set_sensitive(not busy)
         self.cancel_button.set_sensitive(busy)
+        self.update_button.set_sensitive(not busy and self.molecule is not None)
         self.preview_button.set_sensitive(not busy and self.molecule is not None)
         self.save_button.set_sensitive(not busy and self.molecule is not None)
         self.generate_button.set_sensitive(not busy and self.molecule is not None)

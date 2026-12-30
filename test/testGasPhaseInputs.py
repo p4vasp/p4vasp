@@ -1,10 +1,12 @@
 """XYZ diagnostics, geometry retention, spin/charge and export safety."""
 from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
+from dataclasses import replace
 import math
 import tempfile
 import unittest
-from p4vasp.gas_phase_inputs import read_xyz, scan_library, suggested_cell, poscar, input_contents, write_inputs
+from p4vasp.gas_phase_inputs import update_xyz, library_path, read_xyz, scan_library, suggested_cell, poscar, input_contents, write_inputs
 from p4vasp.incar_generator import parse_custom
 from p4vasp.Structure import Structure
 
@@ -26,6 +28,43 @@ class GasInputs(unittest.TestCase):
         root=Path(__file__).resolve().parents[1]/'data/models/gas_phase'
         self.assertEqual(len(scan_library(root)),2)
         self.assertEqual(read_xyz(root/'oxygen_triplet.xyz').multiplicity,3)
+
+    def test_update_and_rename(self):
+        generated=replace(self.molecule, path=None, provenance="SMILES=C=C; test 'quoted'")
+        cell=(23.,16.,15.)
+        saved=update_xyz(self.root, generated, 'ethyl', "Ethanol's 乙醇", '-1', '2', cell)
+        self.assertEqual(saved.path, self.root/'ethyl.xyz')
+        self.assertEqual(saved, replace(generated, path=saved.path, name="Ethanol's 乙醇",
+                                        charge=-1,multiplicity=2,cell=cell))
+        again=update_xyz(self.root, saved, 'ethyl.xyz', 'A', 1, 3, cell)
+        renamed=update_xyz(self.root, again, 'new.XYZ', 'B', 0, 1, cell)
+        self.assertFalse(saved.path.exists())
+        self.assertEqual(read_xyz(self.root/'new.XYZ'),renamed)
+        self.assertEqual(renamed.positions,self.molecule.positions)
+
+    def test_update_rejects_collisions_and_invalid_edits(self):
+        original = self.path.read_bytes()
+        (self.root/'taken.xyz').write_text('keep')
+        for filename in ('../escape', 'taken.xyz', 'CON'):
+            with self.assertRaises((ValueError, FileExistsError)):
+                update_xyz(self.root,self.molecule,filename,'M',0,1,(23,14,15))
+        for name,spin in [('',1),('one\ntwo',1),('bad',0)]:
+            with self.assertRaises(ValueError):
+                update_xyz(self.root,self.molecule,'complex.xyz',name,0,spin,(23,14,15))
+        self.assertEqual(self.path.read_bytes(),original)
+        self.assertEqual((self.root/'taken.xyz').read_text(),'keep')
+        self.path.write_text('1\nchanged\nHe 0 0 0\n')
+        with self.assertRaisesRegex(ValueError,'changed'):
+            update_xyz(self.root,self.molecule,'new.xyz','M',0,1,(23,14,15))
+        self.assertFalse((self.root/'new.xyz').exists())
+
+    def test_seed_personal_library_only_once(self):
+        with patch.object(Path,'home',return_value=self.root), patch('p4vasp.gas_phase_inputs.p4vasp.p4vasp_home',str(Path(__file__).resolve().parents[1])):
+            entries=scan_library()
+            water=next(molecule for path,molecule,_ in entries if path.name=='water.xyz')
+            self.assertEqual(water.path.parent,library_path())
+            update_xyz(library_path(),water,'water2','Edited',0,1,(15,16,17))
+            self.assertEqual({p.name for p,_,_ in scan_library()},{'water2.xyz','oxygen_triplet.xyz'})
 
     def test_line_diagnostics_and_partial_library_errors(self):
         cases=[('x\n\n',1),('2\n\nH 0 0 0',4),('1\nunits=bohr\nH 0 0 0',2),

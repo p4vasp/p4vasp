@@ -30,7 +30,7 @@ GTK 原生结构显示和图片导出均读取新资料。为让未知资料的�
 
 弹窗Save前仅为本次编辑，Cancel或关闭即丢弃；Reload重新读取已保存设置。元素及INCAR缓存需重启后应用，不自动重写当前结构或已生成输入。恢复个人设置前保留现有覆盖文件与备份，再恢复到对应用户覆盖路径并重启。
 
-本地气相 XYZ 库位于 `data/models/gas_phase/`，格式与操作见 [分子库说明](../models/gas_phase/README.md)。
+个人气相 XYZ 库位于 `~/.p4vasp/models/gas_phase/`，格式与操作见 [分子库说明](../models/gas_phase/README.md)。
 
 第 17 个入口为 [NIST-JANAF](https://janaf.nist.gov/)，提供 NIST-JANAF 热化学表（SRD 13）。
 

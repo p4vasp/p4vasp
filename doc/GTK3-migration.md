@@ -659,6 +659,10 @@ Fourteen headless export tests pass. No native rebuild is necessary for the Pyth
 default change; no macOS/Windows acceptance or new EXE build was performed.
 
 
+### Gas library edits (2026-12-29)
+
+The lazy GasPhasePage binds editable File and Name cells to valid rows. Update commits the active editor and writes the selected XYZ to `~/.p4vasp/models/gas_phase/`, seeded once from the installation. Run `test/testGasLibraryGtk.py` with GTK and the RDKit worker for the offscreen edit and reopen check.
+
 ### ASE Surface page (2026-11-22)
 
 ModelsApplet uses models.glade through the GTK3 adapter. Gas, Bulk and Surface

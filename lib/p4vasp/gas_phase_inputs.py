@@ -6,11 +6,13 @@ import math
 from pathlib import Path
 import re
 import shlex
+import shutil
+import tempfile
 from typing import Optional
 import p4vasp
 from p4vasp.element_data import SYMBOLS
 from p4vasp.incar_generator import generate_incar, load_presets
-from p4vasp.single_atom_inputs import write_contents
+from p4vasp.single_atom_inputs import destination, write_contents
 
 
 @dataclass(frozen=True)
@@ -22,10 +24,25 @@ class Molecule:
     charge: object = None
     multiplicity: object = None
     provenance: str = ""
+    cell: Optional[tuple] = None
 
 
 def library_path():
-    return Path(p4vasp.p4vasp_home)/'data/models/gas_phase'
+    return Path.home()/'.p4vasp/models/gas_phase'
+
+
+def seed_library(folder):
+    """Copy existing XYZ files once, keeping the installation read-only."""
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    source = Path(p4vasp.p4vasp_home)/'data/models/gas_phase'
+    with tempfile.TemporaryDirectory(dir=folder.parent) as temporary:
+        staging = Path(temporary)/'gas_phase'
+        staging.mkdir()
+        for path in source.iterdir():
+            if path.is_file() and path.suffix.lower() == '.xyz':
+                shutil.copyfile(path, staging/path.name)
+        if not folder.exists():
+            staging.rename(folder)
 
 
 def integer(value, title, minimum=None):
@@ -50,8 +67,8 @@ def read_xyz(path):
         try:
             for token in shlex.split(lines[1]):
                 key,sep,value=token.partition('=')
-                if not sep or key not in ('name','charge','multiplicity','units') or key in metadata:
-                    raise ValueError('Use unique name, charge, multiplicity, units key=value fields.')
+                if not sep or key not in ('name','charge','multiplicity','units','cell','provenance') or key in metadata:
+                    raise ValueError('Use unique name, charge, multiplicity, units, cell, provenance key=value fields.')
                 metadata[key]=value
         except ValueError as error: fail(2,str(error))
     if metadata.get('units','angstrom').lower()!='angstrom': fail(2,'Coordinates must use units=angstrom.')
@@ -73,11 +90,22 @@ def read_xyz(path):
     for index,line in enumerate(lines[count+2:],count+3):
         if line.strip(): fail(index,'Only one XYZ frame per file is supported.')
     name=metadata.get('name') or (lines[1].strip() if not metadata else '') or path.stem
-    return Molecule(path,name,tuple(symbols),tuple(positions),charge,multiplicity)
+    cell = None
+    if 'cell' in metadata:
+        try:
+            cell = tuple(float(n) for n in metadata['cell'].split(','))
+        except ValueError:
+            fail(2, 'Invalid cell lengths.')
+        if len(cell) != 3 or not all(math.isfinite(n) and n > 0 for n in cell):
+            fail(2, 'Invalid cell lengths.')
+    return Molecule(path,name,tuple(symbols),tuple(positions),charge,multiplicity,
+                    metadata.get('provenance', ''), cell)
 
 
 def scan_library(folder=None):
     folder=Path(folder) if folder is not None else library_path()
+    if folder == library_path() and not folder.exists():
+        seed_library(folder)
     results=[]
     for path in sorted(folder.iterdir(),key=lambda item:item.name.casefold()):
         if path.is_file() and path.suffix.lower()=='.xyz':
@@ -142,3 +170,49 @@ def check_source(molecule):
 def write_inputs(molecule, charge, multiplicity, cell, parent, name):
     check_source(molecule)
     return write_contents(input_contents(molecule,charge,multiplicity,cell),parent,name)
+
+
+def update_xyz(folder, molecule, filename, name, charge, multiplicity, cell):
+    """Commit an edited XYZ entry without overwriting a different molecule."""
+    folder = Path(folder)
+    filename, name = filename.strip(), name.strip()
+    if not name or len(name.splitlines()) != 1 or '\x00' in name:
+        raise ValueError('Enter a molecule name.')
+    if not filename or filename == '[SMILES]':
+        filename = re.sub(r'[^\w.-]+', '_', name).strip('._') or 'molecule'
+    if not filename.lower().endswith('.xyz'):
+        filename += '.xyz'
+    target = destination(folder, filename)
+    old = molecule.path
+    if old is not None and (old.parent.absolute() != folder.absolute() or old.is_symlink()):
+        raise ValueError('Choose a regular XYZ file in the library.')
+    check_source(molecule)
+    poscar(molecule, cell)  # Validate the same box used by Preview and Save.
+    metadata = ['name=' + shlex.quote(name), 'units=angstrom',
+                'cell=' + ','.join(map(str, cell))]
+    if str(charge).strip():
+        metadata.append('charge=%d' % integer(charge, 'Charge'))
+    if str(multiplicity).strip():
+        metadata.append('multiplicity=%d' % integer(multiplicity, 'Multiplicity', 1))
+    if molecule.provenance:
+        metadata.append('provenance=' + shlex.quote(molecule.provenance))
+    lines = [str(len(molecule.symbols)), ' '.join(metadata)]
+    lines.extend(symbol+' '+' '.join(map(str, xyz))
+                 for symbol, xyz in zip(molecule.symbols, molecule.positions))
+    with tempfile.TemporaryDirectory(dir=folder) as temporary:
+        staged = Path(temporary)/'entry.xyz'
+        staged.write_text('\n'.join(lines)+'\n', encoding='utf-8')
+        read_xyz(staged)
+        check_source(molecule)
+        if old is not None and old.absolute() == target:
+            staged.replace(target)
+        else:
+            target.touch(exist_ok=False)
+            try:
+                staged.replace(target)
+                if old is not None:
+                    old.unlink()
+            except OSError:
+                target.unlink(missing_ok=True)
+                raise
+    return read_xyz(target)

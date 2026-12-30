@@ -638,7 +638,7 @@ INCAR 复用当前 **INCAR generator** 的全部 Standard 基础预设，覆盖 
 
 ### 气相 XYZ 本地分子库
 
-把单构型 `.xyz` 文件放到仓库的 **`data/models/gas_phase/`**，然后打开 **Models → gas phase**。进入页面会自动扫描，页面已打开时点击 **Refresh**。**Open library folder** 可打开实际目录；页面也显示其完整路径。内置 water、oxygen_triplet 两个格式示例，可复制后修改。
+首次使用时自动复制安装目录中的 XYZ 文件。把新增的单构型 `.xyz` 文件放到个人库 **`~/.p4vasp/models/gas_phase/`**，然后打开 **Models → gas phase**。进入页面会自动扫描，页面已打开时点击 **Refresh**。**Open library folder** 可打开实际目录；页面也显示其完整路径。内置 water、oxygen_triplet 两个格式示例，可复制后修改。
 
 统一格式示例：
 
@@ -664,7 +664,9 @@ INCAR 以内部 Standard 预设为基础，设置 `ISPIN=2`、`ISMEAR=0`、`SIGM
 
 在 gas phase 的 **SMILES** 栏输入例如 `CCO`，点击 **Build 3D + optimize**。生成时补氢，用 ETKDGv3 生成候选、MMFF94s／UFF 初步优化并选已收敛候选中力场能量最低的一份，在右侧自动显示三维预览。列表显示 `[SMILES]`；随后继续用 Preview 3D／Generate inputs，输出文件沿用现有气相流程。
 
-Build 3D 的计算Charge默认0，Multiplicity默认1；留空时也使用0/1，用户可修改，重新构建保留已填值。这是可编辑的计算初值，不由RDKit推断自旋，也不自动用SMILES形式电荷覆盖用户设置。结构只是力场初始几何，不是 DFT 结果；盐、多片段及金属等继续导入 XYZ。生成结构只暂存当前页面，离开 Models 前需导出 POSCAR；不会自动写入原 XYZ 库。
+Build 3D 的计算Charge默认0，Multiplicity默认1；留空时也使用0/1，用户可修改，重新构建保留已填值。这是可编辑的计算初值，不由RDKit推断自旋，也不自动用SMILES形式电荷覆盖用户设置。结构只是力场初始几何，不是 DFT 结果；盐、多片段及金属等继续导入 XYZ。生成结构暂存当前页面。
+
+双击 **File** 或 **Name** 修改文件名或分子名称，核对电荷、多重度和晶胞尺寸后，点击列表右下角的 **Update**。这会保存所选行的 XYZ 文件，修改文件名会重命名原文件。保留 `[SMILES]` 时自动按分子名称生成文件名，遇到重名请另取文件名。请在刷新或切换页面前更新。下次打开可重新选择已保存的分子。**Save** 单独用于导出 POSCAR。
 
 本机可选依赖已装入独立 `.venv-science`；其他设备需执行 `bash install/install-science.sh`，或设置 P4VASP_SMILES_PYTHON 指向装有 RDKit 的 Python。生成任务可取消、60 秒超时终止，不启动常驻计算进程。完整方法、支持范围、依赖与测试说明见 [SMILES 气相建模](smiles-gas-phase-zh.md)。
 
