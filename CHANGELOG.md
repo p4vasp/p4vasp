@@ -30,6 +30,15 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.30.0] - 2026-12-29
+
+- VASP and MLIP now support **Allow restart (back up first)** for one run. Backups go into separate timestamped folders under the simulation directory’s `p4vasp_backups/`. A failed backup stops the launch. VASP keeps the current POSCAR and MLIP starts from the selected frame.
+- Gas, Bulk and Surface show interactive 3D previews inside the builder. Use **Preview 3D** to refit the view.
+- Choose **New folder** in the folder browser or file save dialog to create and enter a directory before saving.
+- VASP 和 MLIP 新增 **允许重启（先备份）**，仅对本次运行有效。备份按时间分别存入计算目录的 `p4vasp_backups/`，备份失败时不会启动。VASP 使用当前 POSCAR，MLIP 从选中的结构帧开始。
+- 气相、晶体和表面建模页内嵌交互式三维预览，点击 **Preview 3D** 可重新取景。
+- 在目录选择或文件保存窗口点击 **新建文件夹**，即可创建并进入新目录。
+
 ## [1.29.0] - 2026-12-29
 
 - The VASP settings panel stays clear of the sidebar when you resize the window or drag the divider. Hover over a path to see it in full.
