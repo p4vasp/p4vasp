@@ -1,10 +1,14 @@
 # p4vasp maintenance memory
 
-2026-12-29 • [Release 1.30.0](update_history/update_2026_12_29.md#release-1300). One branch push approved for the three local updates through 7f7145d and release metadata. 27 tests, catalogs and CLI passed. Verify Windows workflow and release assets after push. Further pushes require fresh approval.
+## Current checkpoint · 2026-12-29 · p4vasp 1.30.0
 
-2026-12-29 • [Embedded model previews and New folder](update_history/update_2026_12_29.md#embedded-model-previews-and-new-folder). ModelsApplet uses in-page Gas, Surface and Bulk views. FolderDialog and compact saves support directory creation. macOS offscreen checks with RDKit/ASE and 13 input tests passed. Modal desktop interactions and Windows pending. Included in the approved 1.30.0 update.
+Approved push completed on `origin/p4vasp-py3` at [b1b0e12](https://github.com/p4vasp/p4vasp/commit/b1b0e125272f0bc7f21ae9bd10b857f98635a587). Includes simulation-local restart backups, embedded model previews and New folder. macOS release checks passed (27 tests, translations, CLI and diff). [Windows workflow 52647819432](https://github.com/p4vasp/p4vasp/actions/runs/52647819432) passed both jobs. Tag v1.30.0 resolves to b1b0e12. Published ZIP digest matches the checksum. [Release evidence](update_history/update_2026_12_29.md#release-1300). Further pushes require fresh explicit approval.
 
-2026-12-29 • [VASP and MLIP restart backups](update_history/update_2026_12_29.md#restart-backups). Both runners use [simulation-local backups](update_history/update_2026_12_29.md#simulation-local-backups) under p4vasp_backups/ via run_backup.py. MLIP prompts when no source directory is available. Offscreen reruns and nine launcher tests passed after the path change. macOS 14 tests and three offscreen checks passed, including copy failures, fake VASP and ASE EMT. Real VASP/MPI, production MLIPs and Windows unverified. Included in the approved 1.30.0 update.
+## Recent changes
+
+2026-12-29 • [Embedded model previews and New folder](update_history/update_2026_12_29.md#embedded-model-previews-and-new-folder). ModelsApplet uses in-page Gas, Surface and Bulk views. FolderDialog and compact saves support directory creation. macOS offscreen checks with RDKit/ASE and 13 input tests passed. Windows CI passed. Manual desktop dialog checks pending. Included in the approved 1.30.0 update.
+
+2026-12-29 • [VASP and MLIP restart backups](update_history/update_2026_12_29.md#restart-backups). Both runners use [simulation-local backups](update_history/update_2026_12_29.md#simulation-local-backups) under p4vasp_backups/ via run_backup.py. MLIP prompts when no source directory is available. Offscreen reruns and nine launcher tests passed after the path change. macOS 14 tests and three offscreen checks passed, including copy failures, fake VASP and ASE EMT. Windows packaging passed. Real VASP/MPI and production MLIPs remain unverified. Included in the approved 1.30.0 update.
 
 2026-12-29 • [VASP panel and MPI detection](update_history/update_2026_12_29.md) on macOS. Fixed sidebar clipping and launcher-dependent fields. Eight core tests and offscreen runner/Tips passed with stand-ins. Real VASP and MPI pending. User approved one push for 1.29.0. Windows release verified per local/release-verification-v1.29.0 (run 52535009015). Further pushes require fresh approval.
 
