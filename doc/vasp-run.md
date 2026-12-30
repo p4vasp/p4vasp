@@ -15,6 +15,22 @@ Open **Settings → General → VASP** to review both paths. **Auto** searches a
 
 桌面版和集群版安装时会自动查找 VASP 和 MPI，并将缺失的路径保存到 `~/.p4vasp/vasp-run.json`。Windows 便携版首次启动时若没有该配置文件，也会自动检测。已有路径、计算目录、版本类型、进程数和线程数会保留。未找到的程序留空，不影响安装。打开 **设置 → 常规 → VASP**，点击 **自动** 重新检测或 **浏览** 手动选择，再点击 **保存**。请确认 MPI 与 VASP 的编译环境兼容。在集群上请先加载对应模块。
 
+## Linux VASP in WSL / WSL 中运行 Linux 版 VASP
+
+For an executable Bash launcher named `run-vasp` or `run-vasp.sh` that accepts a variant and a process count, select the script itself in **VASP executable**. Choose the variant and number of processes, then click **Check inputs**. For example, Gamma only and four processes produce `/path/to/run-vasp gam 4`. The launcher must set up its own MPI and run in the selected calculation folder. p4vasp sets one OpenMP and MKL thread per process, hides the separate MPI and thread controls, and passes no additional MPI prefix. Select the script explicitly. p4vasp does not run scripts just because they appear in a calculation folder.
+
+For direct Linux executable launches with Intel MPI under `/opt/intel/oneapi/mpi`, p4vasp initializes the child using `/opt/intel/oneapi/setvars.sh --force` when available and the Intel environment is incomplete. This also applies to serial builds with `intel` in the path. For other Intel layouts the launcher looks for existing runtime directories under MKLROOT, I_MPI_ROOT and oneAPI roots. Existing library paths take priority in this fallback.
+
+If the log says `libmkl_intel_lp64.so.3: cannot open shared object file`, close p4vasp and try the following in the WSL shell. See [Intel oneMKL environment setup](https://www.intel.com/content/www/us/en/docs/onemkl/developer-guide-linux/2026-2/setting-environment-variables.html).
+
+```bash
+source /opt/intel/oneapi/setvars.sh --force && p4v
+```
+
+If the error persists, check the required shared libraries for your trusted executable with `ldd /path/to/vasp_gam | grep 'not found'`. Load or install the runtime matching that build. A different library version may be incompatible.
+
+在 WSL 中使用 Linux 版 VASP 时，如果已有接受版本和进程数的 `run-vasp` 或 `run-vasp.sh` 可执行脚本，请在 **VASP 可执行文件** 一栏直接选择该脚本。选择 Gamma 和 4 个进程后，点击 **检查输入** 应看到 `run-vasp gam 4`。脚本负责加载 oneAPI 和启动 MPI。程序隐藏单独的 MPI 和线程设置，避免重复启动 MPI。若缺少 MKL 库，请在同一 WSL 终端加载匹配的 oneAPI 环境后启动 p4v。
+
 ## Windows launcher / Windows 启动器
 
 1. Select your installed **Run-VASP.cmd**, or click **Detect VASP**. Detection checks PATH and the common `VASP-build/VASP-*-Win64` folder under the current user's Local AppData. Browse to another installation if detection fails.

@@ -74,6 +74,81 @@ class VaspRunTest(unittest.TestCase):
         with patch.dict(os.environ, env, clear=True), patch.object(run, 'WINDOWS', True):
             self.assertEqual(run.configure_launchers(), {'program':str(launcher), 'mpi':str(mpi)})
 
+    def test_wsl_intel_runtime(self):
+        oneapi = self.root/'intel/oneapi'
+        mpi = oneapi/'mpi/latest/bin/mpiexec'
+        mkl = oneapi/'mkl/latest/lib/intel64'
+        compiler = oneapi/'compiler/latest/lib'
+        build = self.root/'opt/vasp/vasp.6.6.1_vtst_intel/bin'
+        for path in (mpi, mkl/'libmkl_intel_lp64.so.3', compiler/'libiomp5.so',
+                     build/'vasp_std', build/'vasp_gam'):
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.touch()
+            path.chmod(0o755)
+        settings = dict(self.settings, program=str(build/'vasp_std'), variant='gam',
+                        ranks=4, mpi=str(mpi))
+        with patch.object(sys, 'platform', 'linux'), patch.object(run, 'ONEAPI_SETUP', oneapi/'setvars.sh'), patch.dict(os.environ,
+                {'PATH': '', 'LD_LIBRARY_PATH':'/existing'}, clear=True):
+            self.assertEqual(run.detect_program(), str(build/'vasp_std'))
+            _, argv, env = run.preflight(self.folder, settings)
+            self.assertEqual(argv,[str(mpi),'-n','4',str(build/'vasp_gam')])
+            self.assertEqual(env['LD_LIBRARY_PATH'].split(':'), ['/existing',str(mkl),str(compiler)])
+            self.assertEqual(os.environ['LD_LIBRARY_PATH'], '/existing')
+            os.environ['MKLROOT'] = str(mkl.parents[1])
+            os.environ['LD_LIBRARY_PATH'] = str(mkl)
+            _, serial = run.command(dict(settings,ranks=1),self.folder)
+            self.assertEqual(serial['LD_LIBRARY_PATH'].split(':').count(str(mkl)),1)
+            self.assertIn(str(mkl),serial['LD_LIBRARY_PATH'])
+        with patch.object(sys, 'platform', 'linux'), patch.dict(os.environ, {}, clear=True):
+            _, env = run.command(self.settings,self.folder)
+            self.assertNotIn('LD_LIBRARY_PATH',env)
+
+    def test_script_launches_its_own_mpi(self):
+        launcher = self.root/'tools with spaces/run-vasp'
+        launcher.parent.mkdir()
+        launcher.write_text('#!/bin/bash\necho "$# $1 $2 $OMP_NUM_THREADS $MKL_NUM_THREADS"\n')
+        launcher.chmod(0o755)
+        settings = dict(self.settings, program=str(launcher), mpi='/unavailable/mpiexec', ranks=4, variant='gam')
+        with patch.object(run, 'detect_mpi', side_effect=AssertionError('nested MPI')):
+            job = run.RunSession()
+            job.start(self.folder, settings)
+            self.assertEqual(job.process.wait(timeout=5), 0)
+            self.assertEqual(job.tail().strip(), '2 gam 4 1 1')
+            self.assertEqual(job.details['command'], [str(launcher), 'gam', '4'])
+            job.poll()
+            for variant in ('std','gam','ncl'):
+                argv, _ = run.command(dict(settings, variant=variant, ranks=1), self.folder)
+                self.assertEqual(argv, [str(launcher),variant,'1'])
+
+    def test_oneapi_setup_before_intel_mpi(self):
+        root = self.root/'oneapi space'
+        mpi = root/'mpi/latest/bin/mpiexec'
+        mpi.parent.mkdir(parents=True)
+        mpi.write_text('#!/bin/bash\nprintf "%s\\n" "$MKLROOT" "$@"\n')
+        mpi.chmod(0o755)
+        setup = root/'setvars.sh'
+        setup.write_text('[[ $# == 1 && $1 == --force ]] || return 1\nexport MKLROOT=loaded\nset --\n')
+        program = self.root/'build $space; test/vasp_gam'
+        program.parent.mkdir()
+        program.touch()
+        program.chmod(0o755)
+        settings = dict(self.settings, program=str(program), variant='gam', ranks=4, mpi=str(mpi))
+        with patch.object(sys,'platform','linux'), patch.object(run,'ONEAPI_SETUP',setup), patch.dict(os.environ,{},clear=True):
+            job = run.RunSession()
+            job.start(self.folder, settings)
+            self.assertEqual(job.process.wait(timeout=5),0)
+            self.assertEqual(job.tail().splitlines(),['loaded','-n','4',str(program)])
+            self.assertNotIn('MKLROOT',os.environ)
+            job.poll()
+            setup.write_text('return 1\n')
+            job.start(self.folder, settings)
+            self.assertEqual(job.process.wait(timeout=5),1)
+            self.assertIn('oneAPI setup failed',job.tail())
+            job.poll()
+            with patch.dict(os.environ, SETVARS_COMPLETED='1', MKLROOT=str(root/'mkl/latest'), I_MPI_ROOT=str(mpi.parents[1])):
+                argv,_ = run.command(settings,self.folder)
+                self.assertEqual(argv,[str(mpi),'-n','4',str(program)])
+
     def test_restart_backup(self):
         wave = self.folder/'WAVECAR'
         wave.write_bytes(b'old wave')

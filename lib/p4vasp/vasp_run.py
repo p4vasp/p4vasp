@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from datetime import datetime, timezone
 
@@ -121,7 +122,7 @@ def _program_candidates():
     local = _env_path('LOCALAPPDATA')
     if not WINDOWS:
         local = Path('/mnt/c/Users')/Path.home().name/'AppData/Local'
-        for root in (Path.home()/'opt', Path.home(), Path('/opt'), Path('/usr/local')):
+        for root in (Path.home()/'opt', Path.home()/'opt/vasp', Path.home(), Path('/opt'), Path('/usr/local')):
             for folder in sorted(root.glob('vasp*'), reverse=True):
                 if re.fullmatch(r'vasp([.-]\d[\w.-]*)?', folder.name, re.I):
                     for name in names:
@@ -200,6 +201,78 @@ def executable(value, fallback):
     return path
 
 
+ONEAPI_SETUP = Path('/opt/intel/oneapi/setvars.sh')
+# Keep all user-selected paths and arguments outside the shell source. A function
+# isolates setvars.sh from the launcher's positional parameters.
+_INTEL_EXEC = """setup_oneapi() { source "$1" --force >/dev/null; }
+setup_oneapi "$1" || { echo 'Intel oneAPI setup failed.' >&2; exit 1; }
+shift
+exec "$@"
+"""
+
+
+def linux_wrapper(path):
+    return not WINDOWS and Path(path).name in ('run-vasp', 'run-vasp.sh')
+
+
+def _native_command(env, program, mpi=None, ranks=1):
+    """Initialize Intel runtime libraries only in the Linux/WSL child."""
+    argv = [str(program)] if not mpi else [str(mpi), '-n', str(ranks), str(program)]
+    if not sys.platform.startswith('linux') or WINDOWS:
+        return argv, env
+    mkl = _env_path('MKLROOT')
+    root = _env_path('ONEAPI_ROOT')
+    mpi_root = _env_path('I_MPI_ROOT')
+    if mpi and mpi.parent.name == 'bin' and mpi.parent.parent.parent.name == 'mpi':
+        mpi_root = mpi.parent.parent
+    intel_mpi = mpi and ONEAPI_SETUP.parent/'mpi' in mpi.parents
+    intel_build = 'intel' in str(program).lower()
+    if not (mkl or root or mpi_root or intel_build):
+        return argv, env
+    initialized = all(env.get(key) for key in ('SETVARS_COMPLETED', 'I_MPI_ROOT', 'MKLROOT'))
+    if (intel_mpi or (not mpi and intel_build)) and not initialized and ONEAPI_SETUP.is_file():
+        env.setdefault('MKL_NUM_THREADS', env['OMP_NUM_THREADS'])
+        return ['/bin/bash', '-c', _INTEL_EXEC, 'p4vasp', str(ONEAPI_SETUP), *argv], env
+
+    roots = [root]
+    for component in (mkl, mpi_root):
+        if component and component.parent.name in ('mkl', 'mpi'):
+            roots.append(component.parent.parent)
+    roots.extend((Path('/opt/intel/oneapi'), Path.home()/'intel/oneapi'))
+    roots = list(dict.fromkeys(path for path in roots if path))
+    paths = env.get('LD_LIBRARY_PATH', '').split(':') if env.get('LD_LIBRARY_PATH') else []
+
+    def add_component(prefixes, layouts, pattern):
+        for prefix in prefixes:
+            if not prefix:
+                continue
+            found = False
+            for layout in layouts:
+                directory = prefix/layout
+                if ':' in str(directory) or not any(p.is_file() for p in directory.glob(pattern)):
+                    continue
+                found = True
+                if str(directory) not in paths:
+                    paths.append(str(directory))
+            if found:
+                return
+
+    add_component([mkl] + [base/'mkl/latest' for base in roots],
+                  ('lib', 'lib/intel64'), 'libmkl*.so*')
+    add_component([base/'compiler/latest' for base in roots],
+                  ('lib', 'linux/compiler/lib/intel64_lin', 'lib/intel64_lin'), 'libiomp5.so*')
+    if mpi_root:
+        add_component([mpi_root], ('lib', 'lib/release'), 'libmpi.so*')
+    if paths:
+        env['LD_LIBRARY_PATH'] = ':'.join(paths)
+    return argv, env
+
+
+def missing_runtime(output):
+    match = re.search(r'error while loading shared libraries:\s*(lib[\w.+-]+):', output)
+    return match.group(1) if match else None
+
+
 def command(settings, folder):
     variant = settings.get('variant', 'std')
     if variant not in VARIANTS:
@@ -208,6 +281,10 @@ def command(settings, folder):
     threads = integer(settings.get('threads', 1), 'Threads per process', 256)
     program = executable(settings.get('program') or detect_program(), 'vasp_std')
     env = dict(os.environ, OMP_NUM_THREADS=str(threads))
+    if linux_wrapper(program):
+        # The user's script initializes oneAPI and launches MPI itself.
+        env.update(OMP_NUM_THREADS='1', MKL_NUM_THREADS='1')
+        return [str(program), variant, str(ranks)], env
     if program.suffix.casefold() in ('.cmd', '.bat'):
         if program.name.casefold() != 'run-vasp.cmd':
             raise ValueError('Select Run-VASP.cmd, or a native VASP executable.')
@@ -237,12 +314,12 @@ def command(settings, folder):
     if WINDOWS and program.suffix.casefold() != '.exe':
         raise ValueError('Select Run-VASP.cmd or a native .exe.')
     if ranks == 1:
-        return [str(program)], env
+        return _native_command(env, program)
     selected = settings.get('mpi') or detect_mpi()
     if not selected:
         raise ValueError('Choose a compatible MPI executable or use one MPI process.')
     mpi = executable(selected, 'mpiexec')
-    return [str(mpi), '-n', str(ranks), str(program)], env
+    return _native_command(env, program, mpi, ranks)
 
 
 def incar_values(folder):

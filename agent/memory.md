@@ -1,8 +1,12 @@
 # p4vasp maintenance memory
 
-## Current checkpoint · 2026-12-29 · Windows model check
+## Current checkpoint · 2026-12-29 · WSL VASP launch
 
-[Windows verification fix](update_history/update_2026_12_29.md#windows-verification-fix) for 1.32.1. Tag v1.32.0 points to 967293c but its package failed before publication. The obsolete InputFolderDialog references have been replaced. User approved a source-only push of 1.32.1 with [skip ci]. No Windows build or tag requested. The packaged check remains pending until a future approved release.
+[WSL launch](update_history/update_2026_12_29.md#wsl-vasp-launch) supports explicit run-vasp scripts and Intel oneAPI setup. Tested locally with stand-ins and offscreen GTK. Real WSL, Intel libraries and packaged Windows remain unverified. GitHub still lists 1.31.0 as the latest Windows package. No push authorized for this change.
+
+## 2026-12-29 · Windows model check
+
+[Windows verification fix](update_history/update_2026_12_29.md#windows-verification-fix) for 1.32.1. Tag v1.32.0 points to 967293c but its package failed before publication. The obsolete InputFolderDialog references have been replaced. Source-only push 27da22e for 1.32.1 used [skip ci]. No Windows build or tag requested. The packaged check remains pending until a future approved release.
 
 ## 2026-12-29 · Release 1.32.0
 

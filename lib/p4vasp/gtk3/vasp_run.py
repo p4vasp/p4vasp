@@ -1,5 +1,6 @@
 """VASP sidebar: local settings, input checks, process output and structure preview."""
 from pathlib import Path, PureWindowsPath
+import os
 import shlex
 import threading
 
@@ -32,7 +33,8 @@ class VaspRunPage(Gtk.Paned):
         current = Gtk.Button(label='Use current structure folder')
         current.connect('clicked', self.use_current)
         self.fields.add(current)
-        self.program = self.path_row('VASP executable / Run-VASP.cmd', saved['program'] or runner.detect_program(), self.browse_program)
+        label = 'VASP executable / Run-VASP.cmd' if runner.WINDOWS else 'VASP executable / run-vasp'
+        self.program = self.path_row(label, saved['program'] or runner.detect_program(), self.browse_program)
         detect = Gtk.Button(label='Detect VASP')
         detect.connect('clicked', lambda *_: self.program.set_text(runner.detect_program()))
         self.fields.add(detect)
@@ -142,7 +144,8 @@ class VaspRunPage(Gtk.Paned):
         return field
 
     def wrapped(self):
-        return PureWindowsPath(self.program.get_text().strip()).name.casefold() == 'run-vasp.cmd'
+        program = self.program.get_text().strip()
+        return runner.linux_wrapper(program) or PureWindowsPath(program).name.casefold() == 'run-vasp.cmd'
 
     def update_launcher(self, *_):
         wrapped = self.wrapped()
@@ -150,7 +153,9 @@ class VaspRunPage(Gtk.Paned):
         self.thread_fields.set_visible(not wrapped)
         self.mpi_options.set_visible(parallel)
         self.launch_hint.set_visible(wrapped or parallel)
-        if wrapped:
+        if runner.linux_wrapper(self.program.get_text().strip()):
+            self.launch_hint.set_text(tr('run-vasp sets up MPI and uses one thread per process.'))
+        elif wrapped:
             self.launch_hint.set_text(tr('Run-VASP.cmd uses its own Intel MPI and one thread per process.'))
         elif parallel:
             detected = runner.detect_mpi()
@@ -228,9 +233,13 @@ class VaspRunPage(Gtk.Paned):
 
     def check_inputs(self, *_):
         try:
-            folder, argv, _env = runner.preflight(self.folder.get_text(), self.settings(), self.restart.get_active())
+            folder, argv, env = runner.preflight(self.folder.get_text(), self.settings(), self.restart.get_active())
             command = shlex.join(argv) if '-EncodedCommand' not in argv else (
                 self.program.get_text() + ' ' + self.variant.get_active_id() + ' ' + str(self.ranks.get_value_as_int()) + ' (Windows launcher)')
+            if argv[:2] == ['/bin/bash', '-c']:
+                command = 'source ' + shlex.quote(argv[4]) + ' --force && ' + shlex.join(argv[5:])
+            if env.get('LD_LIBRARY_PATH') != os.environ.get('LD_LIBRARY_PATH'):
+                command += '\nLD_LIBRARY_PATH=' + env['LD_LIBRARY_PATH']
             self.status.set_text('Input files and launcher found. Numerical settings have not been validated.\n' + command)
             self.preview(folder)
         except (ValueError, OSError, RuntimeError) as error:
@@ -326,8 +335,14 @@ class VaspRunPage(Gtk.Paned):
                 ended = (str(self.session.log), code)
                 if not running and self.reported_exit != ended:
                     self.reported_exit = ended
-                    self.status.set_text('VASP process finished. Inspect convergence in OUTCAR/OSZICAR.' if code == 0
-                                         else 'VASP exited with code ' + str(code) + '. See the output log.')
+                    missing = runner.missing_runtime(output) if code else None
+                    if missing and missing.startswith(('libmkl', 'libifcore', 'libiomp', 'libimf')):
+                        self.status.set_text(tr('Cannot load %s. Check the matching Intel runtime and start p4v from a oneAPI shell.') % missing)
+                    elif missing:
+                        self.status.set_text(tr('Cannot load %s. Check LD_LIBRARY_PATH before starting p4v.') % missing)
+                    else:
+                        self.status.set_text('VASP process finished. Inspect convergence in OUTCAR/OSZICAR.' if code == 0
+                                             else 'VASP exited with code ' + str(code) + '. See the output log.')
         except (OSError, ValueError):
             pass
         if self.session.restart_message is not None:

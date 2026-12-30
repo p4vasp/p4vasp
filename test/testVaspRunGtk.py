@@ -90,6 +90,11 @@ with tempfile.TemporaryDirectory() as temp, patch.object(Path, 'home', return_va
         page.mpi.set_text('/other/mpi')
         assert page.settings()['mpi'] == '/other/mpi'
         assert '/other/mpi' in page.launch_hint.get_text()
+        page.program.set_text(str(Path(temp)/'run-vasp'))
+        host.show_all(); pump()
+        assert not page.mpi_options.get_mapped() and not page.threads.get_mapped()
+        assert 'run-vasp' in page.launch_hint.get_text()
+        assert page.settings()['threads'] == 1 and not page.settings()['mpi']
         page.program.set_text(r'C:\VASP\Run-VASP.CMD')
         host.show_all(); pump()
         assert not page.mpi_options.get_mapped() and not page.threads.get_mapped()
@@ -114,6 +119,19 @@ with tempfile.TemporaryDirectory() as temp, patch.object(Path, 'home', return_va
     page.threads.set_value(1)
     page.set_position(400)
     host.set_size_request(1160, 900)
+    broken = Path(temp)/'vasp_gam'
+    broken.write_text('#!' + sys.executable + '\nprint("vasp_gam: error while loading shared libraries: '
+                      'libmkl_intel_lp64.so.3: cannot open shared object file: No such file or directory")\n'
+                      'raise SystemExit(127)\n')
+    broken.chmod(0o755)
+    page.program.set_text(str(broken))
+    page.variant.set_active_id('gam')
+    page.run_button.clicked()
+    pump(lambda: runner.SESSION.poll() == 127)
+    page.refresh()
+    assert 'libmkl_intel_lp64.so.3' in page.status.get_text() and 'oneAPI' in page.status.get_text()
+    page.program.set_text(str(exe))
+    page.variant.set_active_id('std')
     page.check.clicked(); pump()
     assert 'Input files and launcher found' in page.status.get_text()
     page.run_button.clicked()

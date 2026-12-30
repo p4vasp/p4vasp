@@ -30,6 +30,7 @@ frame.glade opens VaspRunApplet between MLIP and AI chat, using models.glade as
 a plain host. gtk3/vasp_run.py owns settings/log/preview widgets; vasp_run.py owns
 launch validation, the app-wide RunSession and its subprocess. Page destruction
 removes its timer/viewer but never stops the shared job. Stop writes STOPCAR.
+For Linux run-vasp wrappers the form hides MPI and threads, passing only variant and ranks. Test the stand-in script and oneAPI child setup with testVaspRun and the loader diagnostic with testVaspRunGtk.
 Windows Run-VASP.cmd uses the UTF-16LE encoded PowerShell route (WSL quoted
 cmd /c strings failed the stand-in test). Native executables use argv directly.
 Both horizontal panes must retain their minimum widths. A shrinking first pane can move the form under the toolbar. Launcher-specific controls use no-show-all to survive applet remapping.
