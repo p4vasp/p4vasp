@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • [Windows MACE help](update_history/update_2026_12_31.md#windows-mace-help) · Pending 1.36.0 includes local AI chat question/error routing and /help mace-windows in English and both Chinese catalogs. WSL offscreen chat passed. Native install untested. No push or build authorized.
+
 2026-12-31 • [DOS source](update_history/update_2026_12_31.md#dos-source) · Local 1.36.0 includes pending 1.35.1 fixes. Analysis defaults to same-job DOSCAR, with XML fallback and Source selector. WSL Broadway plotting, source changes, pymatgen and combined-band checks passed. Windows and macOS unverified. No push or build authorized.
 
 2026-12-31 • [Structures panel](update_history/update_2026_12_31.md#structures-panel) · Pending 1.35.1 groups POSCAR, CONTCAR and XDATCAR under each job path. Direct XML opens list nonempty siblings for loading on click. Private Broadway GTK checks passed. Windows packaging and Explorer testing pending, no push authorized.

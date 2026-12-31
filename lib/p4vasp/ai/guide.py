@@ -97,6 +97,13 @@ TOPICS = {
         'In the calculation folder containing POSCAR, run this to create POTCAR in the same species order. Existing files are protected.\np4v pp',
         'Alternatively, specify the species in POSCAR order, for example Cu then O. Use Cu_pv instead of Cu to request that variant.\np4v pp Cu O',
         'To generate with another library just once, replace PATH below. The saved default stays unchanged.\np4v pp --library PATH --poscar POSCAR'),
+    'mace-windows': (
+        'Install MACE on Windows',
+        'The Windows package needs a separate Python environment for MACE and PyTorch. In MLIP select MACE, expand Model Manager and click Check. If it passes, skip installation.',
+        'If Windows Python 3.12 is missing, run this in PowerShell, then restart p4vasp. A WSL installation cannot supply python.exe.\nwinget install -e --id Python.Python.3.12',
+        'In MLIP select MACE again and click Install. If the Python 3.12 field is empty, click Browse and select its python.exe. Keep the installation folder outside p4vasp. For CPU use, select CPU only and click Install.',
+        'After installation, click Check. If it passes, select your structure and click Start pre-relax. The installer saves the environment automatically.',
+        'Only set P4VASP_MACE_PYTHON if you already have a working MACE environment. It must point to that environment’s python.exe. A stale override disables Install. Remove it and restart p4vasp to use the installer.'),
     'mlip-manager': (
         'Model Manager',
         'In MLIP select a model and expand Model Manager. Click Check to detect an installation and check for updates. Use Install when missing, or Update when a supported newer version is available.',
@@ -205,6 +212,9 @@ def direct_topics(question, *, offline=False):
         return ['uma']
     if text in TOPICS and (offline or explicit):
         return [text]
+    # A pasted Windows launcher error is also a direct request for setup help.
+    if text == 'p4vasp_mace_python' or 'set p4vasp_mace_python to its python.exe' in text:
+        return ['mace-windows']
     if not (offline or explicit):
         if not re.search(r'^(?:please |can you (?:tell|show) me )?(?:how (?:do i|can i|to|do we|can we)|where (?:is|can i|do i))\b|^(?:what|which) (?:terminal |shell |cli )?command\b|如何|怎么|怎麼|怎样|怎樣|在哪|什么命令|什麼指令', text):
             return []
@@ -212,6 +222,10 @@ def direct_topics(question, *, offline=False):
         if re.search(r'\b(?:calculate|compute|analy[sz]e|converge|integrate|incar|kpoints|band gap|fermi)\b|计算(?!目录)|計算(?!目錄)|收敛|收斂|费米|費米|积分|積分', text):
             return []
 
+    if ('slurm' not in text and re.search(r'(?a:\bmace\b)', text)
+            and re.search(r'windows|win(?:10|11|32|64)|powershell|python\.exe', text)
+            and re.search(r'install|setup|set up|configure|安装|安裝|配置|設定', text)):
+        return ['mace-windows']
     if re.search(r'model manager|模型管理|(?:install|安装|安裝|配置).*(?:mlip|chgnet|mace|orb-v3|sevennet|mattersim|matris|alphanet|dpa|机器学习势|機器學習勢)', text) and 'slurm' not in text:
         return ['mlip-manager']
     if re.search(r'relax_(?:p4v|mlip)\.(?:json|traj)|contcar_p4v|(?:mlip|预优化|預優化).*(?:play|trajectory|回放|轨迹|軌跡)', text):

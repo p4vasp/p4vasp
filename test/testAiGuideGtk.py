@@ -31,6 +31,7 @@ with tempfile.TemporaryDirectory() as directory, patch.object(Path, 'home', retu
     chat = applet.assistant
     assert chat.entry.get_sensitive()
     for text, expected in [('How do I change the language?', 'Restart p4vasp'),
+                           ('How to install MACE on Windows?', 'winget install -e --id Python.Python.3.12'),
                            ('怎么切换深色主题？', '深色'),
                            ('How can I export my DOS as PNG and CSV?', 'python dos.py --save'),
                            ('怎么设置POTCAR路径？', 'p4v pp --library ~/.qrob/potcars'),
@@ -68,6 +69,7 @@ with tempfile.TemporaryDirectory() as directory, patch.object(Path, 'home', retu
     with patch('p4vasp.gtk3.ai_assistant.load_settings', return_value=AISettings(enabled=True, provider='ollama')):
         chat.refresh()
         for text, expected in [('How do I plot Cu d DOS?', 'Select d'),
+                               ('如何在 Windows 安装 MACE？', 'P4VASP_MACE_PYTHON'),
                                ('如何将DOS范围同步到分析面板？', 'Emin'),
                                ('How do I set the POTCAR repository?', 'p4v pp --library'),
                                ('How do I get the UMA license?', '.venv-fairchem/bin/hf auth login'),

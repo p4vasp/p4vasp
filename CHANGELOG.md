@@ -32,6 +32,8 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.36.0] - 2026-12-31
 
+- AI chat answers Windows MACE setup questions and the missing Python error locally. Use `/help mace-windows` for the steps.
+- AI chat 可离线解答 Windows 版 MACE 安装问题及缺少 Python 环境的报错。输入 `/help mace-windows` 查看步骤。
 - Analysis › DOS + bands prefers the current job's DOSCAR. The Source selector switches the plot, local DOS and pymatgen analysis to vasprun.xml when both files exist. Band eigenvalues still come from XML.
 - Analysis › DOS + bands 优先读取当前计算目录的 DOSCAR。两种文件同时存在时，可用 Source 切换到 vasprun.xml，绘图、局域态密度和 pymatgen 分析同步切换。能带本征值仍从 XML 读取。
 

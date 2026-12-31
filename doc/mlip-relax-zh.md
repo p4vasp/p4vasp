@@ -6,6 +6,8 @@
 
 > 力场能量不是 VASP 能量：只用优化后的结构，不要把力场能量与 VASP 能量混在同一张能量图里。最终结果仍以 VASP 为准。
 
+Windows 版安装 MACE 时，可在 **AI chat** 输入 `/help mace-windows`、询问“如何在 Windows 安装 MACE？”或粘贴包含 `P4VASP_MACE_PYTHON` 的原始报错。安装指南可离线查看，下载 Python 和模型包需要联网。
+
 ## 在 MLIP 页面选择输入结构
 
 **Structure** 下拉框列出已打开的体系。启动时的 **New structure** 是空体系名称。直接点击 **Open POSCAR** 选择 POSCAR 或 CONTCAR，也可以点击 **Choose folder** 选择计算目录。程序优先读取 POSCAR，仅在它不存在时读取 CONTCAR。请核对按钮下方的路径和右侧预览，再点击 **Start pre-relax**。

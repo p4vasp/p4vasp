@@ -93,6 +93,23 @@ class ToolTests(Folder):
                 for line in lines:
                     self.assertIn(line.splitlines()[0], strings)
 
+    def test_windows_mace_guide(self):
+        from p4vasp.ai.guide import direct_reply, direct_topics
+        from p4vasp.mlip_launcher import missing_message
+        from unittest.mock import patch
+        with patch('p4vasp.model_worker.bundled_worker', return_value='worker.exe'):
+            error = missing_message('mace')
+        for query in ('How to install MACE on Windows?', '/help mace-windows', error,
+                      '如何在Windows安装MACE？', 'Windows 上怎麼安裝 MACE？'):
+            for offline in (False, True):
+                answer = direct_reply(query, offline=offline)
+                self.assertIn('\nwinget install -e --id Python.Python.3.12\n', answer)
+                self.assertIn('P4VASP_MACE_PYTHON', answer)
+        self.assertIn('模型管理器', direct_reply('如何在Windows安装MACE？'))
+        self.assertIn('模型管理員', direct_reply('Windows 上怎麼安裝 MACE？'))
+        self.assertEqual(direct_topics('How do I install MACE on Linux?'), ['mlip-manager'])
+        self.assertIsNone(direct_reply('How do I calculate energy with MACE on Windows?'))
+
     def test_relaxation_guide(self):
         from p4vasp.ai.guide import direct_topics, direct_reply
         from p4vasp.mlip_models import PRESETS
