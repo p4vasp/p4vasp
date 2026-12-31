@@ -31,6 +31,7 @@
   "Stop after ionic step": "आयनिक चरण के बाद रोकें",
   "Open results in p4vasp": "परिणाम p4vasp में खोलें",
   "VASP output (last 64 KiB)": "VASP आउटपुट (अंतिम 64 KiB)",
+  "MLIP output (last 64 KiB)": "MLIP आउटपुट (अंतिम 64 KiB)",
   "Run a local VASP calculation using your installed executable and prepared input files.": "स्थापित VASP और तैयार इनपुट फ़ाइलों से स्थानीय गणना चलाएँ।",
   "Jobs continue when changing pages. Stop writes STOPCAR; VASP stops at the next ionic step. Output and a launch record remain in the calculation folder. VASP is not bundled.": "पृष्ठ बदलने पर गणना जारी रहती है। रोकने का बटन STOPCAR लिखता है और VASP अगले आयनिक चरण के बाद रुकता है। आउटपुट और रिकॉर्ड गणना फ़ोल्डर में रहते हैं। VASP अलग से चाहिए।",
   "MPI executable": "MPI लॉन्चर",

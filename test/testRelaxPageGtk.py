@@ -64,6 +64,19 @@ pump(2)
 mlip = frame.embedded_applet
 assert type(mlip).__name__ == 'MlipApplet'
 page = mlip.page
+
+def displayed():
+    buf = page.output.get_buffer()
+    return buf.get_text(*buf.get_bounds(), True)
+
+right = page.get_child2()
+assert right.get_orientation() == Gtk.Orientation.VERTICAL
+assert right.get_child1() is page.viewer and page.output.is_ancestor(right.get_child2())
+assert page.settings.is_ancestor(page.get_child1())
+assert page.viewer.get_mapped() and page.output.get_mapped()
+assert page.viewer.get_allocated_height() > 200 and page.output.get_allocated_height() > 60
+assert not page.output.get_editable()
+print('PASS MLIP split layout', page.viewer.get_allocated_height(), page.output.get_allocated_height())
 buttons = frame.xml.get_widget('astart p4vasp.applet.MlipApplet.MlipApplet').get_parent().get_children()
 mlip_button = frame.xml.get_widget('astart p4vasp.applet.MlipApplet.MlipApplet')
 assert frame.xml.get_widget('astart p4vasp.applet.HelpApplet.HelpApplet') is None
@@ -97,6 +110,11 @@ assert page.chosen_system().file == alternate
 page.source.set_active(page.systems.index(original))
 assert page.frame.get_sensitive() and page.chosen_system() is original
 assert page.frame.get_active_id() == 'shown'
+assert page.viewer.frames[0][1]['positions'][1][0] == 2.0
+page.frame.set_active_id('final')
+assert page.viewer.frames[0][1]['positions'][1][0] == 2.5
+page.frame.set_active_id('initial')
+assert page.viewer.frames[0][1]['positions'][1][0] == 2.0
 other = folder/'other'
 other.mkdir()
 (other/'CONTCAR').write_bytes(alternate.read_bytes())
@@ -126,6 +144,8 @@ if find_python('emt') is None:
     os._exit(0)
 page.build()
 assert page.task is not None and page.cancel_button.get_sensitive() and not page.build_button.get_sensitive()
+with patch.object(page.task, 'progress', return_value='BFGS: live step'):
+    assert page.tick('Running') and displayed() == 'BFGS: live step'
 assert pump(120, until=lambda: page.task is None), 'relaxation did not finish'
 assert page.result is not None, page.status.get_text()
 result = page.result
@@ -136,7 +156,8 @@ assert frames[0][0] == 'Before relaxation' and frames[-1][0].startswith('After r
 import numpy as np
 first, last = (np.array(frames[i][1]['positions']) for i in (0, -1))
 assert np.linalg.norm(last[1]-last[0]) > np.linalg.norm(first[1]-first[0])+0.1, 'atoms should move apart'
-assert 'Converged' in page.summary.get_text() and 'not VASP energies' in page.summary.get_text()
+assert 'BFGS:' in displayed() and 'Energy' in displayed() and 'fmax' in displayed(), displayed()
+assert 'Converged' in displayed() and 'not VASP energies' in displayed()
 assert page.save_button.get_sensitive()
 print('PASS real EMT pre-relax: steps in the viewer, summary, save enabled')
 
@@ -164,7 +185,7 @@ task = page.build()
 assert pump(120, until=lambda: page.task is None)
 assert task.backup.parent == folder/'p4vasp_backups', task.backup
 assert task.backup.name.startswith('mlip-')
-assert task.backup and str(task.backup) in page.summary.get_text(), page.status.get_text()
+assert task.backup and str(task.backup) in displayed(), page.status.get_text()
 assert not previous.exists() and not page.restart.get_active()
 assert (task.backup/'previous'/'relax_mlip.traj').read_bytes() == trajectory
 assert (task.backup/'POSCAR').read_text() == result['input_text']

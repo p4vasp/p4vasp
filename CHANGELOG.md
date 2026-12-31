@@ -32,6 +32,8 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.35.0] - 2026-12-31
 
+- MLIP now matches the VASP layout, with settings on the left, a structure preview above the live optimizer log on the right, and adjustable dividers.
+- MLIP 与 VASP 采用相同布局，左侧设置参数，右上预览结构，右下实时显示优化日志，可拖动分隔线调整大小。
 - MLIP can open a POSCAR file or a calculation folder directly and preview the selected input before relaxation.
 - MLIP 可直接选择 POSCAR 文件或计算目录，在预优化前预览输入结构。
 

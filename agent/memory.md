@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • [MLIP layout and output](update_history/update_2026_12_31.md#mlip-layout-and-output) · Same pending 1.35.0. Left settings, upper-right preview/playback, lower-right optimizer log via shared gtk3/calculation_output.py. WSL Broadway MLIP/VASP and ASE live-step checks passed. Windows build still held, no push authorized.
+
 2026-12-31 • [MLIP direct input](update_history/update_2026_12_31.md#mlip-direct-input) · Local 1.35.0 adds file/folder selection to gtk3/relax.py. WSL Broadway sidebar, EMT, presets, manager and release metadata checks passed. Other models and platforms unverified. No push or Windows build authorized.
 
 2026-12-31 • User approved a **source-only 1.34.1 push**, explicitly holding Windows packaging. [Procedure/evidence](update_history/update_2026_12_31.md#source-only-1341-push--仅推送源码): POTCAR fallback 0c54106 and agent records, [skip ci] follow-up, workflow unchanged. Remote fetched, metadata checks passed. Pushed at d5e833c; GitHub push-workflow/check-runs queries returned zero. Windows remains held; no dispatch/tag authorized. Post-push verification record stays local.

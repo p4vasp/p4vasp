@@ -8,6 +8,7 @@ from p4vasp import vasp_run as runner
 from p4vasp.i18n import tr
 from p4vasp.gtk3 import Gtk, GLib
 from p4vasp.gtk3.file_dialogs import CompactFileDialog, FolderDialog, entry, error_label
+from p4vasp.gtk3.calculation_output import CalculationOutput
 from p4vasp.gtk3.neb import NebViewer, parse_poscar
 
 
@@ -17,8 +18,6 @@ class VaspRunPage(Gtk.Paned):
         self.alive = True
         self.preview_stamp = None
         self.reported_exit = None
-        self.last_output = None
-        self.output_log = None
         self.session = runner.SESSION
         saved = runner.load_settings()
         if self.session.folder:
@@ -104,17 +103,9 @@ class VaspRunPage(Gtk.Paned):
         right.pack1(self.viewer, resize=True, shrink=True)
         logs = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         logs.add(Gtk.Label(label='VASP output (last 64 KiB)', xalign=0))
-        self.output = Gtk.TextView(editable=False, cursor_visible=True)
-        self.output.set_monospace(True)
-        self.output.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
-        log_scroll = Gtk.ScrolledWindow()
-        log_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        log_scroll.add(self.output)
-        self.log_adjustment = log_scroll.get_vadjustment()
-        self.follow_output = True
-        self.log_adjustment.connect('changed', self.scroll_to_latest)
-        self.log_adjustment.connect('value-changed', self.log_scrolled)
-        logs.pack_start(log_scroll, True, True, 0)
+        self.log_scroll = CalculationOutput()
+        self.output = self.log_scroll.output
+        logs.pack_start(self.log_scroll, True, True, 0)
         right.pack2(logs, resize=True, shrink=True)
         right.set_position(370)
         self.pack2(right, resize=True, shrink=False)
@@ -310,30 +301,6 @@ class VaspRunPage(Gtk.Paned):
             except (OSError, ValueError, IndexError, KeyError, TypeError):
                 continue  # VASP may still be writing CONTCAR; retain the last valid view.
 
-    def log_scrolled(self, adj):
-        self.follow_output = adj.get_upper() - adj.get_page_size() - adj.get_value() <= 2
-
-    def scroll_to_latest(self, adj):
-        # GTK can increase the range several times while laying out wrapped lines.
-        if self.follow_output:
-            adj.set_value(max(adj.get_lower(), adj.get_upper() - adj.get_page_size()))
-
-    def update_output(self, output):
-        new_log = self.output_log != self.session.log
-        # Hold the snapshot while reading, even when its lines have left the
-        # rolling 64 KiB window. The next poll catches up at the bottom.
-        if not new_log and (output == self.last_output or not self.follow_output):
-            return
-        buf = self.output.get_buffer()
-        if not new_log and self.last_output and output.startswith(self.last_output):
-            buf.insert(buf.get_end_iter(), output[len(self.last_output):])
-        else:
-            buf.set_text(output)
-        self.last_output = output
-        self.output_log = self.session.log
-        self.follow_output = True
-        self.scroll_to_latest(self.log_adjustment)
-
     def refresh(self):
         if not self.alive:
             return False
@@ -358,7 +325,7 @@ class VaspRunPage(Gtk.Paned):
                                       ('\n' + tr('Backup: %s') % self.session.details['backup']
                                        if self.session.details.get('backup') else ''))
                 output = self.session.tail()
-                self.update_output(output)
+                self.log_scroll.update_output(output, self.session.log)
                 ended = (str(self.session.log), code)
                 if not running and self.reported_exit != ended:
                     self.reported_exit = ended

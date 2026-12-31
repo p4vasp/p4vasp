@@ -31,6 +31,7 @@
   "Stop after ionic step": "Nach Ionenschritt stoppen",
   "Open results in p4vasp": "Ergebnisse in p4vasp öffnen",
   "VASP output (last 64 KiB)": "VASP-Ausgabe (letzte 64 KiB)",
+  "MLIP output (last 64 KiB)": "MLIP-Ausgabe (letzte 64 KiB)",
   "Run a local VASP calculation using your installed executable and prepared input files.": "Lokale Rechnung mit installiertem VASP und vorbereiteten Eingaben starten.",
   "Jobs continue when changing pages. Stop writes STOPCAR; VASP stops at the next ionic step. Output and a launch record remain in the calculation folder. VASP is not bundled.": "Beim Seitenwechsel läuft die Rechnung weiter. Stopp schreibt STOPCAR für einen Halt nach dem nächsten Ionenschritt. Ausgabe und Protokoll bleiben im Rechenordner. VASP ist separat erhältlich.",
   "MPI executable": "MPI-Programm",

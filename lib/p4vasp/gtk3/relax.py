@@ -18,6 +18,7 @@ from types import SimpleNamespace
 
 from p4vasp.gtk3 import Gtk, GLib
 from gi.repository import Pango
+from p4vasp.gtk3.calculation_output import CalculationOutput
 from p4vasp.gtk3.neb import NebViewer, parse_poscar
 from p4vasp.i18n import tr
 from p4vasp.mlip_models import CHECKPOINTS, PRESETS
@@ -89,7 +90,7 @@ class RelaxPage(Gtk.Paned):
         for key, label in FRAMES:
             self.frame.append(key, label)
         self.frame.set_active_id('shown')
-        self.frame.connect('changed', self.changed)
+        self.frame_handler = self.frame.connect('changed', self.preview_input)
         self.model = Gtk.ComboBoxText()
         for key, label in MODELS:
             self.model.append(key, label)
@@ -197,12 +198,18 @@ class RelaxPage(Gtk.Paned):
             actions.add(button)
         controls.pack_start(actions, False, False, 0)
 
-        self.summary = Gtk.Label(xalign=0, label='No result yet.')
-        self.summary.set_line_wrap(True); self.summary.set_selectable(True); self.summary.set_max_width_chars(60)
-        controls.pack_start(self.summary, False, False, 0)
+        logs = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        logs.set_border_width(6)
+        logs.pack_start(Gtk.Label(label=tr('MLIP output (last 64 KiB)'), xalign=0), False, False, 0)
+        self.log_scroll = CalculationOutput()
+        self.output = self.log_scroll.output
+        self.log_scroll.update_output(tr('No result yet.'), None)
+        logs.pack_start(self.log_scroll, True, True, 0)
         self.status = Gtk.Label(xalign=0, label='Uses the frame currently shown in this tab; atoms fixed in the POSCAR (F F F) stay in place.')
         self.status.set_line_wrap(True); self.status.set_max_width_chars(60)
-        controls.pack_start(self.status, False, False, 0)
+        self.status.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        self.status.set_selectable(True)
+        logs.pack_start(self.status, False, False, 0)
         self.install_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         self.install_caption = Gtk.Label(xalign=0)
         self.install_caption.set_line_wrap(True); self.install_caption.set_max_width_chars(60)
@@ -219,7 +226,11 @@ class RelaxPage(Gtk.Paned):
         self.viewer = NebViewer()
         self.viewer.set_border_width(6)
         self.pack1(left, resize=False, shrink=False)
-        self.pack2(self.viewer, resize=True, shrink=False)
+        right = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL)
+        right.pack1(self.viewer, resize=True, shrink=True)
+        right.pack2(logs, resize=True, shrink=True)
+        right.set_position(370)
+        self.pack2(right, resize=True, shrink=False)
         self.set_position(420)
 
         self.build_button.connect('clicked', self.build)
@@ -258,19 +269,31 @@ class RelaxPage(Gtk.Paned):
         local = self.local_input is not None and self.chosen_system() is self.local_input
         if local and self.frame.get_sensitive():
             self.previous_frame = self.frame.get_active_id()
-            self.frame.set_active_id('initial')
+            with self.frame.handler_block(self.frame_handler):
+                self.frame.set_active_id('initial')
         elif not local and not self.frame.get_sensitive():
-            self.frame.set_active_id(self.previous_frame)
+            with self.frame.handler_block(self.frame_handler):
+                self.frame.set_active_id(self.previous_frame)
         self.frame.set_sensitive(not local)
         self.input_info.set_text(str(self.local_input.file) if local else '')
         self.input_info.set_visible(local)
+        self.preview_input()
+
+    def preview_input(self, *_):
         self.changed()
-        # Keep the previous trajectory available until saved or backed up.
-        if self.result is None:
-            frames = [(self.local_input.NAME, self.local_input.INITIAL_STRUCTURE)] if local else []
-            self.viewer.set_frames(frames)
-            if not local:
-                self.viewer.label.set_text(tr('Open POSCAR'))
+        # Preserve the trajectory until it is saved or backed up.
+        if self.result is not None or self.task is not None:
+            return
+        system = self.chosen_system()
+        if system is not None:
+            try:
+                structure, label = structure_of(system, self.frame.get_active_id())
+                self.viewer.set_frames([(label, structure)])
+                return
+            except ValueError:
+                pass  # empty startup system
+        self.viewer.set_frames([])
+        self.viewer.label.set_text(tr('Open POSCAR'))
 
     def choose_structure(self, button):
         from p4vasp.gtk3.file_dialogs import CompactFileDialog, FolderDialog
@@ -342,7 +365,7 @@ class RelaxPage(Gtk.Paned):
             self.discard()
             self.result = None
             self.saved = None
-            self.summary.set_text('Please pre-relax again.')
+            self.log_scroll.update_output(tr('Please pre-relax again.'), None)
         self.set_busy(self.task is not None)
 
     def request(self):
@@ -429,6 +452,9 @@ class RelaxPage(Gtk.Paned):
         self.started = time.monotonic()
         mode = tr('Single point') if request['single'] else tr('Pre-relax')
         text = tr('Running %s: %s (%s)…') % (request['model'], mode, '%s · %s' % (source_name, description))
+        self.log_scroll.update_output(text, None)
+        if self.result is None:
+            self.viewer.set_frames([(description, parse_poscar(poscar))])
         self.status.set_text(tr('Backing up before restart…') if restart else text)
         self.timer = GLib.timeout_add_seconds(1, self.tick, text)
         self.set_busy(True)
@@ -439,6 +465,9 @@ class RelaxPage(Gtk.Paned):
         if self.task is None or not self.alive:
             self.timer = None
             return False
+        progress = self.task.progress()
+        if progress:
+            self.log_scroll.update_output(progress, self.task.folder)
         if self.task.restart and self.task.backup is None:
             text = tr('Backing up before restart…')
         self.status.set_text(tr('%s · %d s') % (text, time.monotonic()-self.started))
@@ -456,6 +485,8 @@ class RelaxPage(Gtk.Paned):
         self.task = None
         backup = '\n' + tr('Backup: %s') % task.backup if task.backup else ''
         if error:
+            previous = self.describe(self.result) + '\n' if self.result else ''
+            self.log_scroll.update_output(previous + error + backup, task.folder)
             self.status.set_text(error + backup)
             if MISSING.search(error):
                 self.show_install(self.backend)
@@ -465,8 +496,10 @@ class RelaxPage(Gtk.Paned):
         self.saved = None
         self.source_name, self.source_folder = source_name, source_folder
         self.result = result
-        self.summary.set_text(self.describe(result) + backup)
+        progress = task.progress()
+        self.log_scroll.update_output(progress + self.describe(result) + backup, task.folder)
         if result['mode'] == 'single point':
+            self.viewer.set_frames([(source_name, parse_poscar(result['input_text']))])
             self.status.set_text(tr('Single point done (no files written, no tab opened).'))
         else:
             frames = [(self.frame_label(i, step, len(result['frames'])), parse_poscar(text))

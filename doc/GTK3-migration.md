@@ -46,6 +46,8 @@ The one-shot restart checkboxes use `lib/p4vasp/run_backup.py`. The VASP session
 
 ## Model Manager
 
+MLIP and VASP share gtk3/calculation_output.py for selectable rolling logs below the viewer. MLIP reads an ASE optimizer log from its scratch folder on the existing timer. The worker keeps stdout available for JSON. Run testMlipRelax.py with ASE and testRelaxPageGtk.py / testVaspRunGtk.py offscreen.
+
 In gtk3/relax.py, RelaxPage uses CompactFileDialog and FolderDialog for a page-local input snapshot. Folder selection prefers POSCAR, then CONTCAR. testRelaxPageGtk.py covers sidebar selection, preview, frame restoration and EMT relaxation.
 
 The frame.glade sidebar opens MlipApplet, followed by VASP and the final AI chat button. It reuses

@@ -220,6 +220,7 @@ def parser():
                    help='relaxed POSCAR (default: CONTCAR_p4v beside the input); a trajectory and a JSON record are written beside it, '
                         'with POSCAR/CONTCAR in the name replaced by relax (CONTCAR_p4v -> relax_p4v.traj, relax_p4v.json)')
     p.add_argument('--force', action='store_true', help='replace existing outputs')
+    p.add_argument('--step-log', action='store_true', help=argparse.SUPPRESS)
     p.add_argument('--json', action='store_true', help='print one JSON object (schema p4vasp-cli/1) instead of text')
     return p
 
@@ -290,13 +291,14 @@ def run(args, say):
     if args.cell:
         from ase.filters import FrechetCellFilter
         target = FrechetCellFilter(atoms)
-    optimizer = getattr(ase.optimize, args.optimizer)(target, logfile='-' if say.loud else None)
-    trajectory = Trajectory(str(traj_path), 'w', atoms)
-    optimizer.attach(trajectory.write, interval=1)
-    try:
+    with contextlib.ExitStack() as stack:
+        log = '-' if say.loud else None
+        if args.step_log:
+            log = stack.enter_context(output.with_name('optimizer.log').open('x', encoding='utf-8', buffering=1))
+        optimizer = getattr(ase.optimize, args.optimizer)(target, logfile=log)
+        trajectory = stack.enter_context(Trajectory(str(traj_path), 'w', atoms))
+        optimizer.attach(trajectory.write, interval=1)
         converged = bool(optimizer.run(fmax=args.fmax, steps=args.steps))
-    finally:
-        trajectory.close()
     write(str(output), atoms, format='vasp', direct=True, sort=False)
     result.update(output=str(output.resolve()), trajectory=str(traj_path.resolve()), optimizer=args.optimizer,
                   cell_relaxed=args.cell, fmax_target_eV_per_A=args.fmax, max_steps=args.steps,

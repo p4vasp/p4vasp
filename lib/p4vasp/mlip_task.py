@@ -155,7 +155,7 @@ class RelaxTask:
             self.folder = Path(tempfile.mkdtemp(prefix='p4v-relax-'))
             source = self.folder/'POSCAR'
             source.write_text(self.poscar, encoding='utf-8')
-            response, code = self.call([*command, str(source), *self.request['args'], '--json',
+            response, code = self.call([*command, str(source), *self.request['args'], '--json', '--step-log',
                                         '-o', str(self.folder/'POSCAR_mlip')])
             if code or not response.get('ok'):
                 raise RuntimeError(response.get('error') or tr('Pre-relaxation failed.'))
@@ -172,6 +172,18 @@ class RelaxTask:
             result = None
             self.discard()
         self.callback(result, error)
+
+    def progress(self):
+        """Tail the optimizer log without blocking on the worker's JSON response."""
+        if self.folder is None:
+            return ''
+        try:
+            with (self.folder/'optimizer.log').open('rb') as stream:
+                stream.seek(0, 2)
+                stream.seek(max(0, stream.tell()-65536))
+                return stream.read(65536).decode('utf-8', 'replace')
+        except OSError:  # starting up, single point, or scratch already removed
+            return ''
 
     def discard(self):
         if self.folder is not None:
