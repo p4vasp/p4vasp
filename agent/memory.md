@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • [Local Git reconciliation](update_history/update_2026_12_31.md): synced WSL checkout to origin 0a85854 / source 1.34.0, replaying local-only release note as cdfa364; kept upstream checkpoint and local verification history. Repo-only pull.rebase/rebase.autoStash enabled. Generated odpdom/cODP.py and untracked database/setup.xml preserved byte-for-byte. Backup branch backup/pre-sync-20261231-cef1363. No app tests or push; subsequent local differences are agent records only.
+
 ## Current checkpoint · 2026-12-30 · Model POTCAR export
 
 [Generate inputs](update_history/update_2026_12_30.md#model-potcar-export) uses a saved library for single atoms and gas phase. User approved the 1.34.0 push and Windows build. macOS offscreen tests passed. Windows verification pending. Real potentials untested.
