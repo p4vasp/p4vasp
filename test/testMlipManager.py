@@ -34,6 +34,17 @@ class ManagerTest(unittest.TestCase):
                 self.assertIn('torch-scatter', commands[3])
             compile(IMPORTS[backend], backend, 'exec')
 
+    def test_mace_install_and_update_require_torchscript(self):
+        for cpu in (True, False):
+            for version in (None, '0.3.17'):
+                commands = []
+                with patch.object(sys, 'platform', 'win32'):
+                    install_packages('mace', cpu, commands.append, version=version)
+                pip = next(args for args in commands if 'ase' in args)
+                self.assertIn('torch<2.16', pip)
+                self.assertIn('mace-torch' if version is None else 'mace-torch==' + version, pip)
+        self.assertEqual(PACKAGES['fairchem'][0], 'torch')
+
     def test_update_keeps_pins_and_extras(self):
         commands = []
         install_packages('deepmd', False, lambda args: commands.append(args), version='3.2.1')

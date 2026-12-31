@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • [Windows MACE compatibility](update_history/update_2026_12_31.md#windows-mace-compatibility) · Pending 1.36.3 constrains PyTorch for MACE in the shared installer. Installed and registered a working CPU environment on Windows. Existing 1.36.2 p4v.exe converged on synthetic Cu4. GUI and GPU untested. No push or build authorized.
+
 2026-12-31 • [Shared page navigation](update_history/update_2026_12_31.md#shared-page-navigation) · Pending 1.36.3 supersedes the MLIP-only exception. Frame detaches embedded panels and calls Applet.leave_page/return_to_page. WSL GTK navigation, real ASE and pymatgen, simulated VASP, AI and installer checks passed. See note for display warnings and coverage. No push or build authorized.
 
 2026-12-31 • [MLIP installation during navigation](update_history/update_2026_12_31.md#mlip-installation-during-navigation) · Local 1.36.3 retains MlipApplet during Install/Update. WSL Broadway reproduced cancellation before the fix and passed simulated installation, return, Cancel, shutdown and real EMT checks afterward. Live installs and Windows untested. No push or build authorized.

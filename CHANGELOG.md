@@ -32,6 +32,8 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.36.3] - 2026-12-31
 
+- MACE installs and updates now select a PyTorch build that supports the torch.jit.script API required by e3nn.
+- 修复 MACE 安装和更新时因 PyTorch 缺少 e3nn 所需的 torch.jit.script 接口而失败的问题。
 - Switching pages keeps drafts, settings and results in the current session. Model builds, MLIP relaxation and DOS analysis can finish in the background. Hidden playback pauses.
 - 在同一次运行中切换页面可保留草稿、设置和结果。建模、MLIP 预优化和 DOS 分析可在后台完成，隐藏时暂停动画播放。
 - MLIP installs and updates continue while you visit other pages. Return to MLIP to see progress or the final result.

@@ -8,6 +8,8 @@
 
 Windows 版安装 MACE 时，可在 **AI chat** 输入 `/help mace-windows`、询问“如何在 Windows 安装 MACE？”或粘贴包含 `P4VASP_MACE_PYTHON` 的原始报错。安装指南可离线查看，下载 Python 和模型包需要联网。
 
+如果 MACE 在导入 e3nn 时提示 `torch.jit` 缺少 `script`，请使用已包含兼容性修复的 p4vasp，选择 **MLIP → MACE → Check**，检查失败后点击 **Install**。安装器会创建独立环境，验证通过后才切换。若自行设置了 `P4VASP_MACE_PYTHON`，请先移除该变量并重启 p4vasp，或将它指向兼容环境。无需更改系统 Python 或其他模型。
+
 ## 在 MLIP 页面选择输入结构
 
 切换到未安装的模型后端时，模型管理器会自动展开。红色粗体的 **未安装** 表示缺少可用环境。点击绿色 **安装** 按钮开始设置。

@@ -8,7 +8,8 @@ import re
 
 
 PACKAGES = {
-    'mace': ('torch', 'mace-torch'),
+    # e3nn 0.4.x imports torch.jit.script, removed from PyTorch 2.16.
+    'mace': ('torch<2.16', 'mace-torch'),
     'fairchem': ('torch', 'fairchem-core', 'huggingface-hub>=0.36'),
     'orb': ('torch==2.11.0', 'orb-models==0.7.0'),
     'sevennet': ('torch==2.8.0', 'sevenn==0.13.0'),
