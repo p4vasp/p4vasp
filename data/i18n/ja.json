@@ -2,6 +2,9 @@
  "language": "ja",
  "name": "日本語",
  "strings": {
+  "No POTCAR library configured.": "POTCAR ライブラリが設定されていません。",
+  "POTCAR not generated: %s": "POTCAR は生成されませんでした: %s",
+  "Existing POTCAR was left unchanged; check it before running.": "既存の POTCAR は変更していません。実行前に確認してください。",
   "Calculation folder": "計算フォルダー",
   "Use current structure folder": "現在の構造のフォルダーを使う",
   "VASP executable": "VASP 実行ファイル",

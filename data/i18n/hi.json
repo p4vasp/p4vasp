@@ -2,6 +2,9 @@
  "language": "hi",
  "name": "हिन्दी",
  "strings": {
+  "No POTCAR library configured.": "POTCAR लाइब्रेरी सेट नहीं है।",
+  "POTCAR not generated: %s": "POTCAR नहीं बना: %s",
+  "Existing POTCAR was left unchanged; check it before running.": "मौजूदा POTCAR नहीं बदला; चलाने से पहले जाँचें।",
   "Calculation folder": "गणना फ़ोल्डर",
   "Use current structure folder": "वर्तमान संरचना का फ़ोल्डर चुनें",
   "VASP executable": "VASP निष्पादन फ़ाइल",

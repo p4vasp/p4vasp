@@ -3,6 +3,9 @@
  "name": "繁體中文",
  "note": "Generated from zh_CN.json with OpenCC s2twp (Taiwan phrases); mathematical 函式 changed to 函數 and 影象 to 影像, 常規 to 一般, “” to 「」.",
  "strings": {
+  "No POTCAR library configured.": "未設定 POTCAR 勢庫。",
+  "POTCAR not generated: %s": "未產生 POTCAR：%s",
+  "Existing POTCAR was left unchanged; check it before running.": "現有 POTCAR 未變更；執行前請核對。",
   "Calculation folder": "計算目錄",
   "Use current structure folder": "使用目前結構所在目錄",
   "VASP executable": "VASP 執行檔",

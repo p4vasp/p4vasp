@@ -692,7 +692,11 @@ Gas and Single atom keep the POSCAR path on the current page. When the
 saved text still matches the selected geometry, Generate inputs writes
 INCAR and KPOINTS beside that file. With a library saved in Settings → General,
 generate_model_inputs includes binary POTCAR in the same staged export, using
-the POSCAR species order and saved element preferences. File → Save, model POSCAR saves and PNG export use
+the POSCAR species order and saved element preferences. POTCAR setup/read failures
+are non-blocking: retain the three other inputs, report the skipped POTCAR and
+leave any existing one unchanged. Source validation and file-write/overwrite
+failures still follow the normal transaction. Run testModelInputsOptionalPotcarGtk
+and testModelPoscarGtk on a private display (synthetic potentials only). File → Save, model POSCAR saves and PNG export use
 Gtk.FileChooserNative. Surface and Bulk bundles and fresh Gas and Single atom
 inputs use SELECT_FOLDER with creation enabled. save_model_folder and generate_model_inputs write
 directly in that folder through write_model_files. Shift-clicking a single

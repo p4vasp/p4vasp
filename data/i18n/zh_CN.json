@@ -3,6 +3,9 @@
  "name": "简体中文",
  "note": "English shown text -> Simplified Chinese. %s/%d/%g/%.Nf placeholders keep their order; an entry ending in ': ' or ' — ' also matches text that continues after it.",
  "strings": {
+  "No POTCAR library configured.": "未设置 POTCAR 势库。",
+  "POTCAR not generated: %s": "未生成 POTCAR：%s",
+  "Existing POTCAR was left unchanged; check it before running.": "已有 POTCAR 未改动；运行前请核对。",
   "Calculation folder": "计算目录",
   "Use current structure folder": "使用当前结构所在目录",
   "VASP executable": "VASP 可执行文件",

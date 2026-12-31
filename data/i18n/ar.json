@@ -2,6 +2,9 @@
  "language": "ar",
  "name": "العربية",
  "strings": {
+  "No POTCAR library configured.": "لم يتم إعداد مكتبة POTCAR.",
+  "POTCAR not generated: %s": "لم يتم إنشاء POTCAR: %s",
+  "Existing POTCAR was left unchanged; check it before running.": "لم يتغير POTCAR الموجود؛ تحقّق منه قبل التشغيل.",
   "Calculation folder": "مجلد الحساب",
   "Use current structure folder": "استخدام مجلد البنية الحالية",
   "VASP executable": "ملف VASP التنفيذي",

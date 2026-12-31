@@ -2,6 +2,9 @@
  "language": "ru",
  "name": "Русский",
  "strings": {
+  "No POTCAR library configured.": "Библиотека POTCAR не настроена.",
+  "POTCAR not generated: %s": "POTCAR не создан: %s",
+  "Existing POTCAR was left unchanged; check it before running.": "Существующий POTCAR не изменён; проверьте его перед запуском.",
   "Calculation folder": "Папка расчёта",
   "Use current structure folder": "Использовать папку текущей структуры",
   "VASP executable": "Исполняемый файл VASP",

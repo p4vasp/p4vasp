@@ -83,11 +83,17 @@ def generate_model_inputs(page, parent, title, files, *, validate=None):
     if saved is not None:
         del inputs['POSCAR']
 
-    config = potcar.settings()
     plan = None
-    if config['library']:
-        plan = potcar.prepare_for_poscar_text(files['POSCAR'], config=config)
-        inputs['POTCAR'] = plan['payload']
+    potcar_notice = tr('No POTCAR library configured.')
+    try:
+        config = potcar.settings()
+        if config['library']:
+            plan = potcar.prepare_for_poscar_text(files['POSCAR'], config=config)
+            inputs['POTCAR'] = plan['payload']
+    except (ValueError, OSError) as error:
+        # POTCAR is optional. Keep the requested model inputs exportable even
+        # when a saved library is unavailable on this computer.
+        potcar_notice = str(error)
 
     if saved is not None:
         if saved.name.upper() in inputs:
@@ -109,6 +115,10 @@ def generate_model_inputs(page, parent, title, files, *, validate=None):
     message = tr('Saved in %s: %s') % (directory, ', '.join(inputs))
     if plan:
         message += ' (' + ', '.join(record['name'] for record in plan['records']) + ')'
+    else:
+        message += '\n' + tr('POTCAR not generated: %s') % potcar_notice
+        if (directory/'POTCAR').exists():
+            message += '\n' + tr('Existing POTCAR was left unchanged; check it before running.')
     if 'SET_AFTER_POTCAR' in inputs['INCAR']:
         message += '\n' + tr('Fill NELECT in INCAR using POTCAR before running.')
     page.status.set_text(message)

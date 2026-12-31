@@ -613,7 +613,7 @@ Models 独立为左侧按钮，Database 菜单为 Databases、Useful tools、Use
 ### 只保存 POSCAR 或继续编辑
 
 - 在 **Models → gas phase** 选中 XYZ 或生成 SMILES 结构，确认晶胞尺寸。点击 **Generate inputs** 前面的 **Save**，选择位置和文件名（默认为 POSCAR）。单原子页和单原子设置窗口也有 **Save**。单独保存结构无需填写电荷或自旋参数。要同时生成 INCAR 和 KPOINTS，使用 **Generate inputs**。
-- 在 **Settings → General → POTCAR** 保存势库路径后，单原子和气相页的 **Generate inputs** 会按 POSCAR 元素顺序及 **Settings → Elements** 中的默认势生成 POTCAR。未设置路径时跳过 POTCAR。缺少所需势时整组文件都不会写入。已有文件需确认后再替换。
+- 在 **Settings → General → POTCAR** 保存势库路径后，单原子和气相页的 **Generate inputs** 会按 POSCAR 元素顺序及 **Settings → Elements** 中的默认势生成 POTCAR。未设置路径、路径不可用或缺少所需势时，仅跳过 POTCAR，继续保存 INCAR、POSCAR 和 KPOINTS，并显示原因；已有 POTCAR 保持不变，运行前需核对。已有文件需确认后再替换。
 - 在气相或单原子页保存 POSCAR 后，当前页会记住该文件的位置。只要文件内容与当前结构一致，点击 **Generate inputs** 就会直接在同一目录写入 INCAR 和 KPOINTS，保留 POSCAR。若修改了晶胞、切换到不同结构或移除了文件，程序会再次请你选择输出目录。使用自定义文件名时，运行 VASP 前请确认结构文件名为 POSCAR。
 - 单独保存模型时，按住 **Shift** 点击 **Save** 可使用带删除按钮的简洁文件管理器。点 **Delete** 并确认会永久删除列表中选中的普通文件，请核对完整路径。目录和符号链接不能删除。若生成输入时已有 INCAR 或 KPOINTS，确认窗口会列出待替换文件，取消后保留全部原文件。
 - 在 Models 内，**File → Save** 和 **Ctrl+S** 保存当前标签页的结构。bulk、surface 和 adsorption 保存当前结果，NEB 保存当前显示的一帧。需要重建脚本、表面元数据或全套 NEB 图像时，使用各页原有的完整导出功能。

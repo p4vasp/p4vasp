@@ -2,6 +2,9 @@
  "language": "pt",
  "name": "Português",
  "strings": {
+  "No POTCAR library configured.": "Nenhuma biblioteca POTCAR configurada.",
+  "POTCAR not generated: %s": "POTCAR não gerado: %s",
+  "Existing POTCAR was left unchanged; check it before running.": "O POTCAR existente não foi alterado; confira antes de executar.",
   "Calculation folder": "Pasta de cálculo",
   "Use current structure folder": "Usar a pasta da estrutura atual",
   "VASP executable": "Executável do VASP",

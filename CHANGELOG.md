@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.34.1] - 2026-12-31
+
+- Keep model input generation working without a usable POTCAR library. Single atom and Gas phase still save INCAR, POSCAR and KPOINTS; report skipped POTCAR generation and preserve any existing POTCAR. Valid libraries continue to generate it normally.
+- 无可用势库时，单原子／气相模型仍保存 INCAR、POSCAR、KPOINTS，并说明未生成 POTCAR；已有 POTCAR 不改动，库可用时照常生成。
+
 ## [1.34.0] - 2026-12-30
 
 - In Models → Single atom and Gas phase, **Generate inputs** now writes POTCAR when you save a library in **Settings → General → POTCAR**. It uses the POSCAR element order and your preferred potentials. Missing potentials stop the export before any files change. Review NELECT for charged templates.

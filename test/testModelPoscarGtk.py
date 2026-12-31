@@ -108,8 +108,11 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.potcar.settings', retur
                 assert (folder/'POTCAR').read_bytes() == expected
                 (folder/'POTCAR').write_bytes(b'old')
                 (library/'H/POTCAR').unlink()
-                page.generate_button.clicked()
+                with patch('p4vasp.gtk3.model_poscar.confirm_files', return_value=True):
+                    page.generate_button.clicked()
                 assert 'Missing H' in page.status.get_text() and (folder/'POTCAR').read_bytes() == b'old'
+                assert 'POTCAR not generated' in page.status.get_text()
+                assert 'Existing POTCAR was left unchanged' in page.status.get_text()
                 fake(library, 'H')
                 (folder/'INCAR').write_text('old')
                 with patch('p4vasp.gtk3.model_poscar.confirm_files', side_effect=[False, True]):
