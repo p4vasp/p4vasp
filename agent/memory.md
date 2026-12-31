@@ -1,6 +1,6 @@
 # p4vasp maintenance memory
 
-2026-12-31 • [Application icon F](update_history/update_2026_12_31.md#application-icon-f) · Local 1.36.2. GTK window and Windows EXE spec use data/theme/p4vasp.png and .ico. WSL Broadway and ICO decoding passed. Windows taskbar and macOS Dock unverified. No push or build authorized.
+2026-12-31 • [Application icon F](update_history/update_2026_12_31.md#application-icon-f) · 1.36.2 published at 5d33d5b. Windows CI passed. Downloaded ZIP verified including all ten F sizes in both launchers and GTK PNG. Live Windows taskbar and macOS Dock unverified.
 
 2026-12-31 • [Windows DOS diagnostic](update_history/update_2026_12_31.md#windows-dos-diagnostic) · 49eab39 pushed, v1.36.0 tagged, no ZIP. Run 52996119262 failed in the frozen DOS test applet. Fixed in 1.36.1 with WSL offscreen coverage. Approved push 5bf5d21 succeeded. [Windows release](https://github.com/p4vasp/p4vasp/releases/tag/v1.36.1) verified in CI including DOS, checksum matched. Clean-machine testing pending.
 
