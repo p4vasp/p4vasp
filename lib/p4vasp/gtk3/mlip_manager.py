@@ -75,7 +75,7 @@ class ModelManager(Gtk.Expander):
             link = Gtk.LinkButton.new_with_label(url, tr(title))
             link.set_halign(Gtk.Align.START)
             self.uma.add(link)
-        self.uma.add(note('After approval, use the same account. Select Read, name the token, then create and copy it.'))
+        self.uma.add(note('Use the approved account. Under Token type, select Read (middle tab). Skip Presets. Name the token p4v, then create and copy it.'))
         self.uma.add(note('Step 3. Paste your token below'))
         self.token = Gtk.Entry(visibility=False, width_chars=12)
         self.token.set_input_purpose(Gtk.InputPurpose.PASSWORD)

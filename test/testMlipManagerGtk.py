@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     assert request.get_uri() == 'https://huggingface.co/facebook/UMA'
     assert create.get_label() == 'Step 2. Create a token'
     assert create.get_uri() == 'https://huggingface.co/settings/tokens'
-    assert 'Select Read' in hint.get_text()
+    assert 'Token type, select Read (middle tab). Skip Presets.' in hint.get_text()
     assert paste.get_text() == 'Step 3. Paste your token below'
     assert row.get_children() == [m.token, m.login] and access == m.access
     assert all(w.get_mapped() for w in m.uma.get_children())

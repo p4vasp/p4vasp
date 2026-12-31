@@ -121,7 +121,7 @@
   "Check verifies imports without downloading weights.": "检查能否导入模型，不下载权重。",
   "Select a trusted Python 3.12 for installation or an existing model Python.": "请选择可信的 Python 3.12 进行安装，或选择已有模型环境的 Python。",
   "Install downloads packages into a new private environment. Allow several GB.": "安装会将软件包下载到新的独立环境。请预留数 GB 空间。",
-  "After approval, use the same account. Select Read, name the token, then create and copy it.": "获批后，用同一账号选择 Read（只读），为令牌命名，然后创建并复制令牌。",
+  "Use the approved account. Under Token type, select Read (middle tab). Skip Presets. Name the token p4v, then create and copy it.": "使用获批账号，在顶部 Token type 选择中间的 Read。跳过 Presets。令牌命名为 p4v，创建后复制。",
   "Step 3. Paste your token below": "第 3 步　在下方粘贴令牌",
   "Paste your Hugging Face token here": "在此粘贴 Hugging Face 令牌",
   "Verify & Save": "验证并保存",

@@ -121,7 +121,7 @@
   "Check verifies imports without downloading weights.": "檢查是否能匯入模型，不下載權重。",
   "Select a trusted Python 3.12 for installation or an existing model Python.": "請選擇可信的 Python 3.12 進行安裝，或選擇現有模型環境的 Python。",
   "Install downloads packages into a new private environment. Allow several GB.": "安裝會將套件下載到新的獨立環境。請預留數 GB 空間。",
-  "After approval, use the same account. Select Read, name the token, then create and copy it.": "核准後，使用同一帳號選取 Read（唯讀），為權杖命名，然後建立並複製權杖。",
+  "Use the approved account. Under Token type, select Read (middle tab). Skip Presets. Name the token p4v, then create and copy it.": "使用核准的帳號，在頂部 Token type 選取中間的 Read。略過 Presets。權杖命名為 p4v，建立後複製。",
   "Step 3. Paste your token below": "第 3 步　在下方貼上權杖",
   "Paste your Hugging Face token here": "在此貼上 Hugging Face 權杖",
   "Verify & Save": "驗證並儲存",
