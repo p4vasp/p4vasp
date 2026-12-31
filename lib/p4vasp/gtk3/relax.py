@@ -14,8 +14,10 @@ import shlex
 import shutil
 import sys
 import time
+from types import SimpleNamespace
 
 from p4vasp.gtk3 import Gtk, GLib
+from gi.repository import Pango
 from p4vasp.gtk3.neb import NebViewer, parse_poscar
 from p4vasp.i18n import tr
 from p4vasp.mlip_models import CHECKPOINTS, PRESETS
@@ -69,6 +71,7 @@ class RelaxPage(Gtk.Paned):
         self.directory = None
         self.timer = None
         self.systems = []
+        self.local_input = None
         controls = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         controls.set_border_width(8)
         intro = Gtk.Label(xalign=0, label='Quickly pre-relax a structure on this computer with a machine-learning force field to get a starting structure for VASP (same as the p4v relax command). Force-field energies are not VASP energies; only the relaxed structure is used, and VASP has the final word.')
@@ -78,7 +81,7 @@ class RelaxPage(Gtk.Paned):
         grid = Gtk.Grid(column_spacing=10, row_spacing=8)
         self.source = Gtk.ComboBoxText()
         self.source.set_hexpand(True)
-        self.source_handler = self.source.connect('changed', self.changed)
+        self.source_handler = self.source.connect('changed', self.source_changed)
         refresh = Gtk.Button(label='Refresh')
         refresh.set_tooltip_text('Read the list of open systems again')
         refresh.connect('clicked', lambda *_: self.refresh_systems())
@@ -123,6 +126,20 @@ class RelaxPage(Gtk.Paned):
         source_row = Gtk.Box(spacing=6)
         source_row.pack_start(self.source, True, True, 0)
         source_row.pack_start(refresh, False, False, 0)
+        inputs = Gtk.Box(spacing=6)
+        self.open_poscar = Gtk.Button(label=tr('Open POSCAR'))
+        self.open_folder = Gtk.Button(label=tr('Choose folder'))
+        for button in (self.open_poscar, self.open_folder):
+            button.connect('clicked', self.choose_structure)
+            inputs.pack_start(button, True, True, 0)
+        self.input_info = Gtk.Label(xalign=0)
+        self.input_info.set_line_wrap(True)
+        self.input_info.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        self.input_info.set_max_width_chars(36)
+        self.input_info.set_no_show_all(True)
+        source_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        for widget in (source_row, inputs, self.input_info):
+            source_box.pack_start(widget, False, False, 0)
         self.task_label = Gtk.Label(label='Task', xalign=0)
         for widget in (self.task_label, self.task_choice):
             widget.set_no_show_all(True)  # shown only for UMA (model_changed)
@@ -151,7 +168,7 @@ class RelaxPage(Gtk.Paned):
         model_row.pack_start(self.model, True, True, 0)
         # One shared action row in Model Manager: Check and Install/Update.
         self.install_model = self.manager.install
-        rows = (('Structure', source_row), ('Frame', self.frame), ('Model', model_row), (self.task_label, self.task_choice),
+        rows = (('Structure', source_box), ('Frame', self.frame), ('Model', model_row), (self.task_label, self.task_choice),
                 *self.file_rows.values(), (None, self.manager), ('Device', self.device), ('fmax (eV/Å)', self.fmax), ('Maximum steps', self.steps), ('Optimizer', self.optimizer))
         for row, (label, widget) in enumerate(rows):
             if label is None:
@@ -216,22 +233,75 @@ class RelaxPage(Gtk.Paned):
         self.set_busy(False)
 
     # Inputs -----------------------------------------------------------------
-    def refresh_systems(self):
+    def refresh_systems(self, *, select_local=False):
         """Offer the open systems; keep the chosen one, else choose the current one."""
         from p4vasp.SystemPM import systemlist, getCurrentSystemPM
-        chosen = self.chosen_system()
+        chosen = self.local_input if select_local else self.chosen_system()
         systems = list(systemlist())
+        if self.local_input is not None:
+            systems.append(self.local_input)
         if chosen not in systems:
             chosen = getCurrentSystemPM()
-        if systems == self.systems and chosen is self.chosen_system():
+        if not select_local and systems == self.systems and chosen is self.chosen_system():
             return
         self.systems = systems
         with self.source.handler_block(self.source_handler):
             self.source.remove_all()
             for system in systems:
-                self.source.append_text(str(system.NAME))
+                self.source.append_text(system.file.name if system is self.local_input else str(system.NAME))
             if chosen in systems:
                 self.source.set_active(systems.index(chosen))
+
+        self.source_changed()
+
+    def source_changed(self, *_):
+        local = self.local_input is not None and self.chosen_system() is self.local_input
+        if local and self.frame.get_sensitive():
+            self.previous_frame = self.frame.get_active_id()
+            self.frame.set_active_id('initial')
+        elif not local and not self.frame.get_sensitive():
+            self.frame.set_active_id(self.previous_frame)
+        self.frame.set_sensitive(not local)
+        self.input_info.set_text(str(self.local_input.file) if local else '')
+        self.input_info.set_visible(local)
+        self.changed()
+        # Keep the previous trajectory available until saved or backed up.
+        if self.result is None:
+            frames = [(self.local_input.NAME, self.local_input.INITIAL_STRUCTURE)] if local else []
+            self.viewer.set_frames(frames)
+            if not local:
+                self.viewer.label.set_text(tr('Open POSCAR'))
+
+    def choose_structure(self, button):
+        from p4vasp.gtk3.file_dialogs import CompactFileDialog, FolderDialog
+        from p4vasp.util import ParseException
+        start = self.local_input.file.parent if self.local_input else Path.cwd()
+        if button is self.open_folder:
+            dialog = FolderDialog(self.parent_window(), start)
+            dialog.dialog.set_title(tr('Calculation folder'))
+            selected = dialog.run()
+            if not selected:
+                return
+            path = Path(selected) / 'POSCAR'
+            if not path.exists() and path.with_name('CONTCAR').is_file():
+                path = path.with_name('CONTCAR')
+        else:
+            selected = CompactFileDialog(self.parent_window(), start, tr('Open POSCAR')).run()
+            if not selected:
+                return
+            path = Path(selected)
+        try:
+            structure = parse_poscar(path.read_text(encoding='utf-8'))
+            if not len(structure):
+                raise ValueError(tr('No structure loaded.'))
+        except (OSError, ParseException, ValueError, IndexError) as error:
+            self.input_info.set_text(tr('Could not open %s. %s') % (path, error))
+            self.input_info.show()
+            return
+        self.local_input = SimpleNamespace(file=path, NAME=structure.comment.strip() or path.name,
+                                           PATH=str(path.parent),
+                                           INITIAL_STRUCTURE=structure, FINAL_STRUCTURE=None)
+        self.refresh_systems(select_local=True)
 
     def chosen_system(self):
         index = self.source.get_active()

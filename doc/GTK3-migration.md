@@ -46,6 +46,8 @@ The one-shot restart checkboxes use `lib/p4vasp/run_backup.py`. The VASP session
 
 ## Model Manager
 
+In gtk3/relax.py, RelaxPage uses CompactFileDialog and FolderDialog for a page-local input snapshot. Folder selection prefers POSCAR, then CONTCAR. testRelaxPageGtk.py covers sidebar selection, preview, frame restoration and EMT relaxation.
+
 The frame.glade sidebar opens MlipApplet, followed by VASP and the final AI chat button. It reuses
 models.glade as a plain host for RelaxPage; ModelsApplet now has six building
 tabs without AI pre-relax. The GTK3 ModelManager expander is built in Python

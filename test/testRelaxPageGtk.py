@@ -80,6 +80,40 @@ page.model.set_active_id('uma-s-1p1')
 assert page.task_choice.get_visible(), 'UMA needs a task'
 page.model.set_active_id('emt')
 assert not page.save_button.get_sensitive() and not page.open_button.get_sensitive()
+from unittest.mock import patch
+from p4vasp.gtk3.file_dialogs import FolderDialog, CompactFileDialog
+original = page.chosen_system()
+for button in (page.open_poscar, page.open_folder):
+    assert button.get_mapped() and button.get_allocated_width() > 50
+alternate = folder/'CONTCAR'
+alternate.write_text((folder/'POSCAR').read_text().replace('2.0 0 0', '2.5 0 0'))
+with patch.object(Gtk.Dialog, 'run', return_value=Gtk.ResponseType.OK), patch.object(
+        CompactFileDialog, 'destination', return_value=alternate):
+    page.open_poscar.clicked()
+assert page.chosen_system().file == alternate and not page.frame.get_sensitive()
+assert page.viewer.frames[0][1]['positions'][1][0] == 2.5
+page.refresh_systems()
+assert page.chosen_system().file == alternate
+page.source.set_active(page.systems.index(original))
+assert page.frame.get_sensitive() and page.chosen_system() is original
+assert page.frame.get_active_id() == 'shown'
+other = folder/'other'
+other.mkdir()
+(other/'CONTCAR').write_bytes(alternate.read_bytes())
+with patch.object(FolderDialog, 'run', return_value=str(other)):
+    page.open_folder.clicked()
+assert page.chosen_system().file == other/'CONTCAR'
+page.source.set_active(page.systems.index(original))
+with patch.object(FolderDialog, 'run', side_effect=[None, str(folder/'missing'), str(folder)]):
+    page.open_folder.clicked()
+    assert page.chosen_system() is original
+    page.open_folder.clicked()
+    assert page.chosen_system() is original and 'missing' in page.input_info.get_text()
+    page.open_folder.clicked()
+assert page.chosen_system().file == folder/'POSCAR'
+assert page.viewer.frames[0][1]['positions'][1][0] == 2.0
+assert page.request()[2].PATH == str(folder)
+print('PASS MLIP direct input, preview, refresh, cancel and POSCAR priority')
 page.fmax.set_text('abc')
 page.build()
 assert 'fmax must be a number' in page.status.get_text(), page.status.get_text()
@@ -106,7 +140,6 @@ assert 'Converged' in page.summary.get_text() and 'not VASP energies' in page.su
 assert page.save_button.get_sensitive()
 print('PASS real EMT pre-relax: steps in the viewer, summary, save enabled')
 
-from unittest.mock import patch
 assert page.restart.get_mapped() and not page.restart.get_active()
 page.steps.set_text('200')
 assert page.build() is None and page.result is result

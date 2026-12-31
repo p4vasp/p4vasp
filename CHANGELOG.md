@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.35.0] - 2026-12-31
+
+- MLIP can open a POSCAR file or a calculation folder directly and preview the selected input before relaxation.
+- MLIP 可直接选择 POSCAR 文件或计算目录，在预优化前预览输入结构。
+
 ## [1.34.1] - 2026-12-31
 
 - Keep model input generation working without a usable POTCAR library. Single atom and Gas phase still save INCAR, POSCAR and KPOINTS; report skipped POTCAR generation and preserve any existing POTCAR. Valid libraries continue to generate it normally.

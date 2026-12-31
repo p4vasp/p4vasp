@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • [MLIP direct input](update_history/update_2026_12_31.md#mlip-direct-input) · Local 1.35.0 adds file/folder selection to gtk3/relax.py. WSL Broadway sidebar, EMT, presets, manager and release metadata checks passed. Other models and platforms unverified. No push or Windows build authorized.
+
 2026-12-31 • User approved a **source-only 1.34.1 push**, explicitly holding Windows packaging. [Procedure/evidence](update_history/update_2026_12_31.md#source-only-1341-push--仅推送源码): POTCAR fallback 0c54106 and agent records, [skip ci] follow-up, workflow unchanged. Remote fetched, metadata checks passed. Pushed at d5e833c; GitHub push-workflow/check-runs queries returned zero. Windows remains held; no dispatch/tag authorized. Post-push verification record stays local.
 
 2026-12-31 • [Optional model POTCAR](update_history/update_2026_12_31.md#1341--optional-potcar-during-model-export--模型导出的可选-potcar): local 1.34.1 keeps atom/gas INCAR/POSCAR/KPOINTS export working when POTCAR configuration/library/read fails; status reports skip and preserves existing POTCAR. Valid assembly/overwrite/source checks retained. WSL private Broadway targeted/button/folder/gas tests and input/version/i18n checks passed; synthetic potentials only. Windows/macOS package pending, no push/build authorized. No native rebuild needed.
