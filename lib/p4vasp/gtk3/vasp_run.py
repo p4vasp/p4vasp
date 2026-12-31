@@ -4,7 +4,7 @@ import os
 import shlex
 import threading
 
-from p4vasp import vasp_run as runner
+from p4vasp import vasp_run as runner, vasp_playback
 from p4vasp.i18n import tr
 from p4vasp.gtk3 import Gtk, GLib
 from p4vasp.gtk3.file_dialogs import CompactFileDialog, FolderDialog, entry, error_label
@@ -100,6 +100,7 @@ class VaspRunPage(Gtk.Paned):
 
         right = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL)
         self.viewer = NebViewer()
+        self.viewer.loop.set_sensitive(False)
         right.pack1(self.viewer, resize=True, shrink=True)
         logs = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         logs.add(Gtk.Label(label='VASP output (last 64 KiB)', xalign=0))
@@ -283,23 +284,61 @@ class VaspRunPage(Gtk.Paned):
             self.status.set_text(str(error))
 
     def preview(self, folder):
-        for name in ('CONTCAR', 'POSCAR'):
-            path = folder/name
+        running = self.session.running()
+        files = runner.preview_files(folder)
+        if folder == self.session.folder:
+            # Do not play stale results left behind by a restart.
+            for name, old in self.session.previous_files.items():
+                if name != 'POSCAR' and files.get(name) == old:
+                    del files[name]
+        if running:
+            files.pop('XDATCAR', None)
+            files.pop('vasprun.xml', None)
+        stamp = (folder, running, files)
+        if stamp == self.preview_stamp:
+            return
+        same_folder = self.preview_stamp is not None and self.preview_stamp[0] == folder
+        self.preview_stamp = stamp
+        endpoints = []
+        for name in ('POSCAR', 'CONTCAR'):
+            if name not in files or files[name][1] >= 8*1024*1024:
+                continue
             try:
-                stat = path.stat()
-                if not 0 < stat.st_size < 8*1024*1024:
-                    continue
-                stamp = (str(path), stat.st_mtime_ns, stat.st_size)
-                if stamp == self.preview_stamp:
-                    return
-                structure = parse_poscar(path.read_text(encoding='utf-8'))
-                if not len(structure):
-                    continue
-                self.viewer.set_frames([(name, structure)], keep_camera=bool(self.preview_stamp))
-                self.preview_stamp = stamp
-                return
-            except (OSError, ValueError, IndexError, KeyError, TypeError):
-                continue  # VASP may still be writing CONTCAR; retain the last valid view.
+                structure = parse_poscar((folder/name).read_text(encoding='utf-8'))
+                data = vasp_playback.geometry(structure)
+            except vasp_playback.READ_ERRORS:
+                continue
+            if endpoints and (running or data == endpoints[0][2] or len(structure) != len(endpoints[0][1])):
+                endpoints.clear()
+            endpoints.append((name, structure, data))
+        if not endpoints:
+            if not same_folder:
+                self.viewer.set_frames([])
+                self.viewer.loop.set_sensitive(False)
+                self.viewer.label.set_text(tr('No structure loaded.'))
+            return
+        self.viewer.set_frames([(name, structure) for name, structure, _ in endpoints],
+                               index=len(endpoints)-1, keep_camera=same_folder)
+        self.viewer.loop.set_sensitive(len(endpoints) > 1)
+        paths = {name: folder/name for name in ('XDATCAR', 'vasprun.xml') if name in files}
+        if paths:
+            threading.Thread(target=self.load_steps, args=(stamp, paths, endpoints[0][1]),
+                             daemon=True).start()
+
+    def load_steps(self, stamp, paths, template):
+        steps = vasp_playback.trajectory(paths, template)
+        if steps:
+            GLib.idle_add(self.display_steps, stamp, steps)
+
+    def display_steps(self, stamp, steps):
+        if not self.alive or self.preview_stamp is not stamp or self.session.running():
+            return False
+        style = self.viewer.frames[0][1]
+        frames = [(label, dict(style, positions=positions, cell=cell))
+                  for label, (positions, cell) in steps]
+        self.viewer.set_frame_data(frames, index=len(frames)-1, keep_camera=True)
+        self.viewer.loop.set_sensitive(True)
+        return False
 
     def refresh(self):
         if not self.alive:

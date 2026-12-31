@@ -378,6 +378,18 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
+def preview_files(folder):
+    files = {}
+    for name in ('POSCAR', 'CONTCAR', 'XDATCAR', 'vasprun.xml'):
+        try:
+            stat = (folder/name).stat()
+            if stat.st_size:
+                files[name] = (stat.st_mtime_ns, stat.st_size)
+        except OSError:
+            continue
+    return files
+
+
 class RunSession:
     """App-wide session: changing sidebar pages never kills an active job."""
     def __init__(self):
@@ -385,6 +397,7 @@ class RunSession:
         self.details = {}
         self.preparing = False
         self.restart_message = None
+        self.previous_files = {}
 
     def running(self):
         return self.process is not None and self.process.poll() is None
@@ -402,6 +415,7 @@ class RunSession:
             # Large copies take time. Check inputs and STOPCAR again before launch.
             folder, argv, env = preflight(folder, settings, restart)
         opts = dict(creationflags=subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP) if WINDOWS else dict(start_new_session=True)
+        previous = preview_files(folder) if restart else {}
         with tempfile.NamedTemporaryFile(dir=folder, prefix='p4vasp-vasp-', suffix='.log', delete=False) as log:
             try:
                 process = subprocess.Popen(argv, cwd=folder, env=env, stdin=subprocess.DEVNULL,
@@ -410,6 +424,7 @@ class RunSession:
                 log.close()
                 Path(log.name).unlink(missing_ok=True)
                 raise
+        self.previous_files = previous
         self.folder, self.process, self.log = folder, process, Path(log.name)
         self.record = self.log.with_suffix('.json')
         self.details = dict(command=argv, program=settings['program'], mpi=settings['mpi'], variant=settings['variant'], ranks=int(settings['ranks']),

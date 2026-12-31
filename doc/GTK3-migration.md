@@ -24,6 +24,8 @@ testTipsGtk.py checks order, both icon styles and neighboring button sizes.
 
 ## Local VASP runner
 
+After a run, gtk3/vasp_run.py loads numbered ionic steps with vasp_playback.py in a background thread. NebViewer shares atom styling across the displayed frames. Run testVaspPlayback.py and testVaspRunGtk.py to check XML fallback, XDATCAR playback, looping and restart protection.
+
 Settings → General in gtk3/general_settings.py edits the same vasp_run.py paths as the sidebar. Installation invokes the GTK-free module with isolated Python. The frozen GUI performs first-launch setup in p4v.py. Run testInstallFinish, testGeneralSettings.py and testVaspRunGtk.py for path detection, user overrides and synchronization.
 
 frame.glade opens VaspRunApplet between MLIP and AI chat, using models.glade as

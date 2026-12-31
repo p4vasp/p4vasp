@@ -32,6 +32,8 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.35.0] - 2026-12-31
 
+- VASP playback controls now step through completed optimizations from XDATCAR or vasprun.xml. With only initial and final structures, playback shows the two available endpoints.
+- 修复 VASP 优化结束后播放按钮始终灰显的问题。支持回放 XDATCAR 或 vasprun.xml 中的离子步，缺少轨迹时可对比不同的初末结构。
 - MLIP now matches the VASP layout, with settings on the left, a structure preview above the live optimizer log on the right, and adjustable dividers.
 - MLIP 与 VASP 采用相同布局，左侧设置参数，右上预览结构，右下实时显示优化日志，可拖动分隔线调整大小。
 - MLIP can open a POSCAR file or a calculation folder directly and preview the selected input before relaxation.

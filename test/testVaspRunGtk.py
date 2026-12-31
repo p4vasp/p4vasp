@@ -35,10 +35,14 @@ with tempfile.TemporaryDirectory() as temp, patch.object(Path, 'home', return_va
     for name, text in dict(POSCAR=poscar, POTCAR='synthetic marker', INCAR='ENCUT = 300\n',
                            KPOINTS='Gamma\n0\nGamma\n1 1 1\n').items():
         (folder/name).write_text(text)
+    history = poscar.split('Cartesian')[0] + ''.join(
+        'Direct configuration= %d\n%s 0.5 0.5\n' % (i, x)
+        for i, x in enumerate((0.5, 0.6, 0.7), 1))
     exe = Path(temp)/'fake-vasp'
     exe.write_text('#!' + sys.executable + '\nimport pathlib, time\nprint("iteration output\\n"*250)\nprint("FAKE VASP START",flush=True)\n'
                    'while not pathlib.Path("STOPCAR").exists(): time.sleep(.02)\n'
-                   'pathlib.Path("CONTCAR").write_text(pathlib.Path("POSCAR").read_text())\n')
+                   'pathlib.Path("CONTCAR").write_text(pathlib.Path("POSCAR").read_text().replace("2 2 2","2.8 2 2"))\n'
+                   f'if not pathlib.Path("XDATCAR").exists(): pathlib.Path("XDATCAR").write_text({history!r})\n')
     exe.chmod(0o755)
     runner.save_settings(dict(runner.DEFAULTS, program=str(exe), ranks=1, folder=str(folder)))
     ns = {'__name__': 'vasp_ui_test', '__file__': str(ROOT/'p4v.py')}
@@ -66,6 +70,7 @@ with tempfile.TemporaryDirectory() as temp, patch.object(Path, 'home', return_va
     page = frame.embedded_applet.page
     assert page.program.get_text() == str(exe) and page.ranks.get_value_as_int() == 1
     assert page.run_button.get_mapped() and page.viewer.frames
+    assert not page.viewer.loop.get_sensitive() and not page.viewer.buttons["play"].get_sensitive()
     assert any(c[0] == 'Sidebar › VASP' for c in MenuWindow()._sidebar())
     assert not page.mpi_options.get_visible() and page.threads.get_mapped()
     from p4vasp.gtk3.general_settings import GeneralSettings
@@ -192,7 +197,28 @@ with tempfile.TemporaryDirectory() as temp, patch.object(Path, 'home', return_va
     page.refresh(); pump()
     assert runner.SESSION.details['returncode'] == 0
     assert page.run_button.get_sensitive() and not page.stop_button.get_sensitive()
-    assert 'Finished' in page.summary.get_text() and page.viewer.frames[0][0] == 'CONTCAR'
+    assert 'Finished' in page.summary.get_text()
+    view = page.viewer
+    pump(lambda: len(view.frames) == 3)
+    assert view.loop.get_sensitive() and view.index == 2 and all(b.get_sensitive() for b in view.buttons.values())
+    view.buttons['first'].clicked()
+    view.buttons['forward'].clicked()
+    assert view.index == 1 and view.view.data['positions'][0][0] == 2.4
+    page.refresh()
+    assert view.index == 1
+    view.buttons['back'].clicked()
+    assert view.index == 0
+    view.buttons['last'].clicked()
+    view.loop.set_active(True)
+    view.buttons['play'].clicked()
+    assert view.index == 0
+    pump(lambda: view.index == 2)
+    pump(lambda: view.index == 0)
+    view.buttons['play'].clicked()
+    assert view.play_id is None
+    view.scale.set_value(1)
+    assert view.index == 1
+    print('PASS VASP finished job step, seek, refresh, play, pause and loop')
     with patch.object(frame, 'openDroppedPaths') as opened:
         page.open_button.clicked()
         opened.assert_called_once_with([str(folder/'CONTCAR')])
@@ -215,6 +241,9 @@ with tempfile.TemporaryDirectory() as temp, patch.object(Path, 'home', return_va
     assert not page.restart.get_active()
     page.stop_button.clicked()
     pump(lambda: runner.SESSION.poll() is not None)
+    page.refresh()
+    assert [name for name, _ in page.viewer.frames] == ['POSCAR', 'CONTCAR']
+    assert 'XDATCAR' in runner.SESSION.previous_files
     draw_deadline = time.monotonic()+.2
     pump(lambda: time.monotonic() > draw_deadline)
     if os.environ.get('P4VASP_VASP_SHOT'):

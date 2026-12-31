@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • [VASP optimization playback](update_history/update_2026_12_31.md#vasp-optimization-playback) · Pending 1.35.0. VaspRunPage loads completed XDATCAR or XML steps via vasp_playback.py, with endpoint fallback. Synthetic WSL Broadway VASP playback/restart and MLIP tests passed. No real VASP run or Windows verification. No push or build authorized.
+
 2026-12-31 • [MLIP layout and output](update_history/update_2026_12_31.md#mlip-layout-and-output) · Same pending 1.35.0. Left settings, upper-right preview/playback, lower-right optimizer log via shared gtk3/calculation_output.py. WSL Broadway MLIP/VASP and ASE live-step checks passed. Windows build still held, no push authorized.
 
 2026-12-31 • [MLIP direct input](update_history/update_2026_12_31.md#mlip-direct-input) · Local 1.35.0 adds file/folder selection to gtk3/relax.py. WSL Broadway sidebar, EMT, presets, manager and release metadata checks passed. Other models and platforms unverified. No push or Windows build authorized.

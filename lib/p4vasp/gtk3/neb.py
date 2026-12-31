@@ -103,8 +103,12 @@ class NebViewer(Gtk.Box):
     def set_frames(self, frames, index=0, *, keep_camera=False):
         """frames: [(label, Structure)]. Keeps the selection while atom counts match."""
         from p4vasp.gtk3.structure_view import structure_data
-        self.stop()
         converted = [(label, structure_data(structure)) for label, structure in frames if structure is not None and len(structure)]
+        self.set_frame_data(converted, index, keep_camera=keep_camera)
+
+    def set_frame_data(self, converted, index=0, *, keep_camera=False):
+        """Accept display data with shared atom styling for a fixed-composition run."""
+        self.stop()
         count = len(converted[0][1]['positions']) if converted else 0
         if not count or any(atom >= count for atom in self.view.selected.getAtoms()):
             self.view.selected.setSelection([])
