@@ -24,4 +24,18 @@ jobs:
         with:
           python-version: '3.12'
           architecture: x64
-      - run: python -I -B -X utf8 test/windows_mace_install.py
+      - name: Verify a clean Windows CPU installation
+        shell: bash
+        run: |
+          set -eo pipefail
+          if ! python -I -B -X utf8 test/windows_mace_install.py 2>&1 | tee mace-check.log; then
+            python - <<'PY'
+          from pathlib import Path
+          lines = Path("mace-check.log").read_text(encoding="utf-8", errors="replace").splitlines()
+          stages = [s for s in lines if s.startswith(("Checking ", "Installing ", "Creating "))]
+          stage = stages[-1] if stages else "Python setup"
+          detail = " ".join(lines[-6:])[-1000:].replace("%", "%25")
+          print(f"::error::{stage} {detail}")
+          PY
+            exit 1
+          fi

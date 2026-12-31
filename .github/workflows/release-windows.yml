@@ -61,7 +61,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag=${{ steps.version.outputs.tag }}
-          names=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null || true)
+          names=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,assets --jq 'select(.isDraft == false) | .assets[].name' 2>/dev/null || true)
           if echo "$names" | grep -q '\.zip$' && echo "$names" | grep -q '\.zip\.sha256$'; then
             echo "release $tag already has its package"; echo "build=false" >> "$GITHUB_OUTPUT"
           else
@@ -140,22 +140,38 @@ jobs:
 
       - name: Publish the release with the ZIP and .sha256
         if: success()
-        shell: pwsh
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.decide.outputs.version }}
         run: |
-          $tag = "${{ needs.decide.outputs.tag }}"
-          $zip = Get-ChildItem src/dist/windows-releases/*.zip | Select-Object -First 1
-          $sha = "$($zip.FullName).sha256"
-          if (-not (Test-Path $sha)) { throw "missing $sha" }
-          gh release view $tag --repo ${{ github.repository }} *> $null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag $zip.FullName $sha --repo ${{ github.repository }} --clobber
-            gh release edit $tag --repo ${{ github.repository }} --draft=false --latest
-          } else {
-            gh release create $tag $zip.FullName $sha --repo ${{ github.repository }} --verify-tag --latest --title "p4vasp ${{ needs.decide.outputs.version }}" --notes-file notes.md
+          set -euo pipefail
+          tag="v$VERSION"
+          zip="p4vasp-$VERSION-windows.zip"
+          cd src/dist/windows-releases
+          sha256sum -c "$zip.sha256"
+          # Reuse an unfinished draft if a previous upload was interrupted.
+          uploaded=false
+          publish() {
+            if ! gh release view "$tag" --json isDraft >/dev/null 2>&1; then
+              gh release create "$tag" --draft --verify-tag --title "p4vasp $VERSION" --notes-file ../../../notes.md || return 1
+            fi
+            if ! "$uploaded"; then
+              gh release upload "$tag" "$zip" "$zip.sha256" --clobber || return 1
+              uploaded=true
+            fi
+            gh release edit "$tag" --draft=false --latest || return 1
+            names=$(gh release view "$tag" --json isDraft,assets --jq 'select(.isDraft == false) | .assets[].name') || return 1
+            names=${names//$'\r'/}
+            grep -Fxq "$zip" <<< "$names" && grep -Fxq "$zip.sha256" <<< "$names"
           }
-          if ($LASTEXITCODE -ne 0) { throw "release failed" }
+          for attempt in 1 2 3; do
+            if publish; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep "$((15 * attempt))"; fi
+          done
+          echo "::error::Windows release upload or verification failed after three attempts"
+          exit 1
 
       - name: Logs to the ci-logs branch
         if: always()
