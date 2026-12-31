@@ -32,6 +32,8 @@ from p4vasp.applet import getAppletFrame
 assert Gtk.init_check()[0], 'no display'
 ns = {'__name__': 'ai_test', '__file__': str(ROOT/'p4v.py')}
 exec(compile((ROOT/'p4v.py').read_text().split('\nschedule(init())')[0], str(ROOT/'p4v.py'), 'exec'), ns)
+if os.environ.get('GDK_BACKEND') == 'broadway':
+    ns['Frame'].init3d = lambda self: None
 ns['schedule'](ns['init']())
 from p4vasp.ai import settings as ai_settings
 from p4vasp.ai.providers import OllamaProvider
@@ -207,8 +209,7 @@ check(saved_note and str(first) in saved_note[-1] and 'INCAR, INCAR.before-ai' i
 check('Files written in' in seen[-1]['messages'][-1]['content'], 'the model was not told where')
 print('PASS written files named under the answer')
 
-# Another sidebar page and back: the page is rebuilt, the conversations stay (and an answer that
-# arrives while another page is shown lands in it).
+# The same page keeps a draft while a reply arrives in the background.
 script[:] = [text('late answer')]
 release = threading.Event()
 slow_post = post
@@ -223,15 +224,18 @@ page.entry.set_text('answer later')
 page.send_button.clicked()
 pump(.3)
 current = page.conversation
+original_page = page
+page.entry.set_text('unsent draft')
 frame.xml.get_widget('astart p4vasp.applet.ModelsApplet.ModelsApplet').emit('clicked')
 pump(1)
-check(not page.alive, 'assistant page not closed by another sidebar page')
+check(page.alive and not page.get_mapped(), 'assistant should stay alive while hidden')
 release.set()
 pump(2, until=lambda: not current.busy)
 frame.xml.get_widget('astart p4vasp.applet.ChatContextApplet.ChatContextApplet').emit('clicked')
 pump(2)
 applet = frame.embedded_applet
 page = applet.assistant
+check(page is original_page and page.entry.get_text() == 'unsent draft', 'chat draft lost')
 check(page.conversation is current and current.entries[-1][1] == 'late answer', 'conversation lost: %s' % current.entries[-2:])
 check(page.transcript.get_children()[-1].get_text() == 'late answer' and len(page.chooser.get_model()) == 2, 'page shows it')
 AssistantPage.provider_factory = staticmethod(lambda settings: OllamaProvider(settings, post=post))

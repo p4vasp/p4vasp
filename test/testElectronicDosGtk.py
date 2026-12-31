@@ -79,6 +79,9 @@ def main(mode):
                 assert plot.total_dos[0][1] == (-1.25, 20.), plot.total_dos
                 assert panel.source.set_active_id('vasprun.xml')
                 drain()
+                select('InfoApplet')
+                assert select('ElectronicApplet') is plot
+                assert panel.source.get_active_id() == 'vasprun.xml'
                 assert panel.path() == folder/'vasprun.xml'
                 expect_dos()
                 assert panel.source.set_active_id('DOSCAR')

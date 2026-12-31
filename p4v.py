@@ -844,11 +844,17 @@ class Frame(SystemListListener):
 
 
     def quitNow(self,x):
-        # Detached MLIP panels do not get the main window's destroy signal.
-        for applet in applets():
-            job = getattr(applet, 'active_install', None)
-            if job is not None:
-                job.cancel()
+        # Detached panels are outside the window's GTK destroy hierarchy.
+        for applet in list(applets()):
+            if getattr(applet, 'detached', False):
+                try:
+                    applet.destroyApplet()
+                except Exception:
+                    traceback.print_exc()
+        # File → Quit can bypass the window's normal destroy signal.
+        if x is not self.root_window and self.root_window is not None:
+            self.root_window.destroy()
+            return
         gtk.main_quit()
 
     def initToolbarAppletButtons(self):
@@ -875,14 +881,22 @@ class Frame(SystemListListener):
                     )
 
     def leaveEmbeddedApplet(self, applet):
-        # Retained panels are reattached by startApplet without reinitializing.
-        if hasattr(applet, 'suspend_models'):
-            applet.suspend_models()
-        elif getattr(applet, 'active_install', None) is None:
+        if applet is self.model_owner or applet.panel is None:
+            return
+        if getattr(applet, 'startup_preview', False):
             applet.destroyApplet()
             return
-        if applet.panel.get_parent() is self.applet_box:
-            self.applet_box.remove(applet.panel)
+        applet.leave_page()
+        # Build and Control live inside a viewport in a temporary split pane.
+        # Remove their panel before disposing of that pane and moving Show.
+        if getattr(applet, 'model_owner', None) is not None:
+            for child in self.applet_box.get_children():
+                if isinstance(child, gtk.Gtk.Paned) and applet.panel.is_ancestor(child):
+                    applet.split_position = child.get_position()
+        parent = applet.panel.get_parent()
+        if parent is not None:
+            parent.remove(applet.panel)
+        applet.detached = True
 
     def clearEmbeddedAppletBox(self,keep=None):
         for child in list(self.applet_box.get_children()):
@@ -992,7 +1006,7 @@ class Frame(SystemListListener):
         scroll.add(applet.panel)
         split.pack1(model,resize=True,shrink=False)
         split.pack2(scroll,resize=True,shrink=False)
-        split.set_position(max(250,int(self.applet_box.get_allocated_width()*.4)))
+        split.set_position(getattr(applet, 'split_position', max(250,int(self.applet_box.get_allocated_width()*.4))))
         self.packEmbeddedAppletPanel(split)
         scroll.show()
         split.show()
@@ -1032,6 +1046,8 @@ class Frame(SystemListListener):
             self.system_list_panel.set_context_visible(visible)
 
     def showApplet(self,applet):
+        if applet is self.embedded_applet and applet.applet_ready:
+            return
         if applet is self.model_owner:
             if not applet.applet_ready:
                 applet.initUI()
@@ -1081,9 +1097,13 @@ class Frame(SystemListListener):
                 if self.embedded_applet is not None and id(self.embedded_applet) != id(applet):
                     self.leaveEmbeddedApplet(self.embedded_applet)
                 self.packAppletPanel(applet)
-                self.applet_box.show_all()
                 self.embedded_applet=applet
-            applet.show()
+                applet.panel.show()
+            if applet.detached:
+                applet.detached = False
+                applet.return_to_page()
+            else:
+                applet.show()
         self.updateContextControls()
         # Show normally opens an external native window. On the startup preview
         # only, replace the read-only canvas with its existing control panel too.

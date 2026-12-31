@@ -136,7 +136,8 @@ def install_across_pages(outcome):
                     with patch.object(ns['gtk'], 'main_quit') as quit_loop:
                         frame.quitNow(host)
                         quit_loop.assert_called_once()
-                    assert job.cancelled.is_set()
+                    assert job.cancelled.is_set() and not page.alive
+                    return
         finally:
             release.set()
         assert pump(3, lambda: manager.job is None)
@@ -149,7 +150,7 @@ def install_across_pages(outcome):
         worker.assert_called_once()
     page.model.set_active_id('emt')
 
-for outcome in ('finish', 'cancel', 'quit'):
+for outcome in ('finish', 'cancel'):
     install_across_pages(outcome)
 print('PASS MLIP install survives navigation, background completion and explicit cancellation')
 from p4vasp.gtk3.file_dialogs import FolderDialog, CompactFileDialog
@@ -229,7 +230,12 @@ page.build()
 assert page.task is not None and page.cancel_button.get_sensitive() and not page.build_button.get_sensitive()
 with patch.object(page.task, 'progress', return_value='BFGS: live step'):
     assert page.tick('Running') and displayed() == 'BFGS: live step'
+models_button.emit('clicked')
+assert page.alive and not page.get_mapped()
 assert pump(120, until=lambda: page.task is None), 'relaxation did not finish'
+mlip_button.emit('clicked')
+pump(.2)
+assert frame.embedded_applet is mlip and page.get_mapped()
 assert page.result is not None, page.status.get_text()
 result = page.result
 assert result['model'] == 'emt' and result['natoms'] == 2 and result['converged'], result
@@ -323,7 +329,14 @@ page.open_saved()
 pump(3)
 from p4vasp.SystemPM import systemlist
 assert len(systemlist()) == before+1, (before, len(systemlist()))
+saved_frames = page.viewer.frames
+models_button.emit('clicked')
+mlip_button.emit('clicked')
+pump(.2)
+assert page.result is result and page.viewer.frames is saved_frames and page.open_button.get_sensitive()
 print('PASS save to a new folder (POSCAR, POSCAR_initial, trajectory, record) and open in p4vasp')
 page.changed()
 assert page.result is None and not Path(result['folder']).exists(), 'scratch folder removed'
+install_across_pages('quit')
+print('PASS quit cancels detached installation')
 os._exit(0)

@@ -1,5 +1,11 @@
 # GTK3 runtime migration
 
+## Embedded page navigation
+
+Frame.leaveEmbeddedApplet detaches a page from its GTK parent while the applet repository keeps the instance. Reopening it reuses the panel and invokes return_to_page. Keep draft fields, timers for running jobs and worker callbacks on the page. Use leave_page to pause animation or release a borrowed viewer. Reserve cancellation and disposal for explicit actions and destruction. The startup preview is transient. Show owns the shared structure view, and Measure temporarily borrows it in read-only mode. System notifications remain active. DOS checks file metadata on return so new or removed data sources are detected without resetting an unchanged plot.
+
+Use testModelToolbarSwitchGtk, testMeasureGtk, testModelPoscarGtk --build-bulk, testRelaxPageGtk, testVaspRunGtk, testElectronicDosGtk, testDosAnalysisGtk and testAiAssistantGtk for navigation regressions.
+
 ## DOS source selection
 
 The Analysis card and menu open ElectronicApplet in graphwindowapplet.glade.
@@ -74,7 +80,7 @@ venv/ensurepip and a persistent base location, including common and registered
 Conda environments. Do not substitute the science interpreter merely because
 it exists; it may use a different Python version.
 
-During Install/Update, MlipApplet.active_install keeps the panel in the applet repository when switching pages. Frame reattaches it on return and cancels detached installs at shutdown. testRelaxPageGtk.py covers navigation, hidden completion, Cancel and quit.
+MLIP follows the shared navigation lifecycle for both installation and relaxation. testRelaxPageGtk.py covers navigation, hidden completion, Cancel and quit.
 
 ModelManager has one action row: path, Check, Install/Update. relax.install_model
 aliases the same install widget; the model selector does not add a duplicate.
@@ -704,7 +710,7 @@ PoscarSystemPM or an in-memory SetupPM before opening Show, Control or Build.
 File opening and drops bypass this handoff. Run test/testModelPoscarGtk.py
 offscreen to verify the model, cell, selection of the active page and save target.
 
-Frame.leaveEmbeddedApplet detaches the Models panel while keeping the applet in the repository. ModelsApplet.suspend_models cancels pending workers and stops NEB playback. Reopening Models reattaches the notebook without rebuilding its pages. Run `test/testModelPoscarGtk.py --build-bulk` with the ASE worker to exercise toolbar round trips, preview zoom and independent structure edits.
+Frame.leaveEmbeddedApplet detaches the Models panel while keeping the applet in the repository. ModelsApplet.leave_page pauses NEB playback while build workers continue. Reopening Models reattaches the notebook without rebuilding its pages. Run `test/testModelPoscarGtk.py --build-bulk` with the ASE worker to exercise toolbar round trips, preview zoom and independent structure edits.
 
 Gas and Single atom keep the POSCAR path on the current page. When the
 saved text still matches the selected geometry, Generate inputs writes

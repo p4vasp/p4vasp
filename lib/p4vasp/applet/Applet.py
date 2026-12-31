@@ -298,6 +298,16 @@ class Applet(AppletTag,p4vasp.SystemPM.SystemListListener):
         return a
 
 
+    # Navigation keeps the live widget tree. Only explicit close / shutdown
+    # should dispose of workers, draft buffers and calculation results.
+    detached = False
+
+    def leave_page(self):
+        """Pause presentation-only work before the frame detaches this panel."""
+
+    def return_to_page(self):
+        """Refresh any context that can change without a system notification."""
+
     def destroyApplet(self):
         # Applet transitions can be initiated by both repository and GTK
         # callbacks.  Destruction must therefore be idempotent.
@@ -318,7 +328,7 @@ class Applet(AppletTag,p4vasp.SystemPM.SystemListListener):
         self.destroy()
 
     def isVisible(self):
-        return self.panel is not None
+        return self.panel is not None and not self.detached
 
     def close_applet_handler(self,*arg):
         self.destroyApplet()

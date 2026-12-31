@@ -4,6 +4,10 @@
 
 ## 1. 启动与认识窗口
 
+在同一次运行中，切换侧栏或菜单页面会保留已打开页面的输入和结果。可以在 MLIP 安装或预优化、VASP 运行、Models 建模或 DOS 分析期间切到其他页面，再返回查看进度。隐藏的结构动画会暂停。如需停止计算，请使用对应的取消或停止按钮。
+
+切换计算体系、修改输入、重新加载文件仍会更新相关页面。Show、Control、Build 和 Measure 共用同一结构。关闭页面或退出程序前请保存需要的结果。
+
 开发版中，顶部左侧 System 切换系统，右侧 Selection 输入原子选择，两者共用一行。系统名过长时悬停查看完整路径。顶部 Tips → p4v pp — POTCAR commands 可一键复制[赝势命令](potcar-zh.md)。
 
 **About → Acknowledgment** 打开只读致谢表，列为 Who、QQ号、Donate、Suggestion、Date，按 Date 从早到晚排列，记录捐款支持和问题／建议贡献；没有提供的项目留空，Close 关闭。名单保存在 `data/acknowledgments.json`，本次按用户提供的信息录入。

@@ -93,7 +93,12 @@ def main():
         panel.orbital_buttons['dxy'].clicked();panel.orbital_buttons['dyz'].clicked()
         ticks=[];timer=GLib.timeout_add(10,lambda:(ticks.append(1),True)[1])
         panel.calculate.clicked();assert panel.job is not None
+        ns['startApplet'](None,'p4vasp.applet.IncarApplet.IncarApplet',frame)
+        assert not panel.get_mapped()
         spin(30,lambda:panel.job is None);GLib.source_remove(timer)
+        ns['startApplet'](None,'p4vasp.applet.ElectronicApplet.ElectronicApplet',frame)
+        spin()
+        assert frame.embedded_applet is electronic and panel.get_mapped()
         assert panel.result is not None,panel.status.get_text()
         assert len(ticks)>2
         assert abs(panel.result['rows'][0][1]+1)<1e-8

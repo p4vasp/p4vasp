@@ -27,6 +27,9 @@ class AnalysisApplet(Applet):
             system=getCurrentSystemPM()
         self.hub.set_folder(system_folder(system))
 
+    def return_to_page(self):
+        self.refresh()
+
     def open_tool(self,label):
         """Open a tool exactly as Analysis > label in the menu does."""
         from p4vasp.applet import getAppletFrame

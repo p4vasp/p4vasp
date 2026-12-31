@@ -29,6 +29,9 @@ class ChatContextApplet(Applet):
         if getattr(self,'assistant',None) is not None:
             self.assistant.refresh()
 
+    def return_to_page(self):
+        self.capture()
+
     def folder(self):
         """Calculation folder of the current system (the assistant's conversation)."""
         system=self.system

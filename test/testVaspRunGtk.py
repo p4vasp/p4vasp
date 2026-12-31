@@ -183,10 +183,10 @@ with tempfile.TemporaryDirectory() as temp, patch.object(Path, 'home', return_va
     assert not page.run_button.get_sensitive() and page.stop_button.get_sensitive()
     old_page = page
     frame.getMenuItem(['Tips']).activate(); pump()
-    assert not old_page.alive and runner.SESSION.running()
+    assert old_page.alive and not old_page.get_mapped() and runner.SESSION.running()
     vasp.emit('clicked'); pump()
     page = frame.embedded_applet.page
-    assert page is not old_page and not page.run_button.get_sensitive()
+    assert page is old_page and page.get_mapped() and not page.run_button.get_sensitive()
     assert 'Running' in page.summary.get_text()
     pump(lambda: 'FAKE VASP START' in displayed() and at_end())
     with runner.SESSION.log.open('a') as stream:

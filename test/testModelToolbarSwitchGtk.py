@@ -33,18 +33,28 @@ with tempfile.TemporaryDirectory() as directory:
     source = ROOT / "p4v.py"
     namespace = {"__name__": "model_toolbar_switch_regression"}
     exec(compile(source.read_text().split("\nschedule(init())")[0], str(source), "exec"), namespace)
+    if os.environ.get('GDK_BACKEND') == 'broadway':
+        namespace['Frame'].init3d = lambda self: None
     namespace["schedule"](namespace["init"]())
     pump(1)
     frame = getAppletFrame()
+    frame.root_window.resize(1200, 780)
+    pump(.25)
     assert frame.embedded_applet.view.get_mapped()
     buttons = {item.get_name().rsplit(".", 1)[-1]: item for item in frame.toolbar.get_children()}
+    retained = {}
     model = None
     for name in ("IncarApplet", "BuilderApplet", "IncarApplet", "StructureWindowControlApplet") * 3:
         buttons[name].emit("clicked")
         pump(0.25)
         applet = frame.embedded_applet
         assert type(applet).__name__ == name and applet.panel.get_mapped()
+        assert retained.setdefault(name, applet) is applet
         if name == "IncarApplet":
+            buffer = applet.custom.get_buffer()
+            if model is None:
+                buffer.set_text('ENCUT = 525')
+            assert buffer.get_text(*buffer.get_bounds(), True) == 'ENCUT = 525'
             if model is not None:
                 assert model.get_parent() is None
             continue
@@ -54,6 +64,12 @@ with tempfile.TemporaryDirectory() as directory:
         assert viewer.widget is model and viewer.view.get_mapped()
         assert len(viewer.view.data["positions"]) == 3
         if name == "BuilderApplet":
+            split = frame.applet_box.get_children()[0]
+            if hasattr(applet, 'split_position'):
+                assert split.get_position() == 320, split.get_position()
+            split.set_position(320)
+            pump(.1)
+            assert split.get_position() == 320, (split.get_position(), split.get_allocated_width())
             assert applet.treeview.get_mapped()
             assert applet.treeview.get_model().iter_n_children(None) == 3
     buttons["BuilderApplet"].emit("clicked")

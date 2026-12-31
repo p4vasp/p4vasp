@@ -211,21 +211,21 @@ class MeasureApplet(Applet,SelectionListener):
         self.model_owner=None
 
     def notifyAtomSelection(self, sel,origin):
-        if self.panel is not None:
+        if self.panel is not None and not self.detached:
             self.model_view.queue_draw()
             self.updateTable()
 
     def setSystem(self,s):
         if s is not self.system:
             self.step=None
-            if self.system is not None:
+            if self.system is not None and not self.detached:
                 selection().setSelection([])
                 selection().notify(self)
         self.system=s
         self.updateSystem()
 
     def updateSystem(self,x=None):
-        if self.panel is None or not hasattr(self,'model_view'):
+        if self.detached or self.panel is None or not hasattr(self,'model_view'):
             return
         self.createStructureItems()
         self.updateModel()
@@ -357,6 +357,22 @@ class MeasureApplet(Applet,SelectionListener):
             return sequence[self.step]
 
 
+    def attach_viewer(self):
+        model_box=self.xml.get_widget("model_box")
+        viewer=self.model_owner._cairo_window
+        self.model_view=viewer.view
+        self.model_view.editable=False
+        self.model_tooltip=self.model_view.get_tooltip_text()
+        self.model_view.set_tooltip_text(
+            'Space toggles the atom under the pointer. Shift + left drag selects in a box. Esc clears.')
+        self.view_tools=viewer.view_tools
+        parent=viewer.widget.get_parent()
+        if parent is not None:
+            parent.remove(viewer.widget)
+        model_box.pack_start(viewer.widget,True,True,0)
+        viewer.on_structure_changed=self.updateSystem
+        model_box.reorder_child(viewer.widget, 0)
+
     def initUI(self):
         self.view_box=self.xml.get_widget("view_box")
         self.model_hint=Gtk.Label(xalign=0,wrap=True,max_width_chars=28)
@@ -364,18 +380,7 @@ class MeasureApplet(Applet,SelectionListener):
         self.model_hint.set_margin_bottom(6)
         model_box=self.xml.get_widget("model_box")
         if self.model_owner is not None:
-            viewer=self.model_owner._cairo_window
-            self.model_view=viewer.view
-            self.model_view.editable=False
-            self.model_tooltip=self.model_view.get_tooltip_text()
-            self.model_view.set_tooltip_text(
-                'Space toggles the atom under the pointer. Shift + left drag selects in a box. Esc clears.')
-            self.view_tools=viewer.view_tools
-            parent=viewer.widget.get_parent()
-            if parent is not None:
-                parent.remove(viewer.widget)
-            model_box.pack_start(viewer.widget,True,True,0)
-            viewer.on_structure_changed=self.updateSystem
+            self.attach_viewer()
         else:
             self.model_view=StructureView(self,editable=False)
             self.model_view.wrap_positions=False
@@ -423,7 +428,20 @@ class MeasureApplet(Applet,SelectionListener):
                 owner.sequencetype=owner.UNDEFINED_SEQUENCE
                 owner.setIndex(step)
 
+    def leave_page(self):
+        self.release_viewer()
+
+    def return_to_page(self):
+        if self.model_owner is not None:
+            self.attach_viewer()
+        self.updateSystem()
+
     def destroyApplet(self):
+        if not self.detached:
+            self.release_viewer()
+        super().destroyApplet()
+
+    def release_viewer(self):
         if self.model_owner is not None and self.panel is not None:
             viewer=self.model_owner._cairo_window
             viewer.on_structure_changed=None
@@ -432,7 +450,6 @@ class MeasureApplet(Applet,SelectionListener):
             model_box=self.xml.get_widget("model_box")
             if viewer.widget.get_parent() is model_box:
                 model_box.remove(viewer.widget)
-        super().destroyApplet()
 
     def close_applet_handler(self,*arg):
         from p4vasp.applet import applets, getAppletFrame

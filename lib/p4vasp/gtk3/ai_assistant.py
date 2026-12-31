@@ -159,7 +159,7 @@ class Bubble(Gtk.Box):
 
 STORE = {}                  # calculation folder -> FolderChats, kept while p4vasp runs
 LAST_FOLDER = [None]        # folder of the conversation shown last (1.18.1)
-PAGES = weakref.WeakSet()   # open assistant pages (a closed sidebar page is rebuilt on return)
+PAGES = weakref.WeakSet()   # live assistant pages, including detached panels
 
 
 def pages_showing(conversation):
@@ -763,8 +763,7 @@ class AssistantPage(Gtk.Box):
             conversation.pending = None
 
     def shutdown(self):
-        """The page closes (another sidebar page was chosen): conversations stay in STORE; a change
-        waiting for confirmation waits until the page is shown again."""
+        """Explicit page destruction leaves conversations in STORE."""
         self.alive = False
         PAGES.discard(self)
         if self.settings_dialog is not None:

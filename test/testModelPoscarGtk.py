@@ -192,10 +192,15 @@ with tempfile.TemporaryDirectory() as tmp, patch('p4vasp.potcar.settings', retur
         bulk.fields['a'].set_text('3.64')
         bulk.repeat[0].set_text('2')
         bulk.build_button.clicked()
+        assert bulk.task is not None
+        click('IncarApplet')
+        assert not bulk.get_mapped()
         deadline = time.monotonic()+30
         while bulk.task is not None and time.monotonic()<deadline:
             pump()
         assert bulk.result is not None, bulk.status.get_text()
+        click('ModelsApplet')
+        assert frame.embedded_applet is app and bulk.get_mapped()
         result, request = bulk.result, bulk.request()
         bulk.structure_view.zoom = 1.7
         count = len(systemlist())

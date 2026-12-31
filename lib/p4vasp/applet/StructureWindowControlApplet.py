@@ -1314,6 +1314,12 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
         self.swin().setDrawIsosurfaceAsPoints(self.xml.get_widget("drawAsPointsButton").get_active())
         self.swin().redraw()
 
+    def leave_page(self):
+        self.on_stop_clicked_handler(None)
+
+    def return_to_page(self):
+        self.updateSystem()
+
     def destroy(self):
         self.on_stop_clicked_handler(None)
         if self.applet_activated in applets().notify_on_activate:

@@ -1242,27 +1242,36 @@ class DoscarSystemPM(SystemPM):
             return _doscar_header(stream)[1]
 
 
-def dos_sources(system):
-    """Local DOS choices for this job, independent of the selected structure."""
+def dos_paths(system):
+    """Candidate paths, including files that may appear while a job runs."""
     from pathlib import Path
     if system is None:
-        return {}
+        return ()
     url = str(system.URL or '')
     if '://' in url and not url.startswith('file:'):
-        return {}
+        return ()
     if url.startswith('file:'):
         from p4vasp.dropped_paths import uri_to_path
         url = uri_to_path(url)
         if not url:
-            return {}
+            return ()
     if not url and not system.PATH:
-        return {}
+        return ()
     folder = Path(url or system.PATH).expanduser().absolute()
     if not folder.is_dir():
         folder = folder.parent
-    sources = {}
     doscar = Path(system.doscarpath) if isinstance(system, DoscarSystemPM) else folder/'DOSCAR'
     xml = Path(url).absolute() if isinstance(system, XMLSystemPM) else folder/'vasprun.xml'
+    return doscar, xml
+
+
+def dos_sources(system):
+    """Local DOS choices for this job, independent of the selected structure."""
+    paths = dos_paths(system)
+    if not paths:
+        return {}
+    doscar, xml = paths
+    sources = {}
     if doscar.is_file():
         # Validate once per selection, including previously open files rewritten by VASP.
         try:

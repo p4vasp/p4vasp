@@ -41,7 +41,6 @@ class ModelManager(Gtk.Expander):
         self.set_label_widget(header)
         header.show_all()
         self.job = None
-        self.installing = False
         self.connect('notify::expanded', self.on_expand)
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         body.set_border_width(6)
@@ -168,7 +167,6 @@ class ModelManager(Gtk.Expander):
         backend = self.backend
         job = manager.Operation(lambda text: GLib.idle_add(self.progress, job, text))
         self.job = job
-        self.installing = action == 'install'
         self.controls.set_sensitive(False)
         self.stop.show()
         self.spinner.show()
@@ -199,7 +197,6 @@ class ModelManager(Gtk.Expander):
         if not self.page.alive or self.job is not job:
             return False
         self.job = None
-        self.installing = False
         self.controls.set_sensitive(True)
         self.stop.hide()
         self.spinner.stop()

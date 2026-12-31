@@ -277,13 +277,14 @@ class RelaxPage(Gtk.Paned):
     def refresh_systems(self, *, select_local=False):
         """Offer the open systems; keep the chosen one, else choose the current one."""
         from p4vasp.SystemPM import systemlist, getCurrentSystemPM
-        chosen = self.local_input if select_local else self.chosen_system()
+        previous = self.chosen_system()
+        chosen = self.local_input if select_local else previous
         systems = list(systemlist())
         if self.local_input is not None:
             systems.append(self.local_input)
         if chosen not in systems:
             chosen = getCurrentSystemPM()
-        if not select_local and systems == self.systems and chosen is self.chosen_system():
+        if not select_local and systems == self.systems and chosen is previous:
             return
         self.systems = systems
         with self.source.handler_block(self.source_handler):
@@ -293,7 +294,9 @@ class RelaxPage(Gtk.Paned):
             if chosen in systems:
                 self.source.set_active(systems.index(chosen))
 
-        self.source_changed()
+        # A reordered Structures list is not a change to the optimization input.
+        if select_local or chosen is not previous:
+            self.source_changed()
 
     def source_changed(self, *_):
         local = self.local_input is not None and self.chosen_system() is self.local_input

@@ -716,7 +716,24 @@ class ElectronicApplet(GraphWindowApplet):
 
 
 
+    def dos_file_state(self):
+        from p4vasp.SystemPM import dos_paths
+        state = []
+        for path in dos_paths(self.system):
+            try:
+                stat = path.stat()
+                state.append((path, stat.st_size, stat.st_mtime_ns))
+            except OSError:
+                state.append(None)
+        return state
+
+    def return_to_page(self):
+        if self.dos_file_state() != getattr(self, '_dos_files', []):
+            self.updateSystem()
+        self.queue_plot_redraw()
+
     def updateSystem(self,x=None):
+        self._dos_files = self.dos_file_state()
         from p4vasp.SystemPM import dos_sources, XMLSystemPM
         self.dos_sources = dos_sources(self.system)
         self.band_system = next((s for s in self.dos_sources.values() if isinstance(s, XMLSystemPM)), self.system)

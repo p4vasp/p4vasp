@@ -17,3 +17,9 @@ class VaspRunApplet(Applet):
         self.page = VaspRunPage()
         self.xml.get_widget('models_host').pack_start(self.page, True, True, 0)
         self.panel.show_all()
+
+    def leave_page(self):
+        self.page.viewer.stop()
+
+    def return_to_page(self):
+        self.page.refresh()

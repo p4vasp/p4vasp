@@ -43,12 +43,7 @@ class ModelsApplet(Applet):
         self.notebook.connect('switch-page', self.switch_page)
         self.panel.show_all()
 
-    def suspend_models(self):
-        """Keep the notebook and built results while stopping background activity."""
-        for page in self._page_contents.values():
-            task = getattr(page, 'task', None)
-            if task is not None:
-                task.cancel()
+    def leave_page(self):
         if hasattr(self, 'neb_page'):
             self.neb_page.viewer.stop()
 

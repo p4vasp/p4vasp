@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • [Shared page navigation](update_history/update_2026_12_31.md#shared-page-navigation) · Pending 1.36.3 supersedes the MLIP-only exception. Frame detaches embedded panels and calls Applet.leave_page/return_to_page. WSL GTK navigation, real ASE and pymatgen, simulated VASP, AI and installer checks passed. See note for display warnings and coverage. No push or build authorized.
+
 2026-12-31 • [MLIP installation during navigation](update_history/update_2026_12_31.md#mlip-installation-during-navigation) · Local 1.36.3 retains MlipApplet during Install/Update. WSL Broadway reproduced cancellation before the fix and passed simulated installation, return, Cancel, shutdown and real EMT checks afterward. Live installs and Windows untested. No push or build authorized.
 
 2026-12-31 • [Application icon F](update_history/update_2026_12_31.md#application-icon-f) · 1.36.2 published at 5d33d5b. Windows CI passed. Downloaded ZIP verified including all ten F sizes in both launchers and GTK PNG. Live Windows taskbar and macOS Dock unverified.

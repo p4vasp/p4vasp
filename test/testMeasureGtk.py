@@ -54,6 +54,8 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     sys.argv = ['p4v.py', str(path)]
     namespace = {'__name__': 'measure_regression'}
     exec(compile((ROOT/'p4v.py').read_text().split('\nschedule(init())')[0], str(ROOT/'p4v.py'), 'exec'), namespace)
+    if os.environ.get('GDK_BACKEND') == 'broadway':
+        namespace['Frame'].init3d = lambda self: None
     namespace['schedule'](namespace['init']())
     pump(lambda: getAppletFrame() is not None and
          isinstance(getAppletFrame().embedded_applet, StructurePreviewApplet) and
@@ -214,6 +216,7 @@ with tempfile.TemporaryDirectory(prefix='measure gtk ') as name:
     camera=(viewer.view.rotation,viewer.view.pan,viewer.view.zoom,viewer.view.center,viewer.view.extent)
     frame.getMenuItem(['Structure','Measure']).activate()
     pump(lambda: isinstance(frame.embedded_applet, MeasureApplet))
+    assert frame.embedded_applet is measure
     frame.getMenuItem(['Edit','Builder']).activate()
     pump(lambda: isinstance(frame.embedded_applet, BuilderApplet))
     assert viewer.view.get_mapped() and viewer.view.editable
