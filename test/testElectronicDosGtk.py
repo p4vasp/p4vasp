@@ -32,6 +32,8 @@ def main(mode):
             traceback.print_exception(*args)
             os._exit(3)
         sys.excepthook=callback_error
+        if os.environ.get('GDK_BACKEND') == 'broadway':
+            ns['Frame'].init3d = lambda self: None
         ns['schedule'](ns['init']())
         def drain():
             for _ in range(120):
@@ -58,6 +60,40 @@ def main(mode):
             assert electronic.canvas.world is electronic.world
             return electronic
         select('ElectronicApplet');expect_dos()
+        if mode == 'xml':
+            from testDoscarSystem import doscar
+            from p4vasp.SystemPM import getSystem
+            # Deliberately different Fermi energies and DOS values in the same job.
+            (folder/'DOSCAR').write_text(doscar(scale=5, fermi=1.25))
+            for name in ('POSCAR', 'vasprun.xml'):
+                selected = getSystem(folder/name)
+                systemlist().activate(selected)
+                select('AnalysisApplet')
+                frame.embedded_applet.hub.card('DOS + bands').clicked()
+                drain()
+                plot = frame.embedded_applet
+                panel = plot.dos_analysis
+                assert plot.system is selected and systemlist()[0] is selected
+                assert panel.source.get_mapped() and panel.source.get_active_id() == 'DOSCAR'
+                assert panel.path() == folder/'DOSCAR'
+                assert plot.total_dos[0][1] == (-1.25, 20.), plot.total_dos
+                assert panel.source.set_active_id('vasprun.xml')
+                drain()
+                assert panel.path() == folder/'vasprun.xml'
+                expect_dos()
+                assert panel.source.set_active_id('DOSCAR')
+                drain()
+                assert plot.total_dos[0][1] == (-1.25, 20.)
+                plot.setShowType(plot.SHOW_DOS_BANDS);drain()
+                assert plot.eigenval[0][0][1] == -2.25
+                plot.setShowType(plot.SHOW_BANDS);drain()
+                assert plot.eigenval[0][0][1] == -1.5
+                plot.setShowType(plot.SHOW_DOS_Y);drain()
+                assert panel.source.get_active_id() == 'DOSCAR'
+            (folder/'DOSCAR').unlink()
+            select('InfoApplet');select('ElectronicApplet')
+            assert expect_dos().dos_analysis.path() == folder/'vasprun.xml'
+            (folder/'DOSCAR').write_text(doscar())
         if mode=='doscar':
             from p4vasp.applet.ElectronicApplet import Line
             from p4vasp.applet.ElectronicControlApplet import ElectronicControlApplet

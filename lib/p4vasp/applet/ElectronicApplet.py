@@ -145,7 +145,7 @@ class Line:
         yield 1
         first_band=self.first_band
         last_band =self.last_band
-        system=ea.system
+        system=ea.band_system
         eigenval=ea.eigenval
         if eigenval is None:
             self.eigenval=[]
@@ -163,7 +163,7 @@ class Line:
 
         msg().status("Read projected eigenvalues")
         yield 1
-        data=ea.system.PROJECTED_EIGENVALUES_L
+        data=system.PROJECTED_EIGENVALUES_L
         if data is None:
             self.eigenval=[]
             return
@@ -248,7 +248,7 @@ class Line:
     def updateDosGen(self,ea):
         msg().status("Reading partial DOS")
         yield 1
-        system=ea.system
+        system=getattr(ea, 'dos_system', None) or ea.system
         data=system.PARTIAL_DOS_L
         struct=ea.struct
         e=ea.e_fermi
@@ -350,6 +350,9 @@ class ElectronicApplet(GraphWindowApplet):
         self.view_all=True
         self.dos_range=None
         self.dos_analysis=None
+        self.dos_sources = {}
+        self.dos_system = None
+        self.band_system = None
         self._dos_redraw_source=None
 
     def initUI(self):
@@ -380,7 +383,7 @@ class ElectronicApplet(GraphWindowApplet):
         plot.set_hexpand(True);plot.set_vexpand(True)
         self.dos_plot_scroll.add(plot)
         self.dos_split.pack1(self.dos_plot_scroll,resize=True,shrink=True)
-        self.dos_split.pack2(self.dos_analysis,resize=True,shrink=True)
+        self.dos_split.pack2(self.dos_analysis,resize=True,shrink=False)
         root.pack_start(self.dos_split,True,True,0)
         def initial_split(widget,allocation):
             if allocation.width>1 and not getattr(widget,'initial_position_set',False):
@@ -531,13 +534,17 @@ class ElectronicApplet(GraphWindowApplet):
 
     def setShowType(self,t):
         self.view_all=True
+        previous = self.showtype
         self.showtype=t
-        self.updateShow()
+        if (self.DOSGIL[previous] is None) != (self.DOSGIL[t] is None):
+            self.select_dos(self.dos_system)
+        else:
+            self.updateShow()
 
     def updateKpointsGen(self):
         msg().status("Update k-points")
         yield 1
-        system=self.system
+        system=self.band_system
         kpoints=system.KPOINT_LIST
         kdiv=system.KPOINT_DIVISIONS
         struct=system.INITIAL_STRUCTURE
@@ -584,7 +591,7 @@ class ElectronicApplet(GraphWindowApplet):
         yield 1
 
 
-        ev=self.system.EIGENVALUES_L
+        ev=self.band_system.EIGENVALUES_L
         e=self.e_fermi
 
         if ev is not None:
@@ -619,10 +626,11 @@ class ElectronicApplet(GraphWindowApplet):
 
     def updateDataGen(self):
         msg().status("Update data")
-        system=self.system
+        system=self.band_system
+        dos=self.dos_system
         yield 1
         if system is not None:
-            self.e_fermi=system.E_FERMI
+            self.e_fermi=(dos if self.DOSGIL[self.showtype] is not None else system).E_FERMI
             if self.e_fermi is None:
                 self.e_fermi=0.0
                 msg().status("Fermi energy not available, using 0.0")
@@ -632,7 +640,7 @@ class ElectronicApplet(GraphWindowApplet):
                 if self.struct is None:
                     msg().status("Read structure")
                     yield 1
-                    self.struct=system.INITIAL_STRUCTURE
+                    self.struct=self.system.INITIAL_STRUCTURE
                     msg().status("OK")
                     yield 1
                 if self.DOSGIL[t] is not None:
@@ -640,7 +648,7 @@ class ElectronicApplet(GraphWindowApplet):
                         self.view_all=True
                         msg().status("Update DOS data")
                         yield 1
-                        tdos=system.TOTAL_DOS
+                        tdos=dos.TOTAL_DOS
                         if self.dos_analysis is not None:
                             self.dos_analysis.set_spin_channels(len(tdos) if tdos is not None else None)
                         e=self.e_fermi
@@ -709,9 +717,15 @@ class ElectronicApplet(GraphWindowApplet):
 
 
     def updateSystem(self,x=None):
-        system=self.system
+        from p4vasp.SystemPM import dos_sources, XMLSystemPM
+        self.dos_sources = dos_sources(self.system)
+        self.band_system = next((s for s in self.dos_sources.values() if isinstance(s, XMLSystemPM)), self.system)
+        self.select_dos(next(iter(self.dos_sources.values()), self.system))
+
+    def select_dos(self, source):
+        self.dos_system = source
         if self.dos_range is not None:self.dos_range.last=None
-        if self.dos_analysis is not None:self.dos_analysis.set_system(system)
+        if self.dos_analysis is not None:self.dos_analysis.set_sources(self.dos_sources, source)
         self.total_dos=None
         self.eigenval=None
         self.kpoints=None

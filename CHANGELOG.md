@@ -30,7 +30,10 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
-## [1.35.1] - 2026-12-31
+## [1.36.0] - 2026-12-31
+
+- Analysis › DOS + bands prefers the current job's DOSCAR. The Source selector switches the plot, local DOS and pymatgen analysis to vasprun.xml when both files exist. Band eigenvalues still come from XML.
+- Analysis › DOS + bands 优先读取当前计算目录的 DOSCAR。两种文件同时存在时，可用 Source 切换到 vasprun.xml，绘图、局域态密度和 pymatgen 分析同步切换。能带本征值仍从 XML 读取。
 
 - Structures groups job files under their folder. Opening vasprun.xml directly also lists available POSCAR, CONTCAR and XDATCAR files for one-click loading.
 - 左侧 Structures 按计算目录分组。单独打开 vasprun.xml 时也会列出同目录下非空的 POSCAR、CONTCAR 和 XDATCAR，点击即可加载。

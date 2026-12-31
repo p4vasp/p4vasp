@@ -164,6 +164,10 @@ class ElectronicControlApplet(Applet,p4vasp.Selection.SelectionListener):
             if i not in numbers:
                 return i
 
+    def dos_source(self):
+        plot = self.getEApplet()
+        return plot.dos_system if plot.system is self.system and plot.dos_system is not None else self.system
+
     def createLine(self):
         orbital=[]
         for n in orbitals:
@@ -173,7 +177,7 @@ class ElectronicControlApplet(Applet,p4vasp.Selection.SelectionListener):
                     orbital.append(n)
         spin=0
         if self.system is not None:
-            if hasSpinInfo(self.system):
+            if hasSpinInfo(self.dos_source()):
                 w=self.xml.get_widget("u_spin")
                 if w is not None:
                     if w.get_active():
@@ -439,7 +443,7 @@ class ElectronicControlApplet(Applet,p4vasp.Selection.SelectionListener):
                 w.set_active(0)
     def on_p_toggled_handler(self,w):
         if self.system is not None:
-            if hasOrbital(self.system,"p"):
+            if hasOrbital(self.dos_source(),"p"):
                 a=w.get_active()
                 for n in orbitals_p:
                     w=self.xml.get_widget(n)
@@ -447,7 +451,7 @@ class ElectronicControlApplet(Applet,p4vasp.Selection.SelectionListener):
                         w.set_active(a)
     def on_d_toggled_handler(self,w):
         if self.system is not None:
-            if hasOrbital(self.system,"d"):
+            if hasOrbital(self.dos_source(),"d"):
                 a=w.get_active()
                 for n in orbitals_d:
                     w=self.xml.get_widget(n)
@@ -455,7 +459,7 @@ class ElectronicControlApplet(Applet,p4vasp.Selection.SelectionListener):
                         w.set_active(a)
     def on_f_toggled_handler(self,w):
         if self.system is not None:
-            if hasOrbital(self.system,"f"):
+            if hasOrbital(self.dos_source(),"f"):
                 a=w.get_active()
                 for n in orbitals_f:
                     w=self.xml.get_widget(n)

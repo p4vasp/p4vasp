@@ -1242,6 +1242,42 @@ class DoscarSystemPM(SystemPM):
             return _doscar_header(stream)[1]
 
 
+def dos_sources(system):
+    """Local DOS choices for this job, independent of the selected structure."""
+    from pathlib import Path
+    if system is None:
+        return {}
+    url = str(system.URL or '')
+    if '://' in url and not url.startswith('file:'):
+        return {}
+    if url.startswith('file:'):
+        from p4vasp.dropped_paths import uri_to_path
+        url = uri_to_path(url)
+        if not url:
+            return {}
+    if not url and not system.PATH:
+        return {}
+    folder = Path(url or system.PATH).expanduser().absolute()
+    if not folder.is_dir():
+        folder = folder.parent
+    sources = {}
+    doscar = Path(system.doscarpath) if isinstance(system, DoscarSystemPM) else folder/'DOSCAR'
+    xml = Path(url).absolute() if isinstance(system, XMLSystemPM) else folder/'vasprun.xml'
+    if doscar.is_file():
+        # Validate once per selection, including previously open files rewritten by VASP.
+        try:
+            total = readDOSCAR(doscar)
+        except (OSError, ValueError):
+            total = None
+        if total is not None:
+            source = DoscarSystemPM(doscar)
+            source.add('TOTAL_DOS', total)
+            sources['DOSCAR'] = source
+    if xml.is_file() and xml.stat().st_size:
+        sources[xml.name] = system if isinstance(system, XMLSystemPM) else XMLSystemPM(str(xml))
+    return sources
+
+
 class VibrationSystemPM(SystemPM):
     """A frequency OUTCAR: equilibrium geometry and modes, not a DOS source."""
     def __init__(self,path):

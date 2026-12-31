@@ -217,6 +217,10 @@ p4v wave WAVECAR --band 5 --gamma-half z -o gamma.xsf
 
 ### DOS与能带文件的打开和切换
 
+点击 **Analysis → DOS + bands**，默认读取当前计算目录中的 **DOSCAR**。即使左侧选中 POSCAR、CONTCAR、XDATCAR 或 vasprun.xml，也无需另外打开 DOSCAR。若 DOSCAR 缺失或总态密度无法读取，则使用可用的 vasprun.xml。
+
+两种文件同时存在时，在右侧分析面板顶部的 **Source** 中选择 **vasprun.xml** 或 **DOSCAR**。切换后图形、局域态密度和 pymatgen 分析使用同一来源，先前的分析结果清空，左侧选中的结构保持不变。能带本征值取自 XML。能带与态密度合图使用当前 DOS 来源的费米能作为共同零点，单独显示能带时使用 XML 费米能。请确保同目录的两个文件来自同一次计算。
+
 可通过 `p4v DOSCAR`、`p4v vasprun.xml`，或主界面 File → Load system载入文件，再点击 Analysis → DOS + bands。从其他面板切换回来会重新绘制图像；载入另一份文件后显示其当前数据。空参数启动优先读取当前目录实际存在的vasprun.xml，没有XML但有DOSCAR时读取DOSCAR；两者均无时正常建立空白建模系统。
 
 DOSCAR按独立总DOS文件读取，可没有POSCAR／INCAR；费米能从DOSCAR头部读取，图中能量按E−E_Fermi显示，自旋上下总DOS分别显示，下通道按现有约定绘为负值。只读取头部NEDOS指定的总DOS行，不将后续投影块混入总DOS。只有DOSCAR不等于有能带／投影DOS，能带显示仍需要相应的vasprun.xml本征值与k点数据。损坏或截断的DOSCAR仍报读取失败，不生成假曲线。

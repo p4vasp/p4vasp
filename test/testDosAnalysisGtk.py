@@ -20,6 +20,8 @@ def main():
         os.chdir(folder);sys.argv=['p4v.py',str(folder/'DOSCAR')]
         ns={'__name__':'dos_analysis_regression'}
         exec(compile((ROOT/'p4v.py').read_text().split('\nschedule(init())')[0],str(ROOT/'p4v.py'),'exec'),ns)
+        if os.environ.get('GDK_BACKEND') == 'broadway':
+            ns['Frame'].init3d = lambda self: None
         ns['schedule'](ns['init']())
         def spin(seconds=.3,until=None):
             end=time.monotonic()+seconds
@@ -172,6 +174,9 @@ def main():
         chooser.set_filename(str(folder/'vasprun.xml'));spin();chooser.ok_button.clicked();spin(.8)
         panel=electronic.dos_analysis
         assert panel.result is None
+        assert panel.source.get_active_id() == 'DOSCAR'
+        assert panel.source.set_active_id('vasprun.xml')
+        spin(.4)
         panel.mode.set_active(2);panel.selection.set_text('0');panel.set_spin('up')
         panel.emin.set_text('');panel.emax.set_text('')
         panel.calculate.clicked();spin(30,lambda:panel.job is None)

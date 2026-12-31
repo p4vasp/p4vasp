@@ -1,7 +1,7 @@
 """Optional d-band controls; existing graph and local-DOS controls stay intact."""
 from pathlib import Path
 import re
-from urllib.parse import unquote, urlparse
+from p4vasp.dropped_paths import uri_to_path
 from p4vasp.gtk3 import Gtk, GLib, Gdk
 from gi.repository import Pango
 from p4vasp.gtk3.install_hint import InstallHint
@@ -16,9 +16,15 @@ class DosAnalysis(Gtk.Frame):
         self.connect('destroy',self.closed)
         box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=5);box.set_border_width(6)
         bounds=Gtk.ScrolledWindow();bounds.set_policy(Gtk.PolicyType.AUTOMATIC,Gtk.PolicyType.AUTOMATIC)
-        bounds.set_min_content_height(180);bounds.set_min_content_width(280)
+        bounds.set_min_content_height(180);bounds.set_min_content_width(368)
         bounds.set_max_content_width(420);bounds.set_propagate_natural_width(True)
         bounds.add(box);self.add(bounds)
+        row = Gtk.Box(spacing=6)
+        row.pack_start(Gtk.Label(label='Source'), False, False, 0)
+        self.source = Gtk.ComboBoxText()
+        self.source_handler = self.source.connect('changed', self.source_changed)
+        row.pack_start(self.source, True, True, 0)
+        box.pack_start(row, False, False, 0)
         grid=Gtk.Grid(column_spacing=6,row_spacing=5);box.pack_start(grid,False,False,0)
         self.mode=Gtk.ComboBoxText()
         for text in ('All atoms','Elements','Atom indices (0-based)'):self.mode.append_text(text)
@@ -100,7 +106,7 @@ class DosAnalysis(Gtk.Frame):
         for name,button in self.orbital_buttons.items():button.connect('toggled',self.orbital_toggled,name)
         for button in self.spin_buttons.values():button.connect('toggled',self.spin_toggled)
         for widget in (self.selection,self.emin,self.emax):widget.connect('changed',self.changed)
-        self.set_system(applet.system)
+        self.set_sources(applet.dos_sources, applet.dos_system)
         self.load_version()
 
     def set_version(self,version):
@@ -131,16 +137,29 @@ class DosAnalysis(Gtk.Frame):
         window=self.get_toplevel()
         return window if isinstance(window,Gtk.Window) else None
 
+    def set_sources(self, sources, current):
+        with self.source.handler_block(self.source_handler):
+            self.source.remove_all()
+            for name, source in sources.items():
+                self.source.append(name, name)
+                if current is source:
+                    self.source.set_active_id(name)
+            self.source.set_sensitive(len(sources) > 1)
+        self.set_system(current)
+
+    def source_changed(self, combo):
+        source = self.applet.dos_sources.get(combo.get_active_id())
+        if source is not None and source is not self.applet.dos_system:
+            self.applet.select_dos(source)
+
     def path(self):
         if self.system is None:raise ValueError('Open a DOSCAR or vasprun.xml first.')
         url=str(self.system.URL or '')
-        if url.startswith('file:'):url=unquote(urlparse(url).path)
-        elif '://' in url:raise ValueError('d-band analysis requires a local DOSCAR/vasprun.xml file.')
-        path=Path(url)
-        if path.is_file() and (path.name.upper()=='DOSCAR' or path.suffix.lower()=='.xml'):return path
-        folder=path if path.is_dir() else path.parent
-        for name in ('vasprun.xml','DOSCAR'):
-            if (folder/name).is_file():return folder/name
+        local = uri_to_path(url)
+        if local:
+            path = Path(local)
+            if path.is_file() and (path.name.upper() == 'DOSCAR' or path.suffix.lower() == '.xml'):
+                return path
         raise ValueError('No local DOSCAR/vasprun.xml for this system.')
 
     def set_plot_range(self, lower='', upper=''):
@@ -229,7 +248,7 @@ class DosAnalysis(Gtk.Frame):
         if not self.applet.lines:self.status.set_text('No projected DOS lines. Use Local DOS+bands control to add one.');return
         line=self.applet.lines[-1]
         try:
-            atoms=sorted(set(line.getSelection(self.system.INITIAL_STRUCTURE)))
+            atoms=sorted(set(line.getSelection(self.applet.struct)))
             if not atoms:raise ValueError('The last DOS line selects no atoms.')
             self.mode.set_active(2);self.selection.set_text(', '.join(str(i) for i in atoms))
             self.set_spin({1:'up',2:'down'}.get(line.spin,'both'))

@@ -99,6 +99,9 @@ def main():
             plot.setSystem(system)
             control.setSystem(system)
             drain()
+            if path == xml:
+                assert plot.dos_analysis.source.set_active_id('vasprun.xml')
+                drain()
             graph = plot.world[0]
             assert plot.area.get_mapped() and widget('add_line').get_mapped()
             assert len(graph) == 1 and total.get_active()

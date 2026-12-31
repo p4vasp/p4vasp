@@ -30,6 +30,27 @@ class DoscarSystemTest(unittest.TestCase):
             self.assertIsInstance(getSystem(Path(folder)/'vasprun.xml'),XMLSystemPM)
             self.assertIsInstance(getSystem(Path(folder)/'POSCAR'),PoscarSystemPM)
 
+    def test_dos_source_priority_and_fallback(self):
+        from dos_fixtures import write_calculation
+        from p4vasp.SystemPM import dos_sources
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = write_calculation(Path(tmp)/'job 中文')
+            xml = getSystem(folder/'vasprun.xml')
+            poscar = getSystem(folder/'POSCAR')
+            dos = folder/'DOSCAR'
+            dos.write_text(doscar(scale=3, fermi=1.25))
+            for selected in (xml, poscar, getSystem(dos)):
+                sources = dos_sources(selected)
+                self.assertEqual(list(sources), ['DOSCAR', 'vasprun.xml'])
+                self.assertEqual(sources['DOSCAR'].E_FERMI, 1.25)
+                self.assertEqual(sources['DOSCAR'].TOTAL_DOS[0][1][1], 12.)
+                self.assertEqual(sources['vasprun.xml'].E_FERMI, .5)
+            for content in ('', 'truncated'):
+                dos.write_text(content)
+                self.assertEqual(dos_sources(xml), {'vasprun.xml': xml})
+            dos.unlink()
+            self.assertEqual(list(dos_sources(poscar)), ['vasprun.xml'])
+
     def test_spin_channels_and_projected_tail(self):
         stream=StringIO(doscar(spin=True)+'1 -1 3 .5\n0 100 200\n')
         data=readDOSCAR(stream)

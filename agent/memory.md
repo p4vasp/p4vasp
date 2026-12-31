@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • [DOS source](update_history/update_2026_12_31.md#dos-source) · Local 1.36.0 includes pending 1.35.1 fixes. Analysis defaults to same-job DOSCAR, with XML fallback and Source selector. WSL Broadway plotting, source changes, pymatgen and combined-band checks passed. Windows and macOS unverified. No push or build authorized.
+
 2026-12-31 • [Structures panel](update_history/update_2026_12_31.md#structures-panel) · Pending 1.35.1 groups POSCAR, CONTCAR and XDATCAR under each job path. Direct XML opens list nonempty siblings for loading on click. Private Broadway GTK checks passed. Windows packaging and Explorer testing pending, no push authorized.
 
 2026-12-31 • [Folder drops and Control playback](update_history/update_2026_12_31.md#folder-drops-and-control-playback) · Local 1.35.1. Direct job drops list structures and keep XML preferred. Control exposes and plays XML steps. WSL private Broadway drop and Control tests plus 16 focused unit checks passed. Native Windows Explorer and a packaged build remain unverified. No push or build authorized.

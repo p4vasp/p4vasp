@@ -1,5 +1,13 @@
 # GTK3 runtime migration
 
+## DOS source selection
+
+The Analysis card and menu open ElectronicApplet in graphwindowapplet.glade.
+SystemPM.dos_sources resolves DOSCAR first. The Source combo in gtk3/dos_analysis.py
+switches total/projected DOS, spin controls and analysis without activating another
+structure. The separate XML band source supplies eigenvalues and k-points.
+Run testDoscarSystem, testElectronicDosGtk, testLocalDosGtk and testDosAnalysisGtk.
+
 ## Electronic density export
 
 DensityExportApplet hosts Density and Wavefunction Explorer tabs in one notebook. gtk3/wave_explorer.py pages through wave_states.py results off the main thread and sends checked state requests to the wavecar worker. Run testWaveStates.py, testWavecar.py and offscreen testDensityExportGtk.py. The latter exercises the preview with a synthetic state and the cluster-only mode after removing WAVECAR.
