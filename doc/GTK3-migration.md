@@ -12,8 +12,8 @@ ElectronicApplet appends Density to graphwindowapplet.glade's menubar. It activa
 ## Tips and tutorials
 
 The top-level Tips action after Community opens HelpApplet in the main area.
-frame.glade has no Tips sidebar button. HelpPage includes the existing tutorial
-WEBSITES from community.py as clickable links and copy buttons. Check
+frame.glade has no Tips sidebar button. HelpPage displays WEBSITES from community.py in a compact grid with a Copy button per link.
+The project homepage and repository reuse the URLs in about.py, followed by both tutorial sites. Check
 testTipsGtk.py on a private offscreen GTK backend.
 
 ## Sidebar icons

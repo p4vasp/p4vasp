@@ -151,14 +151,20 @@ class HelpPage(Gtk.Box):
             body.pack_start(label, False, False, 0)
             if kind == 'links':
                 self.website_links = []
-                for url, text in rows:
-                    row = Gtk.Box(spacing=6)
+                websites = Gtk.Grid(column_spacing=6)
+                compact = Gtk.CssProvider()
+                compact.load_from_data(b'button { min-height: 0; padding: 1px 4px; margin: 0; }')
+                for i, (url, text) in enumerate(rows):
                     link = Gtk.LinkButton.new_with_label(url, text)
                     link.set_halign(Gtk.Align.START)
+                    link.set_hexpand(True)
                     self.website_links.append(link)
-                    row.pack_start(link, True, True, 0)
-                    row.pack_end(copy_button(url), False, False, 0)
-                    body.pack_start(row, False, False, 0)
+                    copy = copy_button(url)
+                    copy.set_tooltip_text(url)
+                    for column, widget in enumerate((link, copy)):
+                        widget.get_style_context().add_provider(compact, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
+                        websites.attach(widget, column, i, 1, 1)
+                body.pack_start(websites, False, False, 0)
                 continue
             if kind == 'guide':
                 for topic in rows:

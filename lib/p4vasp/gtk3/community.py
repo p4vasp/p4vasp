@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 import p4vasp
-from p4vasp.about import BAIDU_CODE
+from p4vasp.about import BAIDU_CODE, HOMEPAGE, SOURCE
 from p4vasp.gtk3 import Gtk, Gdk, GdkPixbuf
 from p4vasp.gtk3.file_dialogs import fit_dialog, workarea
 
@@ -244,8 +244,10 @@ def open_contacts(parent, label, titles):
     return dialog
 
 
-# Tutorial links shared by the top-menu Tips page.
+# Project and tutorial links on the top-menu Tips page.
 WEBSITES = (
+    (HOMEPAGE, HOMEPAGE.removeprefix('https://')),
+    (SOURCE, SOURCE.removeprefix('https://')),
     ('https://www.bigbrosci.com', 'www.bigbrosci.com'),
     ('https://www.bigbrosci.cn', 'www.bigbrosci.cn（国内访问）'),
 )

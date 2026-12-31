@@ -32,6 +32,9 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.35.0] - 2026-12-31
 
+- Tips › Website now lists the p4vasp homepage and GitHub repository above the tutorial sites, with tighter row spacing.
+- Tips › Website 在教程网站上方增加 p4vasp 官网和 GitHub 仓库链接，缩小了网址行距。
+
 - MLIP follows the latest completed optimization step and lets you replay every recorded frame, including trajectories longer than 300 frames.
 - MLIP 预优化时跟随最新完整结构，可逐步查看和循环回放全部记录，超过 300 帧也不再抽样。
 - VASP playback controls now step through completed optimizations from XDATCAR or vasprun.xml. With only initial and final structures, playback shows the two available endpoints.

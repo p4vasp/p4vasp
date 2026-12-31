@@ -320,7 +320,8 @@ item = frame.getMenuItem(['Tips'])
 assert item.get_submenu() is None
 item.activate(); pump(.8)
 page = frame.embedded_applet.page
-assert [l.get_uri() for l in page.website_links] == ['https://www.bigbrosci.com', 'https://www.bigbrosci.cn']
+assert [l.get_uri() for l in page.website_links] == ['https://p4vasp.github.io', 'https://github.com/p4vasp/p4vasp',
+        'https://www.bigbrosci.com', 'https://www.bigbrosci.cn']
 assert all(l.get_mapped() for l in page.website_links)
 print('PASS Tips menu bar item includes the bigbrosci.com / bigbrosci.cn links')
 print('PASS: convergence plots, fit-then-redraw, VAC panel, Analysis menu and page, Tips page, Database and About menus')

@@ -68,7 +68,8 @@ tips.activate()
 pump()
 assert type(frame.embedded_applet).__name__ == 'HelpApplet'
 page = frame.embedded_applet.page
-urls = ['https://www.bigbrosci.com', 'https://www.bigbrosci.cn']
+urls = ['https://p4vasp.github.io', 'https://github.com/p4vasp/p4vasp',
+        'https://www.bigbrosci.com', 'https://www.bigbrosci.cn']
 assert [link.get_uri() for link in page.website_links] == urls
 assert all(link.get_mapped() for link in page.website_links)
 for link in page.website_links:
@@ -77,9 +78,16 @@ for link in page.website_links:
     link.connect('activate-link', lambda button: activated.append(button.get_uri()) or True)
     link.emit('activate-link')
     assert activated == [link.get_uri()]
-page.copy_buttons[urls[0]].clicked()
-pump()
-assert Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() == urls[0]
+    copy = page.copy_buttons[link.get_uri()]
+    assert copy.get_mapped() and copy.get_allocation().y == link.get_allocation().y
+    copy.clicked()
+    pump()
+    assert Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() == link.get_uri()
+rows = [link.get_allocation() for link in page.website_links]
+line = page.website_links[0].get_child().get_preferred_height()[1]
+for first, second in zip(rows, rows[1:]):
+    assert line <= second.y - first.y <= line + 8, (line, first.y, second.y)
+print('Website row heights:', [row.height for row in rows], 'text height:', line)
 page.copy_buttons['p4v energy'].clicked()
 pump()
 assert Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() == 'p4v energy'
