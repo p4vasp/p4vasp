@@ -74,6 +74,8 @@ venv/ensurepip and a persistent base location, including common and registered
 Conda environments. Do not substitute the science interpreter merely because
 it exists; it may use a different Python version.
 
+During Install/Update, MlipApplet.active_install keeps the panel in the applet repository when switching pages. Frame reattaches it on return and cancels detached installs at shutdown. testRelaxPageGtk.py covers navigation, hidden completion, Cancel and quit.
+
 ModelManager has one action row: path, Check, Install/Update. relax.install_model
 aliases the same install widget; the model selector does not add a duplicate.
 Operation.check verifies/detects an environment and launches mlip_versions.CHECK_CODE

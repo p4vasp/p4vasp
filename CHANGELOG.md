@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.36.3] - 2026-12-31
+
+- MLIP installs and updates continue while you visit other pages. Return to MLIP to see progress or the final result.
+- MLIP 安装和更新期间可切换到其他页面。返回 MLIP 即可查看进度或最终结果。
+
 ## [1.36.2] - 2026-12-31
 
 - The GTK window and both Windows launchers use the new electron density icon.

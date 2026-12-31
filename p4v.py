@@ -844,6 +844,11 @@ class Frame(SystemListListener):
 
 
     def quitNow(self,x):
+        # Detached MLIP panels do not get the main window's destroy signal.
+        for applet in applets():
+            job = getattr(applet, 'active_install', None)
+            if job is not None:
+                job.cancel()
         gtk.main_quit()
 
     def initToolbarAppletButtons(self):
@@ -870,13 +875,14 @@ class Frame(SystemListListener):
                     )
 
     def leaveEmbeddedApplet(self, applet):
-        # The repository retains Models so startApplet can reattach its panel.
+        # Retained panels are reattached by startApplet without reinitializing.
         if hasattr(applet, 'suspend_models'):
             applet.suspend_models()
-            if applet.panel.get_parent() is self.applet_box:
-                self.applet_box.remove(applet.panel)
-        else:
+        elif getattr(applet, 'active_install', None) is None:
             applet.destroyApplet()
+            return
+        if applet.panel.get_parent() is self.applet_box:
+            self.applet_box.remove(applet.panel)
 
     def clearEmbeddedAppletBox(self,keep=None):
         for child in list(self.applet_box.get_children()):

@@ -94,6 +94,64 @@ assert page.task_choice.get_visible(), 'UMA needs a task'
 page.model.set_active_id('emt')
 assert not page.save_button.get_sensitive() and not page.open_button.get_sensitive()
 from unittest.mock import patch
+from threading import Event
+from p4vasp.mlip_manager import Operation
+
+# An install must survive navigation even if it completes while detached.
+models_button = frame.xml.get_widget('astart p4vasp.applet.ModelsApplet.ModelsApplet')
+def install_across_pages(outcome):
+    release = Event()
+    def install(job, *args, **kwargs):
+        job.progress('Installing packages…')
+        assert release.wait(10)
+        job.check_cancelled()
+        return 'Installation finished'
+
+    with patch('p4vasp.gtk3.mlip_manager.find_python', return_value=None), \
+            patch.dict(os.environ, P4VASP_MACE_PYTHON=''), \
+            patch('p4vasp.gtk3.mlip_folder.install_dialog', return_value=(folder, sys.executable, True)), \
+            patch.object(Operation, 'install', autospec=True, side_effect=install) as worker:
+        page.model.set_active_id('mace-mp-medium')
+        manager = page.manager
+        manager.refresh()
+        manager.install.clicked()
+        job = manager.job
+        try:
+            assert job and pump(3, lambda: manager.status.get_text() == 'Installing packages…')
+            models_button.emit('clicked')
+            pump(.15)
+            assert frame.embedded_applet is not mlip and not page.get_mapped()
+            assert page.alive and not job.cancelled.is_set(), 'Leaving MLIP canceled installation'
+            mlip_button.emit('clicked')
+            pump(.15)
+            assert frame.embedded_applet is mlip and manager.job is job
+            assert manager.stop.get_mapped() and not manager.install.is_sensitive()
+            assert manager.status.get_text() == 'Installing packages…'
+            if outcome == 'cancel':
+                manager.stop.clicked()
+                assert job.cancelled.is_set()
+            else:
+                models_button.emit('clicked')
+                if outcome == 'quit':
+                    with patch.object(ns['gtk'], 'main_quit') as quit_loop:
+                        frame.quitNow(host)
+                        quit_loop.assert_called_once()
+                    assert job.cancelled.is_set()
+        finally:
+            release.set()
+        assert pump(3, lambda: manager.job is None)
+        if outcome != 'cancel':
+            mlip_button.emit('clicked')
+            pump(.15)
+        assert frame.embedded_applet is mlip and page.get_mapped()
+        assert manager.status.get_text() == ('Installation finished' if outcome == 'finish' else 'Canceled.')
+        assert not manager.stop.get_visible() and manager.install.is_sensitive()
+        worker.assert_called_once()
+    page.model.set_active_id('emt')
+
+for outcome in ('finish', 'cancel', 'quit'):
+    install_across_pages(outcome)
+print('PASS MLIP install survives navigation, background completion and explicit cancellation')
 from p4vasp.gtk3.file_dialogs import FolderDialog, CompactFileDialog
 original = page.chosen_system()
 for button in (page.open_poscar, page.open_folder):

@@ -17,3 +17,11 @@ class MlipApplet(Applet):
         self.page = RelaxPage()
         self.xml.get_widget('models_host').pack_start(self.page, True, True, 0)
         self.panel.show_all()
+
+    @property
+    def active_install(self):
+        """Retain the page and its progress callbacks until Install/Update finishes."""
+        page = getattr(self, "page", None)
+        if page is not None and page.manager.installing:
+            return page.manager.job
+        return None
