@@ -44,6 +44,15 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     end = time.monotonic() + .3
     pump(lambda: time.monotonic() > end)
     assert m.uma.get_mapped() and not m.token.get_visibility()
+    request, create, hint, paste, row, access = m.uma.get_children()
+    assert request.get_label() == 'Step 1. Request UMA access'
+    assert request.get_uri() == 'https://huggingface.co/facebook/UMA'
+    assert create.get_label() == 'Step 2. Create a token'
+    assert create.get_uri() == 'https://huggingface.co/settings/tokens'
+    assert 'Select Read' in hint.get_text()
+    assert paste.get_text() == 'Step 3. Paste your token below'
+    assert row.get_children() == [m.token, m.login] and access == m.access
+    assert all(w.get_mapped() for w in m.uma.get_children())
     assert page.install_model.get_allocated_width() > 10 and m.install.get_mapped()
     assert not m.files.get_visible()
     if os.getenv('P4VASP_MANAGER_SCREENSHOT'):

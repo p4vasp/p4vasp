@@ -32,8 +32,8 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.36.4] - 2026-12-31
 
-- The UMA field now tells you where to paste your Hugging Face token and confirms when Verify & Save succeeds.
-- UMA 输入框现在提示粘贴 Hugging Face 令牌，验证并保存成功后在框内显示保存确认。
+- UMA setup now guides you through requesting access, creating a Read token and pasting it into the field. The field confirms a successful save.
+- UMA 设置分三步引导用户申请授权、选择 Read 创建只读令牌并粘贴，保存成功后在框内显示确认。
 
 ## [1.36.3] - 2026-12-31
 

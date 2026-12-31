@@ -68,9 +68,15 @@ class ModelManager(Gtk.Expander):
         self.controls.add(self.files)
 
         self.uma = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        self.uma.add(Gtk.LinkButton.new_with_label('https://huggingface.co/facebook/UMA', tr('Request UMA access')))
-        self.uma.add(Gtk.LinkButton.new_with_label('https://huggingface.co/settings/tokens', tr('Create read token')))
-        self.uma.add(note('After approval, paste your read token below. Verify & Save stores it on this computer.'))
+        for url, title in (
+            ('https://huggingface.co/facebook/UMA', 'Step 1. Request UMA access'),
+            ('https://huggingface.co/settings/tokens', 'Step 2. Create a token'),
+        ):
+            link = Gtk.LinkButton.new_with_label(url, tr(title))
+            link.set_halign(Gtk.Align.START)
+            self.uma.add(link)
+        self.uma.add(note('After approval, use the same account. Select Read, name the token, then create and copy it.'))
+        self.uma.add(note('Step 3. Paste your token below'))
         self.token = Gtk.Entry(visibility=False, width_chars=12)
         self.token.set_input_purpose(Gtk.InputPurpose.PASSWORD)
         self.token.set_placeholder_text(tr('Paste your Hugging Face token here'))
