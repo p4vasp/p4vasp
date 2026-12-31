@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • User approved a **source-only 1.34.1 push**, explicitly holding Windows packaging. [Procedure/evidence](update_history/update_2026_12_31.md#source-only-1341-push--仅推送源码): POTCAR fallback 0c54106 and agent records, [skip ci] follow-up, workflow unchanged. Remote fetched, metadata checks passed. Next: push once and verify no build; no Windows dispatch/tag authorized.
+
 2026-12-31 • [Optional model POTCAR](update_history/update_2026_12_31.md#1341--optional-potcar-during-model-export--模型导出的可选-potcar): local 1.34.1 keeps atom/gas INCAR/POSCAR/KPOINTS export working when POTCAR configuration/library/read fails; status reports skip and preserves existing POTCAR. Valid assembly/overwrite/source checks retained. WSL private Broadway targeted/button/folder/gas tests and input/version/i18n checks passed; synthetic potentials only. Windows/macOS package pending, no push/build authorized. No native rebuild needed.
 
 2026-12-31 • [Local Git reconciliation](update_history/update_2026_12_31.md): synced WSL checkout to origin 0a85854 / source 1.34.0, replaying local-only release note as cdfa364; kept upstream checkpoint and local verification history. Repo-only pull.rebase/rebase.autoStash enabled. Generated odpdom/cODP.py and untracked database/setup.xml preserved byte-for-byte. Backup branch backup/pre-sync-20261231-cef1363. No app tests or push; subsequent local differences are agent records only.
