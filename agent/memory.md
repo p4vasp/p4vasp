@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • [1.36.3 published](update_history/update_2026_12_31.md#1363-published) · Approved workflow push 8b1b20d published existing tag 96c2c40. ZIP and checksum verified. Separate MACE CI failed at the temporary path assertion. Local test correction passed with a short Windows alias. Long paths remain a limitation. Await fresh approval to push the test.
+
 2026-12-31 • [1.36.3 local Windows package](update_history/update_2026_12_31.md#1363-local-windows-package) · Approved push 96c2c40 and tag succeeded. CI package passed, release upload and separate MACE CI failed. Local ZIP verified. Need failed step logs before diagnosing. Pin updated locally, visual confirmation pending.
 
 2026-12-31 • [Windows MACE installation checks](update_history/update_2026_12_31.md#windows-mace-installation-checks) · Pending 1.36.3 adds x64 Python detection, setup guidance, tested Windows package pins and separate CI. Fresh temporary Windows CPU install passed, plus 28 WSL tests and offscreen GTK. Windows GUI, GPU and hosted CI unverified. Await push approval.

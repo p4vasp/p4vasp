@@ -22,7 +22,10 @@ def main():
         root = Path(temp)/'MACE test 测试'
         print(job.install('mace', sys.executable, cpu=True, root=root))
         python = manager.selected_python('mace')
-        assert Path(python).is_relative_to(root)
+        # Runner TEMP can include an 8.3 alias. The manager resolves it.
+        actual = Path(python).resolve(strict=True)
+        expected = (root / 'environments').resolve(strict=True)
+        assert actual.is_relative_to(expected), (actual, expected)
         assert Path(find_python('mace')) == Path(python)
         print(job.run(python, ['-c', """
 import torch, sys
