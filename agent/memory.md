@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • [1.36.3 local Windows package](update_history/update_2026_12_31.md#1363-local-windows-package) · Approved push 96c2c40 and tag succeeded. CI package passed, release upload and separate MACE CI failed. Local ZIP verified. Need failed step logs before diagnosing. Pin updated locally, visual confirmation pending.
+
 2026-12-31 • [Windows MACE installation checks](update_history/update_2026_12_31.md#windows-mace-installation-checks) · Pending 1.36.3 adds x64 Python detection, setup guidance, tested Windows package pins and separate CI. Fresh temporary Windows CPU install passed, plus 28 WSL tests and offscreen GTK. Windows GUI, GPU and hosted CI unverified. Await push approval.
 
 2026-12-31 • [Windows MACE compatibility](update_history/update_2026_12_31.md#windows-mace-compatibility) · Pending 1.36.3 constrains PyTorch for MACE in the shared installer. Installed and registered a working CPU environment on Windows. Existing 1.36.2 p4v.exe converged on synthetic Cu4. GUI and GPU untested. No push or build authorized.
