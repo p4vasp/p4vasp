@@ -95,6 +95,7 @@
   "Check": "檢查",
   "Install": "安裝",
   "Use existing": "使用現有環境",
+  "No x64 Python 3.12 detected. Browse or run this in PowerShell and restart p4vasp.": "未偵測到 x64 Python 3.12。請瀏覽選取，或在 PowerShell 中執行以下命令後重新啟動 p4vasp。",
   "CPU only": "僅 CPU",
   "Remember files": "記住檔案",
   "Forget files": "忘記檔案",

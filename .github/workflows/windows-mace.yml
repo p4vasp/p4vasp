@@ -1,0 +1,27 @@
+name: Windows MACE CPU installation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'lib/p4vasp/mlip_manager.py'
+      - 'lib/p4vasp/mlip_packages.py'
+      - 'lib/p4vasp/mlip_launcher.py'
+      - 'test/windows_mace_install.py'
+      - '.github/workflows/windows-mace.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - run: python -I -B -X utf8 test/windows_mace_install.py

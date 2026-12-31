@@ -8,6 +8,14 @@
 
 Windows 版安装 MACE 时，可在 **AI chat** 输入 `/help mace-windows`、询问“如何在 Windows 安装 MACE？”或粘贴包含 `P4VASP_MACE_PYTHON` 的原始报错。安装指南可离线查看，下载 Python 和模型包需要联网。
 
+Windows 推荐使用 **x64 CPython 3.12** 并保留 **CPU only**。安装器会检查注册表、常用目录和 Conda 环境。若 Python 一栏为空，可浏览选择已安装的 `python.exe`，或复制安装窗口中的命令到 PowerShell 运行，完成后重启 p4vasp。
+
+```powershell
+winget install -e --id Python.Python.3.12 --architecture x64
+```
+
+若没有 winget，可自行安装完整的 Windows x64 Python 3.12（含 venv 和 pip）。请选择可写且路径较短的安装目录。Windows 版 MACE 的 **Check** 和 **Install / Update** 使用同一组经过验证的依赖版本。可用更新随 p4vasp 的兼容版本设置变化。
+
 如果 MACE 在导入 e3nn 时提示 `torch.jit` 缺少 `script`，请使用已包含兼容性修复的 p4vasp，选择 **MLIP → MACE → Check**，检查失败后点击 **Install**。安装器会创建独立环境，验证通过后才切换。若自行设置了 `P4VASP_MACE_PYTHON`，请先移除该变量并重启 p4vasp，或将它指向兼容环境。无需更改系统 Python 或其他模型。
 
 ## 在 MLIP 页面选择输入结构

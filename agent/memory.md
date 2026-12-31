@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • [Windows MACE installation checks](update_history/update_2026_12_31.md#windows-mace-installation-checks) · Pending 1.36.3 adds x64 Python detection, setup guidance, tested Windows package pins and separate CI. Fresh temporary Windows CPU install passed, plus 28 WSL tests and offscreen GTK. Windows GUI, GPU and hosted CI unverified. Await push approval.
+
 2026-12-31 • [Windows MACE compatibility](update_history/update_2026_12_31.md#windows-mace-compatibility) · Pending 1.36.3 constrains PyTorch for MACE in the shared installer. Installed and registered a working CPU environment on Windows. Existing 1.36.2 p4v.exe converged on synthetic Cu4. GUI and GPU untested. No push or build authorized.
 
 2026-12-31 • [Shared page navigation](update_history/update_2026_12_31.md#shared-page-navigation) · Pending 1.36.3 supersedes the MLIP-only exception. Frame detaches embedded panels and calls Applet.leave_page/return_to_page. WSL GTK navigation, real ASE and pymatgen, simulated VASP, AI and installer checks passed. See note for display warnings and coverage. No push or build authorized.

@@ -20,6 +20,18 @@ PACKAGES = {
     'matris': ('torch==2.11.0', 'matris @ git+https://github.com/HPC-AI-Team/MatRIS.git@bd6307bd1d37dbf741ed586f44ae41a3a52ced19'),
 }
 
+# Keep the Windows manager and its update check on the tested MACE stack.
+# Require the explicit CPU wheel so pip cannot select a different build.
+WINDOWS_MACE = ('torch==2.15.0', 'mace-torch==0.3.17', 'e3nn==0.4.4', 'ase==3.30.0')
+
+
+def package_specs(backend, cpu=False):
+    if backend == 'mace' and sys.platform == 'win32':
+        torch, *rest = WINDOWS_MACE
+        return (torch + '+cpu' if cpu else torch, *rest)
+    return (*PACKAGES[backend], 'ase')
+
+
 IMPORTS = {
     'mace': 'from mace.calculators import mace_mp',
     'fairchem': 'from fairchem.core import FAIRChemCalculator, pretrained_mlip',
@@ -36,7 +48,7 @@ IMPORTS = {
 
 def install_packages(backend, cpu, run, version=None):
     """run takes arguments following python -I and returns captured text."""
-    packages = PACKAGES[backend]
+    packages = package_specs(backend, cpu)
     if version is not None:
         spec = packages[1]
         pin = re.search(r'==([^,; ]+)', spec)
@@ -56,7 +68,9 @@ def install_packages(backend, cpu, run, version=None):
                         'if torch.version.cuda else "cpu")']).strip().splitlines()[-1]
         run([*pip, '--only-binary=:all:', '--no-index', '--find-links',
              f'https://data.pyg.org/whl/torch-2.9.0+{variant}.html', 'torch-scatter'])
-    run([*pip, *packages, 'ase'])
+    if backend == 'mace' and sys.platform == 'win32':
+        pip += ['--timeout', '60', '--retries', '5', '--prefer-binary']
+    run([*pip, *packages])
     if cpu:
         run(['-c', 'import torch, sys; sys.exit(0 if "+cpu" in torch.__version__ '
              'else "Expected CPU PyTorch, got "+torch.__version__)'])

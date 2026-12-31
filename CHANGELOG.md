@@ -32,6 +32,8 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.36.3] - 2026-12-31
 
+- Windows MLIP setup finds registered x64 Python 3.12 installations and shows a copyable setup command if needed. MACE uses tested package versions for installation and update checks.
+- Windows MLIP 安装器自动检测已注册的 x64 Python 3.12，缺失时显示可复制的安装命令。MACE 安装和更新检查采用经过验证的依赖版本。
 - MACE installs and updates now select a PyTorch build that supports the torch.jit.script API required by e3nn.
 - 修复 MACE 安装和更新时因 PyTorch 缺少 e3nn 所需的 torch.jit.script 接口而失败的问题。
 - Switching pages keeps drafts, settings and results in the current session. Model builds, MLIP relaxation and DOS analysis can finish in the background. Hidden playback pauses.

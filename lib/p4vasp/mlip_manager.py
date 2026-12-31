@@ -10,7 +10,7 @@ import tempfile
 import threading
 
 from p4vasp.mlip_models import model_files
-from p4vasp.mlip_packages import IMPORTS, PACKAGES, install_packages
+from p4vasp.mlip_packages import IMPORTS, PACKAGES, install_packages, package_specs
 from p4vasp.model_worker import launch_options, scientific_python
 
 
@@ -129,16 +129,49 @@ def saved_files(model):
     return {}
 
 
+# Use the same check for automatic discovery and manual Browse selections.
+BOOTSTRAP_CHECK = """
+import sys, sysconfig
+if not sys.version_info[:2] == (3,12):
+    sys.exit("Choose Python 3.12 with venv and pip. Selected Python: " + sys.version.split()[0])
+if sys.platform == "win32" and (sys.implementation.name != "cpython" or sysconfig.get_platform() != "win-amd64"):
+    sys.exit("Choose the 64-bit x64 Windows version of CPython 3.12.")
+try:
+    import venv, ensurepip
+except ImportError:
+    sys.exit("Choose a full Python 3.12 installation with venv and pip.")
+print(sys.base_prefix)
+"""
+
+
+def windows_python_paths():
+    """Official CPython installations, including custom destinations outside PATH."""
+    try:
+        import winreg
+    except ImportError:
+        return
+    for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+        try:
+            with winreg.OpenKey(hive, r"Software\Python\PythonCore\3.12\InstallPath",
+                                0, winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as key:
+                try:
+                    value = winreg.QueryValueEx(key, "ExecutablePath")[0]
+                except FileNotFoundError:
+                    value = str(Path(winreg.QueryValueEx(key, "")[0]) / "python.exe")
+                if isinstance(value, str) and Path(value).is_absolute():
+                    yield Path(value)
+        except OSError:
+            continue
+
+
 def bootstrap_usable(path):
     """Check the install runtime in isolation, without importing model packages."""
     if not path:
         return False
     try:
         python = external_python(path)
-        command = [python, '-I', '-c',
-                   'import sys, venv, ensurepip; '
-                   'print(sys.base_prefix) if sys.version_info[:2] == (3,12) else sys.exit(1)']
-        result = subprocess.run(command, capture_output=True, text=True, timeout=3,
+        command = [python, '-I', '-X', 'utf8', '-c', BOOTSTRAP_CHECK]
+        result = subprocess.run(command, capture_output=True, encoding='utf-8', timeout=3,
                                 **launch_options(command))
         if result.returncode:
             return False
@@ -151,6 +184,7 @@ def bootstrap_usable(path):
 def bootstrap_python():
     candidates = []
     if os.name == 'nt':
+        candidates.extend(windows_python_paths())
         for base in (Path.home()/'AppData'/'Local'/'Programs'/'Python', Path(os.environ.get('ProgramFiles', r'C:\Program Files'))):
             candidates.append(base/'Python312'/'python.exe')
     candidates.append(shutil.which('python3.12'))
@@ -162,7 +196,7 @@ def bootstrap_python():
     registry = Path.home()/'.conda'/'environments.txt'
     try:
         candidates.extend(Path(line.strip())/relative for line in registry.read_text(encoding='utf-8').splitlines() if line.strip())
-    except OSError:
+    except (OSError, UnicodeError):
         pass
     candidates.extend((scientific_python('ase'),
                        shutil.which('python') if os.name == 'nt' else shutil.which('python3')))
@@ -257,7 +291,7 @@ class Operation:
 
     def verify(self, backend, python):
         self.progress('Checking model imports…')
-        package = re.match(r'[\w.-]+', PACKAGES[backend][1]).group()
+        package = re.match(r'[\w.-]+', package_specs(backend)[1]).group()
         code = ('from importlib.metadata import version\nimport ase, torch\n' + IMPORTS[backend] +
                 f'\nprint("{package}", version("{package}"), "· PyTorch", torch.__version__, '
                 '"· CUDA" if torch.cuda.is_available() else "· CPU")')
@@ -296,7 +330,7 @@ class Operation:
         self.progress('Checking package versions…')
         from p4vasp.mlip_versions import CHECK_CODE
         try:
-            result = json.loads(self.run(python, ['-c', CHECK_CODE, PACKAGES[backend][1]], timeout=45))
+            result = json.loads(self.run(python, ['-c', CHECK_CODE, package_specs(backend)[1]], timeout=45))
         except (RuntimeError, ValueError, OSError):
             self.check_cancelled()
             result = dict(update=None, message='Online version check unavailable; try Check again.')
@@ -310,9 +344,7 @@ class Operation:
         root = validate_root(install_root() if root is None else root)
         self.progress('Checking Python 3.12…')
         # A venv still depends on its base Python after the app is replaced.
-        runtime = self.run(base, ['-c', 'import sys, venv, ensurepip; '
-                            'print(sys.base_prefix) if sys.version_info[:2] == (3,12) '
-                            'else sys.exit("Choose Python 3.12 with venv and pip. Selected Python: " + sys.version.split()[0])'])
+        runtime = self.run(base, ['-c', BOOTSTRAP_CHECK])
         if not runtime.strip() or not Path(runtime.strip().splitlines()[-1]).is_absolute():
             raise ValueError('Unable to locate the base Python installation.')
         check_location(Path(runtime.strip().splitlines()[-1]))

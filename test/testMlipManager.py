@@ -28,7 +28,7 @@ class ManagerTest(unittest.TestCase):
             commands = []
             with patch.object(sys, 'platform', 'win32'):
                 install_packages(backend, True, lambda args: commands.append(args) or 'cpu')
-            self.assertIn('ase', commands[-2])
+            self.assertIn('ase==3.30.0' if backend == 'mace' else 'ase', commands[-2])
             self.assertIn('https://download.pytorch.org/whl/cpu', commands[-2])
             if backend == 'alphanet':
                 self.assertIn('torch-scatter', commands[3])
@@ -40,10 +40,24 @@ class ManagerTest(unittest.TestCase):
                 commands = []
                 with patch.object(sys, 'platform', 'win32'):
                     install_packages('mace', cpu, commands.append, version=version)
-                pip = next(args for args in commands if 'ase' in args)
-                self.assertIn('torch<2.16', pip)
-                self.assertIn('mace-torch' if version is None else 'mace-torch==' + version, pip)
+                pip = next(args for args in commands if 'ase==3.30.0' in args)
+                self.assertIn('torch==2.15.0+cpu' if cpu else 'torch==2.15.0', pip)
+                self.assertIn('mace-torch==0.3.17', pip)
+                self.assertIn('e3nn==0.4.4', pip)
+        with patch.object(sys, 'platform', 'win32'), self.assertRaises(ValueError):
+            install_packages('mace', True, self.fail, version='99.0')
+        with patch.object(sys, 'platform', 'linux'):
+            commands = []
+            install_packages('mace', False, commands.append)
+            self.assertIn('torch<2.16', commands[-1])
         self.assertEqual(PACKAGES['fairchem'][0], 'torch')
+
+    def test_windows_mace_check_uses_supported_release(self):
+        with patch.object(sys, 'platform', 'win32'), \
+             patch.object(self.job, 'verify', return_value='imports OK'), \
+             patch.object(self.job, 'run', return_value='{"update":null,"message":"Current"}') as run:
+            self.job.check('mace', sys.executable)
+            self.assertEqual(run.call_args.args[1][-1], 'mace-torch==0.3.17')
 
     def test_update_keeps_pins_and_extras(self):
         commands = []
@@ -125,6 +139,16 @@ class ManagerTest(unittest.TestCase):
             self.assertEqual(manager.bootstrap_python(),str(python))
         with patch.object(manager,'bootstrap_usable',return_value=False):
             self.assertEqual(manager.bootstrap_python(),'')
+
+    def test_windows_bootstrap_rejects_unsupported_architectures(self):
+        import sysconfig
+        import ensurepip, venv
+        with patch.object(sys, 'platform', 'win32'), patch.object(sys, 'version_info', (3, 12, 0)):
+            for arch in ('win32', 'win-arm64'):
+                with patch.object(sysconfig, 'get_platform', return_value=arch), self.assertRaisesRegex(SystemExit, 'x64'):
+                    exec(manager.BOOTSTRAP_CHECK, {})
+            with patch.object(sysconfig, 'get_platform', return_value='win-amd64'), patch('builtins.print'):
+                exec(manager.BOOTSTRAP_CHECK, {})
 
     def test_bootstrap_probe_checks_version_venv_and_base_location(self):
         with patch.object(manager.subprocess,'run') as run:

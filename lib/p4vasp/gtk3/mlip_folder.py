@@ -1,5 +1,6 @@
 """Shared MLIP directory controls for General and the per-install dialog."""
 from pathlib import Path
+import sys
 
 from p4vasp import mlip_manager as manager
 from p4vasp.gtk3 import Gtk
@@ -37,6 +38,13 @@ class InstallForm(Gtk.Box):
         self.warning.set_text(tr(WARNING) + ' ' + tr('This choice applies only to this installation.'))
         self.add(self.warning)
         self.python = self.path_row('Python 3.12', python, self.browse_python)
+        if sys.platform == 'win32' and not python:
+            hint = error_label()
+            hint.set_text(tr('No x64 Python 3.12 detected. Browse or run this in PowerShell and restart p4vasp.'))
+            self.add(hint)
+            self.command = entry('winget install -e --id Python.Python.3.12 --architecture x64')
+            self.command.set_editable(False)
+            self.add(self.command)
         self.cpu = Gtk.CheckButton(label='CPU only')
         self.cpu.set_active(cpu)
         self.add(self.cpu)

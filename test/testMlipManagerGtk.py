@@ -107,6 +107,17 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     assert path.exists() and not page.file_entries['checkpoint'].get_text()
     global_dir = setup.set_install_root(Path(tmp)/'global')
     custom = Path(tmp).resolve()/'custom location'
+    missing = Gtk.OffscreenWindow()
+    with patch.object(sys, 'platform', 'win32'):
+        prompt = InstallForm(missing, 'mace', '', True)
+    missing.add(prompt)
+    missing.show_all()
+    pump(lambda: prompt.command.get_mapped())
+    assert 'Python.Python.3.12 --architecture x64' in prompt.command.get_text()
+    assert not prompt.command.get_editable() and prompt.cpu.get_active()
+    prompt.command.select_region(0, -1)
+    assert prompt.command.get_selection_bounds() == (0, len(prompt.command.get_text()))
+    missing.destroy()
     form_host = Gtk.OffscreenWindow()
     form_host.set_size_request(560, 390)
     form = InstallForm(form_host, 'dpa-3', sys.executable, True)
