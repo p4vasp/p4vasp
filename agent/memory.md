@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • [Windows 1.35.0 published](update_history/update_2026_12_31.md#windows-1350-release). User lifted the hold and approved the push. Origin p4vasp-py3 at 856d694, workflow 52985380964 and runtime/GUI/model checks passed, checksum matched the GitHub ZIP digest. Clean-machine test pending. Verification record local only.
+
 2026-12-31 • [Tips websites](update_history/update_2026_12_31.md#tips-websites) · Pending 1.35.0. HelpPage uses compact project and tutorial rows. Broadway activation/copy checks and themed Tips subset passed. Full testConvergenceGtk blocked by missing private X display. No push/build authorized.
 
 2026-12-31 • [MLIP full playback](update_history/update_2026_12_31.md#mlip-full-playback) · Pending 1.35.0. RelaxPage uses on-demand scratch frames during and after optimization. Real EMT steps matched saved ASE geometry, synthetic 501-frame GTK playback and VASP/NEB regression tests passed. Windows and other model runtimes unverified. No push/build authorized.
