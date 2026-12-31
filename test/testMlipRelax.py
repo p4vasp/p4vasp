@@ -72,23 +72,31 @@ class RelaxTest(unittest.TestCase):
     def test_gui_can_read_steps_before_optimizer_exits(self):
         import runpy
         from ase.optimize import BFGS
-        from p4vasp.mlip_task import RelaxTask
+        from p4vasp.mlip_task import RelaxTask, StepGeometry
         worker = runpy.run_path(str(ROOT/'bin/mlip_relax.py'))
         with tempfile.TemporaryDirectory() as tmp:
             task = RelaxTask('', {}, None)
             task.folder = Path(tmp)
-            slab(task.folder/'POSCAR')
+            input_atoms = slab(task.folder/'POSCAR')
             args = worker['parser']().parse_args([str(task.folder/'POSCAR'), '--model', 'emt',
-                                                  '--step-log', '--json', '--steps', '2'])
+                                                  '--step-log', '--step-frames', '--json', '--steps', '2'])
             snapshots = []
             step = BFGS.step
 
             def observe(optimizer, *args, **kwargs):
+                geometry = StepGeometry(task.folder, len(input_atoms))
+                self.assertEqual(len(geometry), len(snapshots)+1)
+                self.assertEqual(geometry[-1][1], optimizer.atoms.positions.tolist())
                 snapshots.append(task.progress())
                 return step(optimizer, *args, **kwargs)
 
             with mock.patch.object(BFGS, 'step', observe):
                 worker['run'](args, worker['Say'](False))
+            from ase.io import read
+            geometry = StepGeometry(task.folder, len(input_atoms))
+            self.assertEqual(len(geometry), 3)
+            for i, atoms in enumerate(read(task.folder/'relax_p4v.traj', index=':')):
+                self.assertEqual(geometry[i], (atoms.cell.array.tolist(), atoms.positions.tolist()))
             self.assertIn('BFGS:', snapshots[0])
             self.assertGreater(len(snapshots[1]), len(snapshots[0]))
 

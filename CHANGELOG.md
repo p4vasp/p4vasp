@@ -32,6 +32,8 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.35.0] - 2026-12-31
 
+- MLIP follows the latest completed optimization step and lets you replay every recorded frame, including trajectories longer than 300 frames.
+- MLIP 预优化时跟随最新完整结构，可逐步查看和循环回放全部记录，超过 300 帧也不再抽样。
 - VASP playback controls now step through completed optimizations from XDATCAR or vasprun.xml. With only initial and final structures, playback shows the two available endpoints.
 - 修复 VASP 优化结束后播放按钮始终灰显的问题。支持回放 XDATCAR 或 vasprun.xml 中的离子步，缺少轨迹时可对比不同的初末结构。
 - MLIP now matches the VASP layout, with settings on the left, a structure preview above the live optimizer log on the right, and adjustable dividers.

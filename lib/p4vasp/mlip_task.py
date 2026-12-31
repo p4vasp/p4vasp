@@ -10,6 +10,7 @@ the process; no time limit (a relaxation can take minutes).
 import json
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -90,14 +91,41 @@ def thin(count, limit=MAX_FRAMES):
     return sorted({round(i*(count-1)/(limit-1)) for i in range(limit)})
 
 
+class StepGeometry:
+    """Index the GUI worker's complete records without loading a long trajectory."""
+
+    def __init__(self, folder, natoms):
+        self.path = folder/'optimizer.bin'
+        self.size = (natoms + 3) * 24
+        self.count = self.path.stat().st_size // self.size
+
+    def __len__(self):
+        return self.count
+
+    def __getitem__(self, index):
+        if index < 0:
+            index += self.count
+        if not 0 <= index < self.count:
+            raise IndexError(index)
+        with self.path.open('rb') as stream:
+            stream.seek(index * self.size)
+            record = stream.read(self.size)
+        if len(record) != self.size:
+            raise OSError('Incomplete optimizer frame')
+        vectors = [list(v) for v in struct.iter_unpack('<3d', record)]
+        return vectors[:3], vectors[3:]
+
+
 class RelaxTask:
     """Relax one POSCAR text; callback(result, error) from a worker thread.
 
-    result: the relax JSON result plus 'frames' (POSCAR texts), 'frame_steps', 'folder',
+    result: the relax JSON result plus 'frames' (StepGeometry for live previews,
+    otherwise POSCAR texts with 'frame_steps'), 'folder',
     'input_text' and 'warnings'. error mentions install-mlip.sh when the environment is missing.
     """
 
-    def __init__(self, poscar, request, callback, python=None, restart=None):
+    def __init__(self, poscar, request, callback, python=None, restart=None, live=False):
+        self.live = live and not request.get('single')
         self.restart = restart
         self.backup = None
         self.poscar, self.request, self.callback = poscar, request, callback
@@ -156,21 +184,28 @@ class RelaxTask:
             source = self.folder/'POSCAR'
             source.write_text(self.poscar, encoding='utf-8')
             response, code = self.call([*command, str(source), *self.request['args'], '--json', '--step-log',
+                                        *(['--step-frames'] if self.live else []),
                                         '-o', str(self.folder/'POSCAR_mlip')])
             if code or not response.get('ok'):
                 raise RuntimeError(response.get('error') or tr('Pre-relaxation failed.'))
             result = dict(response['result'], warnings=response.get('warnings', []), folder=str(self.folder),
                           input_text=self.poscar)
             if not self.request['single']:
-                frames, code = self.call([*frames_command(command), result['trajectory']])
-                if code or not frames.get('ok'):
-                    raise RuntimeError(tr('Cannot read the relaxation trajectory: %s') % frames.get('error'))
-                result.update(frames=frames['frames'], frame_steps=frames['steps'],
-                              output_text=Path(result['output']).read_text(encoding='utf-8'))
+                if self.live:
+                    result['frames'] = StepGeometry(self.folder, result['natoms'])
+                    if not result['frames']:
+                        raise RuntimeError('No complete optimizer frames')
+                else:
+                    frames, code = self.call([*frames_command(command), result['trajectory']])
+                    if code or not frames.get('ok'):
+                        raise RuntimeError(tr('Cannot read the relaxation trajectory: %s') % frames.get('error'))
+                    result.update(frames=frames['frames'], frame_steps=frames['steps'])
+                result['output_text'] = Path(result['output']).read_text(encoding='utf-8')
         except Exception as exc:
             error = tr('Canceled.') if self.cancelled.is_set() else str(exc)
             result = None
-            self.discard()
+            if not self.live:  # live viewer releases its files on the GTK thread
+                self.discard()
         self.callback(result, error)
 
     def progress(self):

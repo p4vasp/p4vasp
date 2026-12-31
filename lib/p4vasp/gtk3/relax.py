@@ -22,7 +22,7 @@ from p4vasp.gtk3.calculation_output import CalculationOutput
 from p4vasp.gtk3.neb import NebViewer, parse_poscar
 from p4vasp.i18n import tr
 from p4vasp.mlip_models import CHECKPOINTS, PRESETS
-from p4vasp.mlip_task import DEVICES, MODELS, OPTIMIZERS, TASKS
+from p4vasp.mlip_task import DEVICES, MODELS, OPTIMIZERS, TASKS, StepGeometry
 
 MISSING = re.compile(r'install-mlip|no (mace|fairchem) installation|environment', re.I)
 FRAMES = (('shown', 'Shown in Show'), ('initial', 'Initial structure'), ('final', 'Final structure'))
@@ -60,6 +60,36 @@ def structure_of(system, which):
     if structure is None or not len(structure):
         raise ValueError(tr('%s has no structure.') % system.NAME)
     return structure, tr(dict(FRAMES)[which])
+
+
+class StepPreview:
+    """Read one optimizer step on demand, sharing the initial atom styles."""
+
+    def __init__(self, geometry, style, finished):
+        self.geometry = geometry
+        self.style = style
+        self.finished = finished
+        self.cached = None
+
+    def __len__(self):
+        return len(self.geometry)
+
+    def __getitem__(self, index):
+        if index < 0:
+            index += len(self)
+        if not 0 <= index < len(self):
+            raise IndexError(index)
+        if self.cached is not None and self.cached[0] == index:
+            return self.cached[1]
+        cell, positions = self.geometry[index]
+        label = tr('Step %d') % index
+        if index == 0:
+            label = tr('Before relaxation')
+        elif self.finished and index == len(self)-1:
+            label = '%s · %s' % (tr('After relaxation'), label)
+        frame = (label, dict(self.style, cell=cell, positions=positions))
+        self.cached = (index, frame)
+        return frame
 
 
 class RelaxPage(Gtk.Paned):
@@ -362,6 +392,8 @@ class RelaxPage(Gtk.Paned):
             self.status.set_text(tr('Save the previous result or allow restart to back it up first.')
                                  if 'frames' in self.result else tr('Allow restart to back up the previous result.'))
         elif self.result is not None:
+            if isinstance(self.viewer.frames, StepPreview):
+                self.viewer.set_frame_data([self.viewer.frames[self.viewer.index]], keep_camera=True)
             self.discard()
             self.result = None
             self.saved = None
@@ -447,24 +479,40 @@ class RelaxPage(Gtk.Paned):
         self.backend = request['backend']
         self.restart.set_active(False)
         task = RelaxTask(poscar, request, lambda result, error: GLib.idle_add(
-            self.finished, task, result, error, source_name, source_folder), restart=restart)
+            self.finished, task, result, error, source_name, source_folder), restart=restart, live=True)
         self.task = task
         self.started = time.monotonic()
         mode = tr('Single point') if request['single'] else tr('Pre-relax')
         text = tr('Running %s: %s (%s)…') % (request['model'], mode, '%s · %s' % (source_name, description))
         self.log_scroll.update_output(text, None)
-        if self.result is None:
-            self.viewer.set_frames([(description, parse_poscar(poscar))])
+        self.previous_view = (self.viewer.frames, self.viewer.index)
+        self.viewer.set_frames([(description, parse_poscar(poscar))], keep_camera=True)
+        self.input_style = self.viewer.frames[0][1]
         self.status.set_text(tr('Backing up before restart…') if restart else text)
         self.timer = GLib.timeout_add_seconds(1, self.tick, text)
         self.set_busy(True)
         task.start()
         return task
 
+    def show_steps(self, geometry, *, finished=False):
+        current = self.viewer.frames
+        if not geometry or (not finished and len(geometry) <= len(current)):
+            return
+        # Follow the growing trajectory unless the user is inspecting an earlier step.
+        follow = self.viewer.index == len(current)-1 and not self.viewer.playing
+        index = len(geometry)-1 if follow else self.viewer.index
+        frames = StepPreview(geometry, self.input_style, finished)
+        self.viewer.set_frame_data(frames, index=index, keep_camera=True, growing=True)
+
     def tick(self, text):
         if self.task is None or not self.alive:
             self.timer = None
             return False
+        if self.task.live and self.task.folder:
+            try:
+                self.show_steps(StepGeometry(self.task.folder, len(self.input_style['positions'])))
+            except OSError:
+                pass  # worker starting or cancelled
         progress = self.task.progress()
         if progress:
             self.log_scroll.update_output(progress, self.task.folder)
@@ -483,8 +531,11 @@ class RelaxPage(Gtk.Paned):
             GLib.source_remove(self.timer)
             self.timer = None
         self.task = None
+        previous_view, self.previous_view = self.previous_view, None
         backup = '\n' + tr('Backup: %s') % task.backup if task.backup else ''
         if error:
+            self.viewer.set_frame_data(*previous_view, keep_camera=True)
+            task.discard()
             previous = self.describe(self.result) + '\n' if self.result else ''
             self.log_scroll.update_output(previous + error + backup, task.folder)
             self.status.set_text(error + backup)
@@ -502,22 +553,12 @@ class RelaxPage(Gtk.Paned):
             self.viewer.set_frames([(source_name, parse_poscar(result['input_text']))])
             self.status.set_text(tr('Single point done (no files written, no tab opened).'))
         else:
-            frames = [(self.frame_label(i, step, len(result['frames'])), parse_poscar(text))
-                      for i, (step, text) in enumerate(zip(result['frame_steps'], result['frames']))]
-            self.viewer.set_frames(frames, index=len(frames)-1)
+            self.show_steps(result['frames'], finished=True)
             state = tr('Converged') if result['converged'] else \
                 tr('Did not converge within %d steps; the structure was written anyway') % result['steps']
             self.status.set_text('%s. %s' % (state, tr('Step or play the relaxation on the right, then save the relaxed POSCAR to a new folder.')))
         self.set_busy(False)
         return False
-
-    @staticmethod
-    def frame_label(index, step, count):
-        if index == 0:
-            return tr('Before relaxation')
-        if index == count-1:
-            return '%s · %s' % (tr('After relaxation'), tr('Step %d') % step)
-        return tr('Step %d') % step
 
     def describe(self, result):
         lines = [tr('%s · %d atoms (%d fixed) · %s (%s %s, %s) · %.1f s') % (
@@ -533,8 +574,6 @@ class RelaxPage(Gtk.Paned):
             result['fmax_final_eV_per_A'], result['fmax_target_eV_per_A']))
         if result.get('cell_relaxed') and result.get('volume_A3'):
             lines.append(tr('The cell was relaxed too; volume %.2f Å³') % result['volume_A3'])
-        if len(result['frames']) < result['steps']+1:
-            lines.append(tr('The trajectory is long, so the tab holds %d evenly spaced frames (first and last included).') % len(result['frames']))
         lines.append(tr('Force-field energies are not VASP energies; use only the relaxed structure.'))
         return '\n'.join(lines)
 

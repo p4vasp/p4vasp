@@ -100,7 +100,6 @@ class VaspRunPage(Gtk.Paned):
 
         right = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL)
         self.viewer = NebViewer()
-        self.viewer.loop.set_sensitive(False)
         right.pack1(self.viewer, resize=True, shrink=True)
         logs = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         logs.add(Gtk.Label(label='VASP output (last 64 KiB)', xalign=0))
@@ -314,12 +313,10 @@ class VaspRunPage(Gtk.Paned):
         if not endpoints:
             if not same_folder:
                 self.viewer.set_frames([])
-                self.viewer.loop.set_sensitive(False)
                 self.viewer.label.set_text(tr('No structure loaded.'))
             return
         self.viewer.set_frames([(name, structure) for name, structure, _ in endpoints],
                                index=len(endpoints)-1, keep_camera=same_folder)
-        self.viewer.loop.set_sensitive(len(endpoints) > 1)
         paths = {name: folder/name for name in ('XDATCAR', 'vasprun.xml') if name in files}
         if paths:
             threading.Thread(target=self.load_steps, args=(stamp, paths, endpoints[0][1]),
@@ -337,7 +334,6 @@ class VaspRunPage(Gtk.Paned):
         frames = [(label, dict(style, positions=positions, cell=cell))
                   for label, (positions, cell) in steps]
         self.viewer.set_frame_data(frames, index=len(frames)-1, keep_camera=True)
-        self.viewer.loop.set_sensitive(True)
         return False
 
     def refresh(self):

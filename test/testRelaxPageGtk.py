@@ -132,6 +132,31 @@ assert page.chosen_system().file == folder/'POSCAR'
 assert page.viewer.frames[0][1]['positions'][1][0] == 2.0
 assert page.request()[2].PATH == str(folder)
 print('PASS MLIP direct input, preview, refresh, cancel and POSCAR priority')
+
+# A growing scratch file, including a partially written last record.
+from p4vasp.mlip_task import StepGeometry
+import struct
+page.input_style = page.viewer.frames[0][1]
+def record(i):
+    return struct.pack('<15d', 6,0,0, 0,6,0, 0,0,6+i/1000, 0,0,0, 2+i/1000,0,0)
+with (folder/'optimizer.bin').open('wb') as stream:
+    stream.write(record(0)+record(1)+record(2)[:16])
+page.show_steps(StepGeometry(folder, 2))
+assert page.viewer.index == 1 and len(page.viewer.frames) == 2
+page.viewer.buttons['play'].clicked()
+assert page.viewer.playing and page.viewer.index == 0
+with (folder/'optimizer.bin').open('ab') as stream:
+    stream.write(record(2)[16:])
+    for i in range(3, 501):
+        stream.write(record(i))
+page.show_steps(StepGeometry(folder, 2))
+assert page.viewer.playing and page.viewer.index == 0 and len(page.viewer.frames) == 501
+page.viewer.buttons['play'].clicked()
+page.viewer.scale.set_value(317)
+assert page.viewer.view.data['positions'][1][0] == 2.317
+assert page.viewer.view.data['cell'][2][2] == 6.317
+page.preview_input()
+print('PASS MLIP live preview, partial record, 501 steps, cell, inspection and seek')
 page.fmax.set_text('abc')
 page.build()
 assert 'fmax must be a number' in page.status.get_text(), page.status.get_text()
@@ -156,6 +181,24 @@ assert frames[0][0] == 'Before relaxation' and frames[-1][0].startswith('After r
 import numpy as np
 first, last = (np.array(frames[i][1]['positions']) for i in (0, -1))
 assert np.linalg.norm(last[1]-last[0]) > np.linalg.norm(first[1]-first[0])+0.1, 'atoms should move apart'
+assert len(frames) == result['steps'] + 1
+view = page.viewer
+assert view.loop.get_sensitive() and all(button.get_sensitive() for button in view.buttons.values())
+view.buttons['first'].clicked()
+view.buttons['forward'].clicked()
+assert view.index == 1
+view.buttons['back'].clicked()
+assert view.index == 0
+view.buttons['last'].clicked()
+view.loop.set_active(True)
+view.buttons['play'].clicked()
+assert view.index == 0
+assert pump(8, until=lambda: view.index == len(frames)-1)
+assert pump(2, until=lambda: view.index == 0)
+view.buttons['play'].clicked()
+assert not view.playing
+view.scale.set_value(1)
+assert view.index == 1
 assert 'BFGS:' in displayed() and 'Energy' in displayed() and 'fmax' in displayed(), displayed()
 assert 'Converged' in displayed() and 'not VASP energies' in displayed()
 assert page.save_button.get_sensitive()
@@ -171,6 +214,7 @@ with patch('p4vasp.run_backup.shutil.copy2', side_effect=OSError('disk full')), 
     page.build()
     assert pump(30, until=lambda: page.task is None)
     call.assert_not_called()
+    assert page.viewer.frames is frames and page.viewer.index == 1
     assert page.result is result and page.save_button.get_sensitive() and 'disk full' in page.status.get_text()
 from types import SimpleNamespace
 request, poscar, system, description = page.request()

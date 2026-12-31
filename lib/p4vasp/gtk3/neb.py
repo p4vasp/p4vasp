@@ -106,9 +106,10 @@ class NebViewer(Gtk.Box):
         converted = [(label, structure_data(structure)) for label, structure in frames if structure is not None and len(structure)]
         self.set_frame_data(converted, index, keep_camera=keep_camera)
 
-    def set_frame_data(self, converted, index=0, *, keep_camera=False):
+    def set_frame_data(self, converted, index=0, *, keep_camera=False, growing=False):
         """Accept display data with shared atom styling for a fixed-composition run."""
-        self.stop()
+        if not growing:
+            self.stop()
         count = len(converted[0][1]['positions']) if converted else 0
         if not count or any(atom >= count for atom in self.view.selected.getAtoms()):
             self.view.selected.setSelection([])
@@ -116,9 +117,12 @@ class NebViewer(Gtk.Box):
         with self.scale.handler_block(self.scale_handler):
             self.scale.set_range(0, max(1, len(converted)-1))
             self.scale.clear_marks()
-            for i in range(len(converted)): self.scale.add_mark(i, Gtk.PositionType.BOTTOM, None)
+            if len(converted) <= 300:
+                for i in range(len(converted)):
+                    self.scale.add_mark(i, Gtk.PositionType.BOTTOM, None)
         for button in self.buttons.values(): button.set_sensitive(len(converted) > 1)
         self.scale.set_sensitive(len(converted) > 1)
+        self.loop.set_sensitive(len(converted) > 1)
         if not converted:
             self.view.data = None; self.view.queue_draw()
             self.label.set_text('Choose the end states to view them here.')

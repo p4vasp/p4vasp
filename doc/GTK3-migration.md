@@ -48,6 +48,8 @@ The one-shot restart checkboxes use `lib/p4vasp/run_backup.py`. The VASP session
 
 ## Model Manager
 
+RelaxPage requests live=True in RelaxTask. bin/mlip_relax.py appends each cell and Cartesian atom array to a scratch optimizer.bin alongside the ASE trajectory. StepGeometry reads complete little-endian float64 records on demand. StepPreview shares the initial display styles. Only slider marks are omitted above 300 frames. Run testMlipRelax, testRelaxPageGtk, testNebPage, testVaspRunGtk and testWindowsWorkerAiRelax.WorkerRelax for this path.
+
 MLIP and VASP share gtk3/calculation_output.py for selectable rolling logs below the viewer. MLIP reads an ASE optimizer log from its scratch folder on the existing timer. The worker keeps stdout available for JSON. Run testMlipRelax.py with ASE and testRelaxPageGtk.py / testVaspRunGtk.py offscreen.
 
 In gtk3/relax.py, RelaxPage uses CompactFileDialog and FolderDialog for a page-local input snapshot. Folder selection prefers POSCAR, then CONTCAR. testRelaxPageGtk.py covers sidebar selection, preview, frame restoration and EMT relaxation.
