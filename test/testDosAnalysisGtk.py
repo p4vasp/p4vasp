@@ -252,6 +252,11 @@ def main():
         compact=cairo.ImageSurface(cairo.FORMAT_ARGB32,window.get_allocated_width(),window.get_allocated_height())
         window.draw(cairo.Context(compact));compact.write_to_png('/tmp/p4vasp-dos-analysis-side-compact.png')
 
+        # Exercise the same diagnostic applet as the packaged Windows build.
+        from p4vasp.windows_dos_check import check_dos_gui
+        fixture = projected_calculation(folder/'artificial-spdf', xml=True, with_f=True)
+        check_dos_gui(fixture, folder, lambda until, timeout: spin(timeout, until))
+        print('PASS: Windows DOS diagnostic panel', flush=True)
         print('PASS: actual DOSCAR/XML analysis, responsive GTK, raw plot preserved, copy/export, cancellation/source invalidation and missing-library hint',flush=True)
 
 if __name__=='__main__':
