@@ -93,6 +93,14 @@ class ModelManager(Gtk.Expander):
         if not self.get_expanded():
             self.token.set_text('')
 
+    def set_status(self, text, verified=False):
+        style = self.status.get_style_context()
+        if verified:
+            style.add_class('uma-verified')
+        else:
+            style.remove_class('uma-verified')
+        self.status.set_text(text)
+
     def refresh(self):
         self.token.set_text('')
         self.model = self.page.model.get_active_id()
@@ -128,7 +136,7 @@ class ModelManager(Gtk.Expander):
             install_style.add_class('mlip-install')
             if previous_backend != self.backend:
                 self.set_expanded(True)
-        self.status.set_text(self.override if overridden else result.get('message',
+        self.set_status(self.override if overridden else result.get('message',
             tr('Click Check to detect the environment and check for updates.')))
         self.files.set_visible(self.model in CHECKPOINTS)
         self.uma.set_visible(self.backend == 'fairchem')
@@ -141,11 +149,11 @@ class ModelManager(Gtk.Expander):
             paths = manager.save_files(self.model, {key: entry.get_text().strip()
                                        for key, entry in entries.items()} if save else None)
         except (ValueError, OSError) as error:
-            self.status.set_text(str(error))
+            self.set_status(str(error))
             return
         for key, entry in entries.items():
             entry.set_text(paths.get(key, ''))
-        self.status.set_text(tr('Saved') if save else tr('File paths cleared.'))
+        self.set_status(tr('Saved') if save else tr('File paths cleared.'))
 
     def start(self, action):
         if self.job or self.page.task is not None:
@@ -170,7 +178,7 @@ class ModelManager(Gtk.Expander):
         if action == 'login':
             self.token.set_placeholder_text(tr('Paste your Hugging Face token here'))
         if action == 'login' and not token:
-            self.status.set_text(tr('Enter a Hugging Face read token.'))
+            self.set_status(tr('Enter a Hugging Face read token.'))
             return
         backend = self.backend
         job = manager.Operation(lambda text: GLib.idle_add(self.progress, job, text))
@@ -180,7 +188,7 @@ class ModelManager(Gtk.Expander):
         self.spinner.show()
         self.spinner.start()
         self.page.set_busy(False)
-        self.status.set_text(tr('Working…'))
+        self.set_status(tr('Working…'))
 
         def worker():
             try:
@@ -198,7 +206,7 @@ class ModelManager(Gtk.Expander):
 
     def progress(self, job, text):
         if self.page.alive and self.job is job:
-            self.status.set_text(tr(text))
+            self.set_status(tr(text))
         return False
 
     def finish(self, job, text, success, action=None):
@@ -218,9 +226,11 @@ class ModelManager(Gtk.Expander):
             self.results.pop((self.backend, find_python(self.backend)), None)
         self.refresh()
         if job.cancelled.is_set() and not success:
-            self.status.set_text(tr('Canceled.'))
+            self.set_status(tr('Canceled.'))
         else:
-            self.status.set_text(tr(text, log=False) if success else tr('Failed') + ' · ' + tr(text, log=False))
+            message = tr(text, log=False)
+            self.set_status(message if success else tr('Failed') + ' · ' + message,
+                            verified=success and action in ('login', 'auth'))
         if success:
             self.page.install_box.hide()
         self.page.set_busy(False)

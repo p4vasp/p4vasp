@@ -11,10 +11,10 @@ from p4vasp.gtk3 import Gtk, Gdk
 COLORS = {
     'light': dict(accent='#1a85f2', accent_soft='rgba(26,133,242,0.16)', sidebar='#eef1f6',
                   chrome='#f6f7f9', border='rgba(20,40,70,0.12)', hover='rgba(20,40,70,0.08)',
-                  text='#1f2633', text_soft='#4a5566', missing='#b42327'),
+                  text='#1f2633', text_soft='#4a5566', missing='#b42327', verified='#157040'),
     'dark': dict(accent='#4ca8ff', accent_soft='rgba(76,168,255,0.22)', sidebar='#22252b',
                  chrome='#2a2d33', border='rgba(255,255,255,0.10)', hover='rgba(255,255,255,0.08)',
-                 text='#e6e9ef', text_soft='#aab2bf', missing='#ff8585'),
+                 text='#e6e9ef', text_soft='#aab2bf', missing='#ff8585', verified='#72df9d'),
 }
 
 # Accent colors (Settings › General › Appearance › Accent color): accent,

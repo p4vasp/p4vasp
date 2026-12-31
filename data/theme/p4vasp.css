@@ -137,6 +137,7 @@ label.analysis-status.missing { color: @p4v_text_soft; }
 grid.help-table button { padding: 0 6px; min-height: 0; }
 
 /* MLIP setup */
+label.uma-verified { color: @p4v_verified; font-weight: bold; }
 label.mlip-missing { color: @p4v_missing; font-weight: bold; }
 button.mlip-install:not(:disabled) {
     background-image: none;

@@ -92,21 +92,32 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     prompt = 'Paste your Hugging Face token here'
     assert m.token.get_placeholder_text() == prompt and not m.token.get_visibility()
     assert m.login.get_label() == 'Verify & Save'
-    with patch.object(setup.Operation, 'auth', return_value='verified') as auth:
+    def check_verified():
+        assert m.status.get_text() == 'UMA access verified.'
+        style = m.status.get_style_context()
+        assert style.has_class('uma-verified')
+        color = style.get_color(m.status.get_state_flags())
+        assert color.green > max(color.red, color.blue)
+        assert style.get_property('font-weight', m.status.get_state_flags()) >= 700
+
+    with patch.object(setup.Operation, 'auth', return_value='UMA access verified.') as auth:
         m.access.clicked()
         pump(lambda: not m.job)
         assert m.token.get_placeholder_text() == prompt
+        check_verified()
         auth.reset_mock()
         m.token.set_text('placeholder')
         m.login.clicked()
         assert not m.token.get_text()
         pump(lambda: not m.job)
+        check_verified()
         auth.assert_called_once_with(sys.executable, 'placeholder')
     assert m.token.get_placeholder_text() == 'Token saved on this computer.' and not m.token.get_text()
     with patch.object(setup.Operation, 'auth', side_effect=RuntimeError('Invalid token')):
         m.token.set_text('placeholder')
         m.login.clicked()
         pump(lambda: not m.job)
+        assert not m.status.get_style_context().has_class('uma-verified')
         assert m.token.get_placeholder_text() == prompt and not m.token.get_text()
     assert 'placeholder' not in setup.settings_path().read_text()
     with patch.dict(os.environ, P4VASP_FAIRCHEM_PYTHON=sys.executable):
