@@ -32,6 +32,9 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.36.4] - 2026-12-31
 
+- Fixed UMA startup when FAIR Chemistry requires an explicit inference mode. ASE still performs the full relaxation.
+- 修复新版 FAIR Chemistry 要求指定推理模式导致 UMA 无法启动的问题。ASE 仍执行完整的结构优化。
+
 - UMA setup now guides you through requesting access, creating a Read token and pasting it into the field. The field confirms a successful save. Verified UMA access appears in bold green.
 - UMA 设置分三步引导用户申请授权、选择 Read 创建只读令牌并粘贴，保存成功后在框内显示确认。UMA 权限验证成功提示以绿色粗体显示。
 

@@ -17,6 +17,7 @@ Selective dynamics (F F F) is kept as fixed atoms. Outputs are never replaced wi
 """
 import argparse
 import contextlib
+import inspect
 import json
 import math
 import os
@@ -170,8 +171,16 @@ def load_calculator(model, task, device, files=None):
         from fairchem.core import FAIRChemCalculator, pretrained_mlip
     except ImportError as error:
         raise missing('fairchem') from error
+    # New FAIR Chemistry requires a mode. Older releases default to
+    # "default" and may not recognize the newer single_point preset.
+    load = pretrained_mlip.get_predict_unit
+    mode = inspect.signature(load).parameters.get('inference_settings')
+    options = {}
+    if mode is not None and mode.default in (None, inspect.Parameter.empty):
+        # ASE still iterates, requesting energy and forces for each geometry.
+        options['inference_settings'] = 'single_point'
     try:
-        predictor = pretrained_mlip.get_predict_unit(model, device=device)
+        predictor = load(model, device=device, **options)
     except Exception as error:
         text = str(error)
         if any(word in text for word in ('401', '403', 'gated', 'GatedRepo', 'token', 'login', 'authenticated')):
@@ -181,7 +190,7 @@ def load_calculator(model, task, device, files=None):
         raise
     calc = FAIRChemCalculator(predictor, task_name=task)
     return calc, dict(backend='fairchem-core', backend_version=getattr(fairchem.core, '__version__', None),
-                      device=device)
+                      device=device, **options)
 
 
 def movable_fmax(atoms):

@@ -70,6 +70,8 @@ bash install/install-mlip.sh fairchem --cpu   # → .venv-fairchem（Meta UMA）
 
 ### UMA 访问授权与首次下载
 
+若出现 `inference_settings is required`，请更新 p4vasp。新版 FAIR Chemistry 要求选择推理模式时，p4vasp 会自动使用 `single_point` 计算每一步的能量和力。ASE 仍按优化设置迭代。只有命令行加上 `--single` 才会只做单点计算。表面吸附任务继续选择 `oc20`。
+
 1. 在浏览器登录 [Hugging Face 的 UMA 模型页](https://huggingface.co/facebook/UMA)，阅读 FAIR Chemistry 许可和信息共享条款。确认适用并同意后，按要求填写申请。提交后无法修改表单，请先核对，等待账号获得访问权限。
 2. 用同一账号打开 [Access Tokens](https://huggingface.co/settings/tokens)，创建可读取 facebook/UMA 的令牌。请勿把令牌放进聊天、脚本、命令行参数或日志。
 3. 安装 fairchem 后，从 p4vasp 源码目录运行以下命令。只在登录的隐藏提示中粘贴令牌。Windows 用户在已激活的外部 FAIR Chemistry 环境中直接使用 `hf auth login` 和 `hf auth whoami`。

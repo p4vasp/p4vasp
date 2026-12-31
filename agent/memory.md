@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • [UMA inference mode](update_history/update_2026_12_31.md#uma-inference-mode) · Pending 1.36.4. Reproduced missing mode on Windows fairchem-core 2.27.0 and validated fix before checkpoint download. Installed 1.36.3 worker locally patched with backup. Real weights and optimization untested. No push.
+
 2026-12-31 • [UMA token prompt](update_history/update_2026_12_31.md#uma-token-prompt) · Local 1.36.4. UMA Step 2 specifies the Read tab and skips Presets. Verified access appears in bold green in light and dark modes. MLIP Verify & Save confirms successful saves in the masked field. WSL GTK and 21 unit tests passed. Live authentication and native Windows UI untested. Await push approval.
 
 2026-12-31 • [1.36.3 published](update_history/update_2026_12_31.md#1363-published) · Approved workflow push 8b1b20d published existing tag 96c2c40. ZIP and checksum verified. Separate MACE CI failed at the temporary path assertion. Local test correction passed with a short Windows alias. Long paths remain a limitation. Await fresh approval to push the test.

@@ -46,6 +46,28 @@ def slab(path):
 
 
 class LauncherTest(unittest.TestCase):
+    def test_fairchem_inference_modes(self):
+        import runpy
+        from types import ModuleType
+        load = runpy.run_path(str(ROOT/'bin/mlip_relax.py'))['load_calculator']
+        package = ModuleType('fairchem')
+        core = package.core = ModuleType('fairchem.core')
+        core.pretrained_mlip = ModuleType('pretrained_mlip')
+        core.FAIRChemCalculator = mock.Mock()
+        with mock.patch.dict(sys.modules, {'fairchem': package, 'fairchem.core': core}):
+            for signature, expected in (
+                (lambda model, device, inference_settings=None: None, {'inference_settings': 'single_point'}),
+                (lambda model, device, *, inference_settings: None, {'inference_settings': 'single_point'}),
+                (lambda model, device, inference_settings='default': None, {}),
+                (lambda model, device: None, {}),
+            ):
+                predictor = core.pretrained_mlip.get_predict_unit = mock.create_autospec(signature)
+                _, info = load('uma-s-1p1', 'oc20', 'cpu')
+                predictor.assert_called_once_with('uma-s-1p1', device='cpu', **expected)
+                core.FAIRChemCalculator.assert_called_with(predictor.return_value, task_name='oc20')
+                self.assertEqual(info.get('inference_settings'), expected.get('inference_settings'))
+
+
     def test_model_routing_and_missing_environment(self):
         from p4vasp import mlip_launcher as launcher
         self.assertEqual(launcher.model_of(['POSCAR']), 'mace-mp-medium')
