@@ -27,8 +27,9 @@ a = Analysis(
     excludes=['tkinter', 'matplotlib', 'scipy'], noarchive=False,
 )
 pyz = PYZ(a.pure)
+app_icon = str(root / "data/theme/p4vasp.ico")
 gui = EXE(pyz, a.scripts, [], exclude_binaries=True, name='p4vasp',
-          debug=False, strip=False, upx=False, console=False)
+          icon=app_icon, debug=False, strip=False, upx=False, console=False)
 console = EXE(pyz, a.scripts, [], exclude_binaries=True, name='p4v',
-              debug=False, strip=False, upx=False, console=True)
+              icon=app_icon, debug=False, strip=False, upx=False, console=True)
 coll = COLLECT(gui, console, a.binaries, a.datas, strip=False, upx=False, name='p4vasp')

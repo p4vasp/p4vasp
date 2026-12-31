@@ -64,6 +64,9 @@ with tempfile.TemporaryDirectory() as directory:
     pump(1.5)
     frame = getAppletFrame()
     window = frame.root_window
+    for icons in (window.get_icon_list(), Gtk.Window.get_default_icon_list()):
+        assert {icon.get_width() for icon in icons} == {16, 24, 32, 48, 64, 128, 256}
+        assert all(icon.get_has_alpha() and icon.get_height() == icon.get_width() for icon in icons)
     panel = frame.system_list_panel
     targets = window.drag_dest_get_target_list()
     assert targets is not None and targets.find(Gdk.Atom.intern("text/uri-list", False))[0]

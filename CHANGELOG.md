@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.36.2] - 2026-12-31
+
+- The GTK window and both Windows launchers use the new electron density icon.
+- GTK 窗口和两个 Windows 启动程序采用新的电子密度图标。
+
 ## [1.36.1] - 2026-12-31
 
 - Fix the Windows package check for the new DOS source selector. This build includes the changes below from 1.36.0, whose Windows ZIP was not published.

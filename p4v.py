@@ -335,6 +335,8 @@ class Frame(SystemListListener):
                         #| gtk.gdk.POINTER_MOTION_HINT_MASK
                         )
         w=gtk.Window()
+        from p4vasp.gtk3.theme import set_application_icon
+        set_application_icon(w)
         w.set_events(event_mask)
         w.connect("destroy",self.quitNow)
         w.connect("motion_notify_event", self.motion_notify_event_Handler)

@@ -43,6 +43,22 @@ def css_path():
     return os.path.join(p4vasp_home, 'data', 'theme', 'p4vasp.css')
 
 
+def set_application_icon(window):
+    """Supply window managers with the same artwork as both Windows launchers."""
+    import cairo
+    from gi.repository import GdkPixbuf
+    path = os.path.join(os.path.dirname(css_path()), 'p4vasp.png')
+    try:
+        surface = cairo.ImageSurface.create_from_png(path)
+    except (OSError, cairo.Error):
+        return
+    pixels = Gdk.pixbuf_get_from_surface(surface, 0, 0, surface.get_width(), surface.get_height())
+    icons = [pixels.scale_simple(n, n, GdkPixbuf.InterpType.HYPER)
+             for n in (16, 24, 32, 48, 64, 128, 256)]
+    Gtk.Window.set_default_icon_list(icons)
+    window.set_icon_list(icons)
+
+
 def color_definitions(mode, accent='blue'):
     colors = dict(COLORS[mode])
     colors.update(ACCENT_COLORS.get(accent, ACCENT_COLORS['blue'])[mode])
