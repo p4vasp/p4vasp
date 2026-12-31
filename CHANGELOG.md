@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.36.4] - 2026-12-31
+
+- The UMA field now tells you where to paste your Hugging Face token and confirms when Verify & Save succeeds.
+- UMA 输入框现在提示粘贴 Hugging Face 令牌，验证并保存成功后在框内显示保存确认。
+
 ## [1.36.3] - 2026-12-31
 
 - Windows MLIP setup finds registered x64 Python 3.12 installations and shows a copyable setup command if needed. MACE uses tested package versions for installation and update checks.

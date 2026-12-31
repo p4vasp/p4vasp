@@ -80,12 +80,25 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         assert 'update failed' in m.status.get_text()
     check_result(dict(installed=True, update=None, message='Online version check unavailable'))
     assert not m.install.get_sensitive() and m.check.get_sensitive()
+    prompt = 'Paste your Hugging Face token here'
+    assert m.token.get_placeholder_text() == prompt and not m.token.get_visibility()
+    assert m.login.get_label() == 'Verify & Save'
     with patch.object(setup.Operation, 'auth', return_value='verified') as auth:
+        m.access.clicked()
+        pump(lambda: not m.job)
+        assert m.token.get_placeholder_text() == prompt
+        auth.reset_mock()
         m.token.set_text('placeholder')
         m.login.clicked()
         assert not m.token.get_text()
         pump(lambda: not m.job)
         auth.assert_called_once_with(sys.executable, 'placeholder')
+    assert m.token.get_placeholder_text() == 'Token saved on this computer.' and not m.token.get_text()
+    with patch.object(setup.Operation, 'auth', side_effect=RuntimeError('Invalid token')):
+        m.token.set_text('placeholder')
+        m.login.clicked()
+        pump(lambda: not m.job)
+        assert m.token.get_placeholder_text() == prompt and not m.token.get_text()
     assert 'placeholder' not in setup.settings_path().read_text()
     with patch.dict(os.environ, P4VASP_FAIRCHEM_PYTHON=sys.executable):
         m.refresh()

@@ -70,11 +70,11 @@ class ModelManager(Gtk.Expander):
         self.uma = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.uma.add(Gtk.LinkButton.new_with_label('https://huggingface.co/facebook/UMA', tr('Request UMA access')))
         self.uma.add(Gtk.LinkButton.new_with_label('https://huggingface.co/settings/tokens', tr('Create read token')))
-        self.uma.add(note('Review the license and wait for approval. Sign in stores the token in the Hugging Face cache.'))
+        self.uma.add(note('After approval, paste your read token below. Verify & Save stores it on this computer.'))
         self.token = Gtk.Entry(visibility=False, width_chars=12)
         self.token.set_input_purpose(Gtk.InputPurpose.PASSWORD)
-        self.token.set_placeholder_text('Hugging Face token')
-        self.login = button('Sign in', lambda: self.start('login'))
+        self.token.set_placeholder_text(tr('Paste your Hugging Face token here'))
+        self.login = button(tr('Verify & Save'), lambda: self.start('login'))
         self.access = button('Check access', lambda: self.start('auth'))
         self.uma.add(line(self.token, self.login))
         self.uma.add(self.access)
@@ -161,6 +161,8 @@ class ModelManager(Gtk.Expander):
             self.cpu_only = cpu
         token = self.token.get_text().strip() if action == 'login' else ''
         self.token.set_text('')
+        if action == 'login':
+            self.token.set_placeholder_text(tr('Paste your Hugging Face token here'))
         if action == 'login' and not token:
             self.status.set_text(tr('Enter a Hugging Face read token.'))
             return
@@ -185,7 +187,7 @@ class ModelManager(Gtk.Expander):
             except Exception as error:
                 GLib.idle_add(self.finish, job, str(error), False)
             else:
-                GLib.idle_add(self.finish, job, result, True)
+                GLib.idle_add(self.finish, job, result, True, action)
         threading.Thread(target=worker, daemon=True).start()
 
     def progress(self, job, text):
@@ -193,7 +195,7 @@ class ModelManager(Gtk.Expander):
             self.status.set_text(tr(text))
         return False
 
-    def finish(self, job, text, success):
+    def finish(self, job, text, success, action=None):
         if not self.page.alive or self.job is not job:
             return False
         self.job = None
@@ -201,6 +203,8 @@ class ModelManager(Gtk.Expander):
         self.stop.hide()
         self.spinner.stop()
         self.spinner.hide()
+        if success and action == 'login':
+            self.token.set_placeholder_text(tr('Token saved on this computer.'))
         if success and isinstance(text, dict):
             self.results[(self.backend, find_python(self.backend))] = text
             text = text['message']

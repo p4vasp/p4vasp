@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • [UMA token prompt](update_history/update_2026_12_31.md#uma-token-prompt) · Local 1.36.4. MLIP Verify & Save confirms successful saves in the masked field. WSL GTK and 21 unit tests passed. Live authentication and native Windows UI untested. Await push approval.
+
 2026-12-31 • [1.36.3 published](update_history/update_2026_12_31.md#1363-published) · Approved workflow push 8b1b20d published existing tag 96c2c40. ZIP and checksum verified. Separate MACE CI failed at the temporary path assertion. Local test correction passed with a short Windows alias. Long paths remain a limitation. Await fresh approval to push the test.
 
 2026-12-31 • [1.36.3 local Windows package](update_history/update_2026_12_31.md#1363-local-windows-package) · Approved push 96c2c40 and tag succeeded. CI package passed, release upload and separate MACE CI failed. Local ZIP verified. Need failed step logs before diagnosing. Pin updated locally, visual confirmation pending.

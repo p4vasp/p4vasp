@@ -110,7 +110,7 @@ TOPICS = {
         'Settings → General → MLIP sets the default folder. Install lets you choose a different folder for one installation. Keep MLIPs outside p4vasp to protect them during updates.',
         'Check verifies imports and checks package versions online. Update uses a new environment and keeps the previous installation if checks fail.',
         'For DPA or AlphaNet browse for the required files, then choose Remember files. Forget files clears only the saved paths.',
-        'For UMA request access and create a read token. After approval, use the masked field, Sign in and Check access. Hugging Face stores the token on this computer. Never paste it into chat. See /help uma.'),
+        'For UMA request access and create a read token. After approval, paste the token into the MLIP token field and click Verify & Save. Hugging Face stores the token on this computer. Never paste it into chat. See /help uma.'),
     'mlip': (
         'Pre-relax a POSCAR with an MLIP',
         'Open POSCAR, then MLIP. Choose the structure, frame and model. Check the model’s training domain and license. EMT is for testing.',
