@@ -1,6 +1,6 @@
 # p4vasp maintenance memory
 
-2026-12-31 • [Windows DOS diagnostic](update_history/update_2026_12_31.md#windows-dos-diagnostic) · 49eab39 pushed, v1.36.0 tagged, no ZIP. Run 52996119262 failed in the frozen DOS test applet. Local 1.36.1 fixes the diagnostic and adds WSL offscreen coverage. Needs fresh push approval and Windows CI verification.
+2026-12-31 • [Windows DOS diagnostic](update_history/update_2026_12_31.md#windows-dos-diagnostic) · 49eab39 pushed, v1.36.0 tagged, no ZIP. Run 52996119262 failed in the frozen DOS test applet. Fixed in 1.36.1 with WSL offscreen coverage. Approved push 5bf5d21 succeeded. [Windows release](https://github.com/p4vasp/p4vasp/releases/tag/v1.36.1) verified in CI including DOS, checksum matched. Clean-machine testing pending.
 
 2026-12-31 • [MLIP install visibility](update_history/update_2026_12_31.md#mlip-install-visibility) · Pending 1.36.0. Missing backend opens Model Manager with red status and green Install. WSL offscreen light/dark previews and manager checks passed. Windows unverified. No push or build authorized.
 
