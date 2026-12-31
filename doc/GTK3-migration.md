@@ -1290,11 +1290,18 @@ coordinate representation and selective-dynamics flags.
 Explorer and Linux file-manager drops. Child widgets with their own targets
 (Builder rows, entries) keep them. `Frame.openDroppedPaths` loads after the drop
 returns to the main loop. `dropped_paths.resolve` is GTK-free: a file opens as
-with File › Open; a calculation folder opens like `p4v` started in it
-(vasprun.xml, else DOSCAR with POSCAR/CONTCAR structure, else POSCAR folder,
-CONTCAR, XDATCAR); a folder of calculations (NEB `00…NN`) opens each direct
+with File › Open. Directly dropping a calculation folder lists nonempty POSCAR,
+CONTCAR, XDATCAR and supported loose structure files. The preferred file opens
+last (vasprun.xml, DOSCAR, POSCAR, CONTCAR, XDATCAR). File identity uses the
+structure path because POSCAR and CONTCAR share their directory URL.
+A folder of calculations (NEB `00…NN`) opens each direct
 subfolder and loose structure files (at most 64 subfolders). Open items are
 activated rather than duplicated; unreadable items report an error.
+Control populates the complete swincontrol.glade structuremenu before syncing
+the GTK3 OptionMenu. Play and step navigation select STRUCTURE_SEQUENCE_L on
+multi-step XML systems, while Initial positions remains available for editing.
+The Broadway path in testFileDropFrameGtk skips FLTK initialization and checks
+the Cairo viewer, duplicate drops and XML/XDATCAR navigation.
 Checks: `test/testDroppedPaths.py`, `test/testFileDrop.py` (never-shown
 window), `test/testFileDropFrameGtk.py` (shows the main window).
 

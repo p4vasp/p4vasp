@@ -33,6 +33,7 @@ from p4vasp.util import getAtomtypes
 from p4vasp.viewer_style import structure_sphere_size
 import p4vasp.Selection
 import p4vasp.applet.StructureWindowApplet
+from p4vasp.SystemPM import XMLSystemPM
 
 class SubtrSequence:
     def __init__(self,src,subtr,mul=1):
@@ -559,69 +560,30 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
                                 if swsystem is not None and swsystem.PROGRAM == 'MLIP' else None)
 
         if swsystem is not None:
-            I=0
-            if swsystem.INITIAL_STRUCTURE is not None:
-                item=gtk.MenuItem("Initial positions")
-                item.connect("activate",self.on_structureitem_clicked_handler,
-                swa.INITIAL_SEQUENCE)
+            sequence = swsystem.STRUCTURE_SEQUENCE_L
+            label = {"XDATCAR": "XDATCAR trajectory", "MLIP": "MLIP trajectory"}
+            trajectory_label = ("vasprun.xml" if isinstance(swsystem, XMLSystemPM)
+                                else label.get(swsystem.PROGRAM, "Arbitrary Sequence"))
+            choices = (
+                ("Initial positions", swa.INITIAL_SEQUENCE, swsystem.INITIAL_STRUCTURE),
+                ("Final positions", swa.FINAL_SEQUENCE, swsystem.FINAL_STRUCTURE),
+                ("Primitive cell", getattr(swa, 'PRIMITIVE_SEQUENCE', None), swsystem.PRIMITIVE_STRUCTURE),
+                (trajectory_label, swa.UNDEFINED_SEQUENCE, sequence),
+                ("Relaxation", swa.RELAXATION_SEQUENCE, swsystem.RELAXATION_SEQUENCE_L),
+                ("Molecular Dynamics", swa.MD_SEQUENCE, swsystem.MD_SEQUENCE_L),
+            )
+            active = -1
+            for title, kind, value in choices:
+                if kind is None or value is None:
+                    continue
+                if kind == swa.sequencetype:
+                    active = len(menu.get_children())
+                item = gtk.MenuItem(title)
+                item.connect("activate", self.on_structureitem_clicked_handler, kind)
                 menu.append(item)
                 item.show()
-                if swa.sequencetype==swa.INITIAL_SEQUENCE:
-                    omenu.set_history(I)
-                I+=1
-            if swsystem.FINAL_STRUCTURE is not None:
-                item=gtk.MenuItem("Final positions")
-                item.connect("activate",self.on_structureitem_clicked_handler,
-                swa.FINAL_SEQUENCE)
-                menu.append(item)
-                item.show()
-                if swa.sequencetype==swa.FINAL_SEQUENCE:
-                    omenu.set_history(I)
-                I+=1
-            if swsystem.PRIMITIVE_STRUCTURE is not None:
-                item=gtk.MenuItem("Primitive cell")
-                item.connect("activate",self.on_structureitem_clicked_handler,
-                swa.PRIMITIVE_SEQUENCE)
-                menu.append(item)
-                item.show()
-                if swa.sequencetype==swa.PRIMITIVE_SEQUENCE:
-                    omenu.set_history(I)
-                I+=1
-            if swsystem.STRUCTURE_SEQUENCE_L is not None:
-                label = {"XDATCAR": "XDATCAR trajectory", "MLIP": "MLIP trajectory"}
-                item=gtk.MenuItem(label.get(swsystem.PROGRAM, "Arbitrary Sequence"))
-                item.connect("activate",self.on_structureitem_clicked_handler,
-                swa.UNDEFINED_SEQUENCE)
-                menu.append(item)
-                item.show()
-                if swa.sequencetype==swa.UNDEFINED_SEQUENCE:
-                    omenu.set_history(I)
-                I+=1
-            if swsystem.RELAXATION_SEQUENCE_L is not None:
-                item=gtk.MenuItem("Relaxation")
-                item.connect("activate",self.on_structureitem_clicked_handler,
-                swa.RELAXATION_SEQUENCE)
-                menu.append(item)
-                item.show()
-                if swa.sequencetype==swa.RELAXATION_SEQUENCE:
-                    omenu.set_history(I)
-                I+=1
-            if swsystem.MD_SEQUENCE_L is not None:
-                item=gtk.MenuItem("Molecular Dynamics")
-                item.connect("activate",self.on_structureitem_clicked_handler,
-                swa.MD_SEQUENCE)
-                menu.append(item)
-                item.show()
-                if swa.sequencetype==swa.MD_SEQUENCE:
-                    omenu.set_history(I)
-                I+=1
-#      seq=swsystem.current("STRUCTURE_SEQUENCE_L")
-#      if seq is not None:
-#        for i in range(len(seq)):
-#          item=gtk.MenuItem("step %3d"%(i+1))
-#          item.connect("activate",self.on_structureitem_clicked_handler,i)
-#          menu.append(item)
-#          item.show()
+            # The GTK3 adapter copies the menu into a combo box at set_history.
+            omenu.set_history(active)
 
         amenu = self.xml.get_widget("arrowstypemenu")
         if amenu is not None:
@@ -955,11 +917,25 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
 #  def setStructure(self,s):
 #    print "setStructure"
 
+    @staticmethod
+    def playback_sequence(owner):
+        system = owner.system
+        if system is None:
+            return None
+        if isinstance(system, XMLSystemPM):
+            sequence = system.STRUCTURE_SEQUENCE_L
+            if sequence is not None and len(sequence) > 1:
+                return sequence
+        elif system.PROGRAM in ('XDATCAR', 'MLIP'):
+            return system.STRUCTURE_SEQUENCE_L
+        return None
+
     def setSeqIndex(self,index):
         owner=self.getSWinApplet()
         switched=False
-        if owner.system is not None and owner.system.PROGRAM in ('XDATCAR','MLIP'):
-            switched=owner.sequencetype!=owner.UNDEFINED_SEQUENCE
+        if self.playback_sequence(owner) is not None and owner.sequencetype not in (
+                owner.UNDEFINED_SEQUENCE, owner.RELAXATION_SEQUENCE, owner.MD_SEQUENCE):
+            switched=True
             owner.sequencetype=owner.UNDEFINED_SEQUENCE
         owner.setIndex(index)
         if switched:self.createMenuItems()
@@ -981,10 +957,11 @@ class StructureWindowControlApplet(Applet,p4vasp.Selection.SelectionListener):
     def on_play_clicked_handler(self,w):
         if getattr(self,'play_flag',0):self.on_stop_clicked_handler(w)
         owner=self.getSWinApplet()
-        if owner.system is not None and owner.system.PROGRAM in ('XDATCAR','MLIP'):
-            if owner.sequencetype!=owner.UNDEFINED_SEQUENCE or owner.index>=len(owner.system.STRUCTURE_SEQUENCE_L)-1:
+        sequence = self.playback_sequence(owner)
+        if sequence is not None:
+            if owner.sequencetype not in (owner.UNDEFINED_SEQUENCE, owner.RELAXATION_SEQUENCE,
+                                          owner.MD_SEQUENCE) or owner.index >= len(sequence)-1:
                 self.setSeqIndex(0)
-        index=self.getSWinApplet().index
         self.play_flag=1
         self.play_id=gobject.timeout_add(200,self.play_callback)
 

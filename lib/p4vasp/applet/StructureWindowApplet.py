@@ -92,7 +92,7 @@ class StructureWindowApplet(Applet,p4vasp.Selection.SelectionListener):
                 if x.PROGRAM in ('XDATCAR','MLIP'):
                     self.sequencetype=self.UNDEFINED_SEQUENCE
                     self.index=0
-                elif self.system is not None and self.system.PROGRAM in ('XDATCAR','MLIP'):
+                elif self.sequencetype in (self.UNDEFINED_SEQUENCE, self.RELAXATION_SEQUENCE, self.MD_SEQUENCE):
                     self.sequencetype=self.INITIAL_SEQUENCE
                     self.index=0
             self.system=x

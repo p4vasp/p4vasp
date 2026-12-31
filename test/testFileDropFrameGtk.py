@@ -57,6 +57,9 @@ with tempfile.TemporaryDirectory() as directory:
     source = ROOT / "p4v.py"
     namespace = {"__name__": "file_drop_regression"}
     exec(compile(source.read_text().split("\nschedule(init())")[0], str(source), "exec"), namespace)
+    if os.environ.get('GDK_BACKEND') == 'broadway':
+        # This test uses the GTK/Cairo model, without an X display for FLTK.
+        namespace["Frame"].init3d = lambda self: None
     namespace["schedule"](namespace["init"]())
     pump(1.5)
     frame = getAppletFrame()
@@ -98,7 +101,7 @@ with tempfile.TemporaryDirectory() as directory:
     assert len(systemlist()) == 6
     assert getCurrentSystemPM().INITIAL_STRUCTURE.comment.strip() == "image1"
 
-    # A calculation folder opens like `p4v` started inside it: DOSCAR gives a
+    # A calculation folder lists its structures first. DOSCAR gives a
     # DOSCAR system whose structure comes from POSCAR; vasprun.xml wins.
     from dos_projected_fixtures import projected_calculation
     from p4vasp.SystemPM import DoscarSystemPM, XMLSystemPM
@@ -106,9 +109,10 @@ with tempfile.TemporaryDirectory() as directory:
     poscar(dos_folder / "CONTCAR", "relaxed FeNi")
     xml_folder = projected_calculation(top / "xml calc", xml=True)
     assert frame.openDroppedPaths([str(xml_folder), str(dos_folder)]) == [
-        str(xml_folder / "vasprun.xml"), str(dos_folder / "DOSCAR")]
+        str(xml_folder / "POSCAR"), str(xml_folder / "vasprun.xml"),
+        str(dos_folder / "CONTCAR"), str(dos_folder / "POSCAR"), str(dos_folder / "DOSCAR")]
     pump(0.8)
-    assert len(systemlist()) == 8
+    assert len(systemlist()) == 11
     xml_system = [s for s in systemlist() if isinstance(s, XMLSystemPM)]
     assert len(xml_system) == 1
     current = getCurrentSystemPM()
@@ -136,6 +140,64 @@ with tempfile.TemporaryDirectory() as directory:
     assert frame.embedded_applet is frame.model_owner
     assert getCurrentSystemPM().INITIAL_STRUCTURE.comment.strip() == "Show drop"
     assert len(systemlist()) == before_drop + 1
+
+    # A Windows-style CRLF XML in a Unicode folder. Select the actual menu
+    # and playback widgets, including after switching between sibling files.
+    job = projected_calculation(top / '计算 job', xml=True)
+    xml = job/'vasprun.xml'
+    text = xml.read_text()
+    cell = text.split('<structure name="initialpos">')[1].split('</structure>')[0]
+    steps = ''.join('<calculation><structure>'+cell.replace('<v>0 0 0</v>', f'<v>{x} 0 0</v>')+
+                    '</structure></calculation>' for x in (0, .1, .2))
+    xml.write_bytes((text.split('<calculation>')[0]+steps+'</modeling>').replace('><', '>\r\n<').encode())
+    (job/'CONTCAR').write_bytes((job/'POSCAR').read_bytes())
+    (job/'XDATCAR').write_text((job/'POSCAR').read_text().split('Direct')[0]+
+        ''.join(f'Direct configuration= {i+1}\n{x} 0 0\n.5 .5 .5\n' for i,x in enumerate((0,.1,.2))))
+    before = len(systemlist())
+    for _ in range(2):
+        clipboard.set_text(job.as_uri(), -1)
+        data = clipboard.wait_for_contents(Gdk.Atom.intern('UTF8_STRING', False))
+        window.emit('drag-data-received', Gdk.DragContext(), 0, 0, data, 2, 0)
+        pump(.6)
+        assert len(systemlist()) == before + 4, labels(panel)
+        assert isinstance(getCurrentSystemPM(), XMLSystemPM)
+    for name in ('POSCAR', 'CONTCAR', 'XDATCAR', 'vasprun.xml'):
+        assert str(Path(job.name)/name) in labels(panel), labels(panel)
+    buttons['StructureWindowControlApplet'].emit('clicked')
+    pump(.5)
+    owner = frame.model_owner
+    control = frame.embedded_applet
+    get = control.xml.get_widget
+    menu = get('structuremenu')
+    choices = [r[0] for r in menu.get_model()]
+    assert 'vasprun.xml' in choices
+    menu.set_active(choices.index('vasprun.xml'))
+    assert owner.sequencetype == owner.UNDEFINED_SEQUENCE
+    menu.set_active(0)
+    assert owner.sequencetype == owner.INITIAL_SEQUENCE
+    get('play').clicked()
+    deadline = time.monotonic() + 2
+    while owner.index == 0 and time.monotonic() < deadline:
+        pump(.02)
+    get('stop').clicked()
+    assert owner.index == 1 and abs(owner.swin.structure[0][0]-.1) < 1e-6, owner.index
+    get('seq_last').clicked()
+    assert owner.index == 2
+    get('play').clicked()
+    assert owner.index == 0
+    pump(.75)
+    assert owner.index == 2 and not control.play_flag
+    menu.set_active(0)
+    get('seq_forward').clicked()
+    assert owner.index == 1
+    for name in ('POSCAR', 'XDATCAR', 'CONTCAR', 'vasprun.xml'):
+        panel.listbox.select_row(panel.rows[labels(panel).index(str(Path(job.name)/name))])
+        pump(.25)
+        assert owner.swin.structure is not None
+        if name in ('XDATCAR', 'vasprun.xml'):
+            get('seq_last').clicked()
+            assert owner.index == 2, name
+    print('PASS folder structures, duplicate drop and Control XML/XDATCAR playback')
 
     shot = os.environ.get("P4VASP_FILE_DROP_SHOT")
     if shot:

@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.35.1] - 2026-12-31
+
+- Dropping a calculation folder now lists its structure files individually and keeps vasprun.xml active when available. Control lists all structure choices and plays multi-step XML trajectories directly.
+- 拖入计算目录后，左侧分别列出结构文件，优先选中 vasprun.xml。Control 补全结构选项，可直接播放 XML 中的多步优化轨迹。
+
 ## [1.35.0] - 2026-12-31
 
 - Tips › Website now lists the p4vasp homepage and GitHub repository above the tutorial sites, with tighter row spacing.

@@ -44,30 +44,36 @@ def _ase_suffixes():
     return tuple(FORMATS)
 
 
-def folder_target(folder):
-    """The single path to open for a calculation folder, or None.
-
-    Same as running p4v without arguments in that folder: vasprun.xml, else
-    DOSCAR (structure from POSCAR/CONTCAR, DOS from DOSCAR when DOS is opened).
-    Folders without either still open their structure: POSCAR folder (with
-    INCAR/CONTCAR) > CONTCAR > XDATCAR.
-    """
-    names = {name.upper(): name for name in os.listdir(folder)}
-    for name in ('VASPRUN.XML', 'DOSCAR'):
-        if name in names and os.path.isfile(os.path.join(folder, names[name])):
-            return os.path.join(folder, names[name])
-    if 'POSCAR' in names and os.path.isfile(os.path.join(folder, names['POSCAR'])):
-        return folder
-    for name in ('CONTCAR', 'XDATCAR'):
-        if name in names and os.path.isfile(os.path.join(folder, names[name])):
-            return os.path.join(folder, names[name])
+def folder_target(folder, *, names=None):
+    """Preferred result, keeping the directory form for POSCAR-only NEB images."""
+    entries = {name.upper(): name for name in (os.listdir(folder) if names is None else names)}
+    for name in ('VASPRUN.XML', 'DOSCAR', 'POSCAR', 'CONTCAR', 'XDATCAR'):
+        if name not in entries:
+            continue
+        path = os.path.join(folder, entries[name])
+        if os.path.isfile(path) and os.path.getsize(path):
+            return folder if name == 'POSCAR' and names is None else path
     return None
+
+
+def calculation_targets(folder, entries, primary):
+    """Open sibling structures before activating the preferred analysis file."""
+    suffixes = STRUCTURE_SUFFIXES + _ase_suffixes()
+    targets = []
+    for name in entries:
+        if name.startswith('.') or not (name.upper() in ('POSCAR', 'CONTCAR', 'XDATCAR')
+                                       or name.lower().endswith(suffixes)):
+            continue
+        path = os.path.join(folder, name)
+        if path != primary and os.path.isfile(path) and os.path.getsize(path):
+            targets.append(path)
+    return targets + [primary]
 
 
 def resolve(path):
     """Paths to open for one dropped item, and a message if nothing applies.
 
-    A file is opened as it is. A calculation folder opens its best file. A
+    A file is opened as it is. A calculation folder also opens sibling structures. A
     folder of calculations (e.g. NEB 00..07) opens each direct subfolder that
     is a calculation, then any loose structure files, in name order.
     """
@@ -77,10 +83,10 @@ def resolve(path):
     if not os.path.isdir(path):
         return [], 'Not found: %s' % path
     try:
-        target = folder_target(path)
-        if target is not None:
-            return [target], None
         entries = sorted(os.listdir(path))
+        target = folder_target(path, names=entries)
+        if target is not None:
+            return calculation_targets(path, entries, target), None
     except OSError as error:
         return [], 'Cannot read %s: %s' % (path, error)
     suffixes = _ase_suffixes() + STRUCTURE_SUFFIXES

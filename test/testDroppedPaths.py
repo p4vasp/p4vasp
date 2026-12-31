@@ -47,13 +47,15 @@ class DroppedPathsTest(unittest.TestCase):
         self.make('calc/XDATCAR')
         self.assertEqual(resolve(calc)[0], [str(calc / 'XDATCAR')])
         self.make('calc/CONTCAR')
-        self.assertEqual(resolve(calc)[0], [str(calc / 'CONTCAR')])
         self.make('calc/POSCAR')
-        self.assertEqual(resolve(calc)[0], [str(calc)])
         self.make('calc/DOSCAR')
-        self.assertEqual(resolve(calc)[0], [str(calc / 'DOSCAR')])
+        self.make('calc/vasprun.xml', '')
+        self.make('calc/slab.vasp')
+        self.make('calc/POTCAR')
+        siblings = [str(calc / n) for n in ('CONTCAR', 'POSCAR', 'XDATCAR', 'slab.vasp')]
+        self.assertEqual(resolve(calc)[0], siblings + [str(calc / 'DOSCAR')])
         self.make('calc/vasprun.xml', '<modeling/>')
-        self.assertEqual(resolve(calc)[0], [str(calc / 'vasprun.xml')])
+        self.assertEqual(resolve(calc)[0], siblings + [str(calc / 'vasprun.xml')])
 
     def test_folder_of_calculations_and_loose_files(self):
         for i in range(3):

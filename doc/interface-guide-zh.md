@@ -209,7 +209,9 @@ p4v wave WAVECAR --band 5 --gamma-half z -o gamma.xsf
 
 只有 POSCAR 时，通常只有结构信息，不会因此获得 DOS、能带或完整轨迹。较大的计算结果可能需要解析时间。
 
-也可以从 Finder／资源管理器把文件或文件夹直接拖到主窗口。文件按 Open 的方式打开；计算文件夹与在该目录启动 `p4v` 相同（vasprun.xml，否则 DOSCAR，结构取 POSCAR／CONTCAR），再依次为 POSCAR、CONTCAR、XDATCAR；含多个计算的文件夹（如 NEB 的 00…NN）逐个打开子文件夹。可一次拖入多个，均加入 Structures 列表；已打开的只切换不重复。
+也可以从 Finder／资源管理器把文件或文件夹直接拖到主窗口。文件按 Open 的方式打开；直接拖入单个计算目录时，Structures 分别列出 POSCAR、CONTCAR、XDATCAR 和支持的结构文件，优先选中非空的 vasprun.xml，其次为 DOSCAR、POSCAR、CONTCAR、XDATCAR。含多个计算的文件夹（如 NEB 的 00…NN）逐个打开子文件夹。可一次拖入多个，均加入 Structures 列表；已打开的只切换不重复。
+
+选中 **vasprun.xml** 后，打开 **Control**，点击播放即可查看多个离子步的结构变化。也可在 **Structure step** 中选择 **vasprun.xml**，使用前后步按钮逐帧查看。停在最后一步时再次播放会从头开始。若 XML 只记录了一步，可在左侧选择另有多帧数据的 **XDATCAR**。
 
 ### DOS与能带文件的打开和切换
 

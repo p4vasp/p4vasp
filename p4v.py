@@ -653,6 +653,8 @@ class Frame(SystemListListener):
     def openDroppedPaths(self,paths):
         """Open files/folders dropped on the main window, like File > Open."""
         from p4vasp.dropped_paths import resolve,same_path
+        from p4vasp.gtk3.system_list import system_path
+        from p4vasp.SystemPM import OldSystemPM
         opened=[]
         for dropped in paths:
             targets,problem=resolve(dropped)
@@ -664,7 +666,10 @@ class Frame(SystemListListener):
                 existing=None
                 for s in systemlist():
                     try:
-                        if s.URL and same_path(s.URL,target):
+                        source = system_path(s)
+                        if isinstance(s, OldSystemPM) and source and os.path.basename(target).upper() == 'POSCAR':
+                            source = os.path.join(source, 'POSCAR')
+                        if source and same_path(source,target):
                             existing=s
                             break
                     except Exception:
