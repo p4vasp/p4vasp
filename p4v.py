@@ -998,7 +998,8 @@ class Frame(SystemListListener):
         content=xml.get_widget("vbox1")
         if row is None or content is None:
             return
-        self.system_list_panel=SystemListPanel(lambda system:systemlist().activate(system))
+        self.system_list_panel=SystemListPanel(systemlist().activate,
+                                               lambda path: self.openDroppedPaths([path]))
         paned=gtk.Paned(orientation=gtk.Orientation.HORIZONTAL)
         row.remove(content)
         paned.pack1(self.system_list_panel.widget,False,False)

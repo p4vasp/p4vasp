@@ -32,6 +32,9 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.35.1] - 2026-12-31
 
+- Structures groups job files under their folder. Opening vasprun.xml directly also lists available POSCAR, CONTCAR and XDATCAR files for one-click loading.
+- 左侧 Structures 按计算目录分组。单独打开 vasprun.xml 时也会列出同目录下非空的 POSCAR、CONTCAR 和 XDATCAR，点击即可加载。
+
 - Dropping a calculation folder now lists its structure files individually and keeps vasprun.xml active when available. Control lists all structure choices and plays multi-step XML trajectories directly.
 - 拖入计算目录后，左侧分别列出结构文件，优先选中 vasprun.xml。Control 补全结构选项，可直接播放 XML 中的多步优化轨迹。
 

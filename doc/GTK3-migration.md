@@ -1297,6 +1297,10 @@ structure path because POSCAR and CONTCAR share their directory URL.
 A folder of calculations (NEB `00…NN`) opens each direct
 subfolder and loose structure files (at most 64 subfolders). Open items are
 activated rather than duplicated; unreadable items report an error.
+gtk3/system_list.py groups standard VASP filenames under a directory header.
+For a direct vasprun.xml open, sibling structure paths are selectable before
+loading. Frame.openDroppedPaths opens them on selection. testSystemListPanelGtk
+and testFileDropFrameGtk check stable selection and distinct folder groups.
 Control populates the complete swincontrol.glade structuremenu before syncing
 the GTK3 OptionMenu. Play and step navigation select STRUCTURE_SEQUENCE_L on
 multi-step XML systems, while Initial positions remains available for editing.

@@ -47,6 +47,8 @@ with tempfile.TemporaryDirectory() as directory:
     source = ROOT / "p4v.py"
     namespace = {"__name__": "system_list_regression"}
     exec(compile(source.read_text().split("\nschedule(init())")[0], str(source), "exec"), namespace)
+    if os.environ.get("GDK_BACKEND") == "broadway":
+        namespace["Frame"].init3d = lambda self: None
     namespace["schedule"](namespace["init"]())
     pump(1.5)
     frame = getAppletFrame()

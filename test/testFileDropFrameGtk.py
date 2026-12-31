@@ -161,8 +161,11 @@ with tempfile.TemporaryDirectory() as directory:
         pump(.6)
         assert len(systemlist()) == before + 4, labels(panel)
         assert isinstance(getCurrentSystemPM(), XMLSystemPM)
-    for name in ('POSCAR', 'CONTCAR', 'XDATCAR', 'vasprun.xml'):
-        assert str(Path(job.name)/name) in labels(panel), labels(panel)
+    def job_rows():
+        return [r for r in panel.rows if r.job_folder == str(job)]
+    assert [r.get_child().get_text() for r in job_rows()] == ['POSCAR', 'CONTCAR', 'XDATCAR', 'vasprun.xml']
+    assert job_rows()[0].get_header().get_text() == str(job)
+    assert all(r.get_mapped() and not r.get_child().get_layout().is_ellipsized() for r in job_rows())
     buttons['StructureWindowControlApplet'].emit('clicked')
     pump(.5)
     owner = frame.model_owner
@@ -191,13 +194,30 @@ with tempfile.TemporaryDirectory() as directory:
     get('seq_forward').clicked()
     assert owner.index == 1
     for name in ('POSCAR', 'XDATCAR', 'CONTCAR', 'vasprun.xml'):
-        panel.listbox.select_row(panel.rows[labels(panel).index(str(Path(job.name)/name))])
+        panel.listbox.select_row(next(r for r in job_rows() if r.get_child().get_text() == name))
         pump(.25)
         assert owner.swin.structure is not None
         if name in ('XDATCAR', 'vasprun.xml'):
             get('seq_last').clicked()
             assert owner.index == 2, name
     print('PASS folder structures, duplicate drop and Control XML/XDATCAR playback')
+
+    # Direct XML opens offer the same three choices, loaded only on selection.
+    import shutil
+    job = Path(shutil.copytree(job, top/'another calculation with a long name'))
+    before = len(systemlist())
+    frame.openDroppedPaths([str(job/'vasprun.xml')])
+    pump(.4)
+    assert len(systemlist()) == before+1
+    assert [r.get_child().get_text() for r in job_rows()] == ['POSCAR', 'CONTCAR', 'XDATCAR', 'vasprun.xml']
+    for i, name in enumerate(('POSCAR', 'CONTCAR', 'XDATCAR')):
+        panel.listbox.select_row(job_rows()[i])
+        pump(.3)
+        assert len(systemlist()) == before+i+2
+        assert panel.listbox.get_selected_row() == job_rows()[i]
+        assert job_rows()[i].get_child().get_text() == name
+        assert len(job_rows()) == 4
+    print('PASS direct XML sibling rows and click-to-load')
 
     shot = os.environ.get("P4VASP_FILE_DROP_SHOT")
     if shot:

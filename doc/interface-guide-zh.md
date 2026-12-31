@@ -211,6 +211,8 @@ p4v wave WAVECAR --band 5 --gamma-half z -o gamma.xsf
 
 也可以从 Finder／资源管理器把文件或文件夹直接拖到主窗口。文件按 Open 的方式打开；直接拖入单个计算目录时，Structures 分别列出 POSCAR、CONTCAR、XDATCAR 和支持的结构文件，优先选中非空的 vasprun.xml，其次为 DOSCAR、POSCAR、CONTCAR、XDATCAR。含多个计算的文件夹（如 NEB 的 00…NN）逐个打开子文件夹。可一次拖入多个，均加入 Structures 列表；已打开的只切换不重复。
 
+左侧 **Structures** 以计算目录为标题，按 **POSCAR → CONTCAR → XDATCAR → vasprun.xml** 排列已有文件。即使只打开 vasprun.xml，左侧也会列出同目录下非空的三个结构文件，点击相应文件名即可加载。将鼠标停在目录标题上可查看完整路径。
+
 选中 **vasprun.xml** 后，打开 **Control**，点击播放即可查看多个离子步的结构变化。也可在 **Structure step** 中选择 **vasprun.xml**，使用前后步按钮逐帧查看。停在最后一步时再次播放会从头开始。若 XML 只记录了一步，可在左侧选择另有多帧数据的 **XDATCAR**。
 
 ### DOS与能带文件的打开和切换
