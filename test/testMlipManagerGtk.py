@@ -6,7 +6,7 @@ import tempfile
 import time
 from unittest.mock import patch
 
-from p4vasp.gtk3 import Gtk
+from p4vasp.gtk3 import Gtk, theme
 from p4vasp.gtk3.relax import RelaxPage
 from p4vasp.gtk3.mlip_folder import InstallForm
 from p4vasp import mlip_manager as setup
@@ -27,6 +27,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         patch.dict(os.environ, P4VASP_FAIRCHEM_PYTHON='', P4VASP_DEEPMD_PYTHON=''), \
         patch('p4vasp.mlip_launcher.venv_python', return_value=None), \
         patch.object(setup, 'bootstrap_python', return_value='/trusted/python312'):
+    theme.apply()
     host = Gtk.OffscreenWindow()
     host.set_size_request(960, 770)
     page = RelaxPage()
@@ -35,7 +36,10 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     page.model.set_active_id('uma-s-1p1')
     m = page.manager
     assert m.base_python == '/trusted/python312'
-    m.set_expanded(True)
+    assert m.get_expanded()
+    assert m.state_label.get_text() == 'Not Installed'
+    assert m.state_label.get_style_context().has_class('mlip-missing')
+    assert m.install.get_style_context().has_class('mlip-install')
     pump(lambda: m.check.get_mapped())
     end = time.monotonic() + .3
     pump(lambda: time.monotonic() > end)
@@ -52,12 +56,17 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     setup._save('python.fairchem', sys.executable)
     m.refresh()
     assert m.install.get_label() == 'Update' and not m.install.get_sensitive()
+    assert m.state_label.get_text() == 'Environment found'
+    assert not m.state_label.get_style_context().has_class('mlip-missing')
+    assert not m.install.get_style_context().has_class('mlip-install')
     def check_result(result):
         with patch.object(setup.Operation, 'check', return_value=result) as check:
             m.check.clicked()
             assert not page.build_button.get_sensitive()
             pump(lambda: not m.job)
             check.assert_called_once_with('fairchem', sys.executable)
+    check_result(dict(installed=False, update=None, message='Missing package'))
+    assert m.state_label.get_text() == 'Not Installed' and m.install.get_sensitive()
     check_result(dict(installed=True, update='2.0.0', message='Update available'))
     assert m.install.get_sensitive() and m.install.get_label() == 'Update'
     host.show_all()

@@ -32,6 +32,9 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.36.0] - 2026-12-31
 
+- MLIP opens Model Manager for missing environments and highlights Not Installed in bold red with a green Install button.
+- MLIP 在缺少模型环境时自动展开模型管理器，用红色粗体显示未安装，并将可用的安装按钮标为绿色。
+
 - AI chat answers Windows MACE setup questions and the missing Python error locally. Use `/help mace-windows` for the steps.
 - AI chat 可离线解答 Windows 版 MACE 安装问题及缺少 Python 环境的报错。输入 `/help mace-windows` 查看步骤。
 - Analysis › DOS + bands prefers the current job's DOSCAR. The Source selector switches the plot, local DOS and pymatgen analysis to vasprun.xml when both files exist. Band eigenvalues still come from XML.

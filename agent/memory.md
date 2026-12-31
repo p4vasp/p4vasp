@@ -1,5 +1,7 @@
 # p4vasp maintenance memory
 
+2026-12-31 • [MLIP install visibility](update_history/update_2026_12_31.md#mlip-install-visibility) · Pending 1.36.0. Missing backend opens Model Manager with red status and green Install. WSL offscreen light/dark previews and manager checks passed. Windows unverified. No push or build authorized.
+
 2026-12-31 • [Windows MACE help](update_history/update_2026_12_31.md#windows-mace-help) · Pending 1.36.0 includes local AI chat question/error routing and /help mace-windows in English and both Chinese catalogs. WSL offscreen chat passed. Native install untested. No push or build authorized.
 
 2026-12-31 • [DOS source](update_history/update_2026_12_31.md#dos-source) · Local 1.36.0 includes pending 1.35.1 fixes. Analysis defaults to same-job DOSCAR, with XML fallback and Source selector. WSL Broadway plotting, source changes, pymatgen and combined-band checks passed. Windows and macOS unverified. No push or build authorized.

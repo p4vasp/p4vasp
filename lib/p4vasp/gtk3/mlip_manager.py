@@ -5,7 +5,7 @@ import threading
 from p4vasp import mlip_manager as manager
 from p4vasp.gtk3 import Gtk, GLib
 from p4vasp.gtk3.file_dialogs import error_label
-from p4vasp.i18n import tr
+from p4vasp.i18n import active, tr
 from p4vasp.mlip_launcher import backend_of, find_python, ENVIRONMENTS
 from p4vasp.mlip_models import CHECKPOINTS
 
@@ -34,6 +34,12 @@ class ModelManager(Gtk.Expander):
     def __init__(self, page):
         super().__init__()
         self.page = page
+        self.backend = None
+        self.heading = Gtk.Label()
+        self.state_label = Gtk.Label()
+        header = line(self.heading, self.state_label)
+        self.set_label_widget(header)
+        header.show_all()
         self.job = None
         self.connect('notify::expanded', self.on_expand)
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -84,6 +90,7 @@ class ModelManager(Gtk.Expander):
     def refresh(self):
         self.token.set_text('')
         self.model = self.page.model.get_active_id()
+        previous_backend = self.backend
         self.backend = backend_of(self.model)
         if self.backend == 'emt':
             self.page.install_model.hide()
@@ -102,8 +109,19 @@ class ModelManager(Gtk.Expander):
         self.path.set_text(python or '')
         self.path.set_tooltip_text(python)
         self.current.show()
-        state = tr('Environment found') if python else tr('Not installed')
-        self.set_label(tr('Model Manager') + ' · ' + self.backend + ' · ' + state)
+        self.heading.set_text(tr('Model Manager') + ' · ' + self.backend + ' ·')
+        state_style = self.state_label.get_style_context()
+        install_style = self.install.get_style_context()
+        if installed:
+            self.state_label.set_text(tr('Environment found'))
+            state_style.remove_class('mlip-missing')
+            install_style.remove_class('mlip-install')
+        else:
+            self.state_label.set_text(tr('Not installed') if active() else 'Not Installed')
+            state_style.add_class('mlip-missing')
+            install_style.add_class('mlip-install')
+            if previous_backend != self.backend:
+                self.set_expanded(True)
         self.status.set_text(self.override if overridden else result.get('message',
             tr('Click Check to detect the environment and check for updates.')))
         self.files.set_visible(self.model in CHECKPOINTS)

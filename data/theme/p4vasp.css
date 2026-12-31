@@ -135,3 +135,16 @@ label.analysis-status.missing { color: @p4v_text_soft; }
 
 /* Help page (sidebar Help) */
 grid.help-table button { padding: 0 6px; min-height: 0; }
+
+/* MLIP setup */
+label.mlip-missing { color: @p4v_missing; font-weight: bold; }
+button.mlip-install:not(:disabled) {
+    background-image: none;
+    background-color: #187440;
+    border-color: #105631;
+    color: white;
+    text-shadow: none;
+}
+button.mlip-install:not(:disabled) label { color: white; font-weight: bold; }
+button.mlip-install:not(:disabled):hover { background-color: #126336; }
+button.mlip-install:not(:disabled):active { background-color: #0c512c; }
