@@ -1,9 +1,10 @@
 """Desktop save panels and compact fallback file and folder browsers."""
 from pathlib import Path
+import os
 
 from p4vasp.gtk3 import Gtk, Gdk
 from p4vasp.i18n import tr
-from gi.repository import Pango
+from gi.repository import GObject, Pango
 
 
 def workarea(parent):
@@ -36,10 +37,29 @@ def error_label():
     return label
 
 
+def hidden_toggle():
+    return Gtk.CheckButton(label=tr('Show hidden files and folders'))
+
+
+def add_hidden_toggle(chooser):
+    """Use the chooser property so Ctrl+H and the context menu stay in sync."""
+    row = Gtk.Box(spacing=8)
+    toggle = hidden_toggle()
+    row.pack_start(toggle, False, False, 0)
+    row.show_all()
+    chooser.set_extra_widget(row)
+    toggle.bind_property('active', chooser, 'show-hidden',
+                         GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE)
+    # GTK can restore the last chooser's setting while mapping the dialog.
+    if isinstance(chooser, Gtk.Widget):
+        chooser.connect_after('map', lambda dialog: dialog.set_show_hidden(False))
+    return row
+
+
 class FolderDialog:
-    def __init__(self, parent, directory):
-        self.dialog = Gtk.Dialog(title='Choose export folder', transient_for=parent,
-                                 modal=True, use_header_bar=False)
+    def __init__(self, parent, directory, *, dialog=None):
+        self.dialog = dialog or Gtk.Dialog(
+            title='Choose export folder', transient_for=parent, modal=True, use_header_bar=False)
         self.dialog.add_buttons('Cancel', Gtk.ResponseType.CANCEL, 'Select folder', Gtk.ResponseType.OK)
         fit_dialog(self.dialog, parent, 540, 360)
         box = self.dialog.get_content_area()
@@ -85,6 +105,9 @@ class FolderDialog:
         scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         scroll.add(self.tree)
         box.pack_start(scroll, True, True, 0)
+        self.show_hidden = hidden_toggle()
+        self.show_hidden.connect('toggled', self.refresh_visibility)
+        box.pack_start(self.show_hidden, False, False, 0)
         self.error = error_label()
         box.pack_start(self.error, False, False, 0)
         self.current = Path.cwd()
@@ -93,6 +116,31 @@ class FolderDialog:
         self.location.connect('activate', lambda *_: self.navigate(self.location.get_text()))
         self.tree.connect('row-activated', lambda view, path, column: self.navigate(self.model[path][1]))
         self.navigate(directory)
+
+    def entries(self, path):
+        show = self.show_hidden.get_active()
+        return (p for p in path.iterdir() if show or not p.name.startswith('.'))
+
+    def refresh_visibility(self, *_):
+        selection = self.tree.get_selection()
+        model, it = selection.get_selected()
+        selected = model[it][1] if it is not None else None
+        location = self.location.get_text()
+        filename = getattr(self, 'filename', None)
+        name = filename.get_text() if filename is not None else ''
+        if not self.navigate(self.current):
+            return
+        self.location.set_text(location)
+        if selected:
+            for row in self.model:
+                if row[1] == selected:
+                    selection.select_iter(row.iter)
+                    break
+            else:
+                if not getattr(self, 'saving', True) and name == Path(selected).name:
+                    name = ''
+        if filename is not None:
+            filename.set_text(name)
 
     def toggle_folder(self, button):
         active = button.get_active()
@@ -118,7 +166,7 @@ class FolderDialog:
     def navigate(self, directory):
         try:
             path = Path(directory).expanduser().absolute()
-            folders = sorted((p for p in path.iterdir() if p.is_dir()), key=lambda p: p.name.casefold())
+            folders = sorted((p for p in self.entries(path) if p.is_dir()), key=lambda p: p.name.casefold())
         except (OSError, ValueError) as exc:
             self.error.set_text('Could not open folder: '+str(exc))
             return False
@@ -173,10 +221,10 @@ class CompactFileDialog(FolderDialog):
     Only model exports opt into file management and confirm replacement in the writer.
     Short entry requests and an expanding scroll area keep actions on screen.
     """
-    def __init__(self, parent, directory, title, save_name=None, *, manage_files=False):
+    def __init__(self, parent, directory, title, save_name=None, *, manage_files=False, dialog=None):
         self.manage_files = manage_files and save_name is not None
         self.saving=save_name is not None
-        super().__init__(parent,directory)
+        super().__init__(parent,directory,dialog=dialog)
         self.dialog.set_title(title)
         self.dialog.get_widget_for_response(Gtk.ResponseType.OK).set_label('Save' if self.saving else 'Open')
         self.dialog.set_default_response(Gtk.ResponseType.OK)
@@ -204,9 +252,9 @@ class CompactFileDialog(FolderDialog):
             if path.is_file() and hasattr(self,'filename'):
                 self.navigate(path.parent)
                 self.filename.set_text(path.name)
-                self.dialog.response(Gtk.ResponseType.OK)
+                self.dialog.get_widget_for_response(Gtk.ResponseType.OK).clicked()
                 return True
-            children = [(child, child.is_dir()) for child in path.iterdir()]
+            children = [(child, child.is_dir()) for child in self.entries(path)]
             children.sort(key=lambda item: (not item[1], item[0].name.casefold()))
         except (OSError,ValueError) as error:
             self.error.set_text('Could not open folder: '+str(error))
@@ -367,19 +415,24 @@ class PngSaveDialog:
             self.dialog.destroy()
 
 
-def use_native_save():
+def use_native_save(*, folder=False):
     """Shift-click keeps the compact file manager available for model deletion."""
+    if folder and os.name == 'nt':
+        # GIO on Windows does not flag names starting with a dot as hidden.
+        return False
     event = Gtk.get_current_event()
     return (hasattr(Gtk, 'FileChooserNative') and
             not (event and getattr(event, 'state', 0) & Gdk.ModifierType.SHIFT_MASK))
 
 
 def native_save_dialog(parent, directory, title, name=None, *, overwrite=False):
-    """Keep the chooser free of custom widgets so GTK can delegate to the OS."""
+    """Keep native save panels for files. Folder pickers also offer visibility control."""
     action = Gtk.FileChooserAction.SELECT_FOLDER if name is None else Gtk.FileChooserAction.SAVE
     dialog = Gtk.FileChooserNative.new(tr(title), parent, action, None, None)
     dialog.set_modal(True)
     dialog.set_local_only(True)
+    if name is None:
+        add_hidden_toggle(dialog)
     dialog.set_create_folders(True)
     dialog.set_do_overwrite_confirmation(overwrite)
     folder = Path(directory or Path.cwd()).expanduser().absolute()
@@ -393,8 +446,10 @@ def native_save_dialog(parent, directory, title, name=None, *, overwrite=False):
 
 def choose_output_folder(parent, directory, title):
     """The selected folder itself is the destination, including a newly created one."""
-    if not use_native_save():
-        return FolderDialog(parent, directory or Path.cwd()).run()
+    if not use_native_save(folder=True):
+        browser = FolderDialog(parent, directory or Path.cwd())
+        browser.dialog.set_title(tr(title))
+        return browser.run()
     dialog = native_save_dialog(parent, directory, title)
     try:
         if dialog.run() == Gtk.ResponseType.ACCEPT:

@@ -5,8 +5,8 @@ import tempfile
 import time
 import unittest
 
-from p4vasp.gtk3 import Gtk
-from p4vasp.gtk3.file_dialogs import CompactFileDialog
+from p4vasp.gtk3 import Gtk, CompactSelection
+from p4vasp.gtk3.file_dialogs import CompactFileDialog, FolderDialog
 from p4vasp.util import loadGlade
 from gi.repository import Pango
 
@@ -43,6 +43,8 @@ class FileRows(unittest.TestCase):
         for name in ('DOSCAR', 'INCAR', 'POSCAR', 'vasprun.xml', 'Zn2', 'Zn10'):
             (self.root/name).touch()
         (self.root/'Relaxation'/'CONTCAR').touch()
+        (self.root/'.job').mkdir()
+        (self.root/'.config').touch()
 
     def check_styles(self, tree):
         column = tree.get_column(0)
@@ -61,6 +63,9 @@ class FileRows(unittest.TestCase):
         xml = loadGlade('frame.glade', 'load_system_fileselection')
         chooser = xml.get_widget('load_system_fileselection')
         self.addCleanup(chooser.destroy)
+        if isinstance(chooser, CompactSelection):
+            self.check_compact_selection(chooser)
+            return
         self.assertEqual(chooser.get_action(), Gtk.FileChooserAction.OPEN)
         self.assertFalse(chooser.get_visible())
         self.assertIs(chooser.ok_button, xml.get_widget('ok_button1'))
@@ -73,6 +78,13 @@ class FileRows(unittest.TestCase):
                          and x.get_model().__gtype__.name == 'GtkFileSystemModel'), None)
 
         wait_for(lambda: tree() is not None and len(tree().get_model()) == 9)
+        toggle, = chooser.get_extra_widget().get_children()
+        self.assertTrue(toggle.get_visible())
+        self.assertFalse(toggle.get_active())
+        toggle.clicked()
+        wait_for(lambda: {'.job', '.config'} <= {r[0] for r in tree().get_model()})
+        chooser.set_show_hidden(False)
+        wait_for(lambda: not toggle.get_active() and len(tree().get_model()) == 9)
         view = tree()
         model = view.get_model()
         model.set_sort_column_id(0, Gtk.SortType.ASCENDING)
@@ -91,6 +103,48 @@ class FileRows(unittest.TestCase):
         model = view.get_model()
         column.cell_set_cell_data(model, model.get_iter_first(), False, False)
         self.assertEqual(column.get_cells()[1].props.weight, Pango.Weight.NORMAL)
+
+    def test_windows_selection(self):
+        chooser = CompactSelection('Load system')
+        self.addCleanup(chooser.destroy)
+        self.check_compact_selection(chooser)
+
+    def check_compact_selection(self, chooser):
+        opened = []
+        chooser.ok_button.connect('clicked', lambda *_: opened.append(chooser.get_filename()))
+        chooser.set_filename(str(self.root/'POSCAR'))
+        self.assertEqual(chooser.get_filename(), str(self.root/'POSCAR'))
+        self.assertEqual(len(chooser.browser.model), 9)
+        chooser.browser.show_hidden.clicked()
+        self.assertEqual(len(chooser.browser.model), 11)
+        chooser.ok_button.clicked()
+        self.assertEqual(opened, [str(self.root/'POSCAR')])
+        chooser.browser.navigate(self.root/'.config')
+        self.assertEqual(opened, [str(self.root/'POSCAR'), str(self.root/'.config')])
+        chooser.browser.filename.set_text('')
+        chooser.ok_button.clicked()
+        self.assertEqual(len(opened), 2)
+
+    def test_compact_visibility(self):
+        for dialog in (FolderDialog(None, self.root), CompactFileDialog(None, self.root, 'Open'),
+                       CompactFileDialog(None, self.root, 'Save', 'custom.xyz')):
+            self.addCleanup(dialog.dialog.destroy)
+            names = lambda: [r[0] for r in dialog.model]
+            self.assertFalse(dialog.show_hidden.get_active())
+            self.assertNotIn('.job', names())
+            self.assertNotIn('.config', names())
+            dialog.show_hidden.clicked()
+            self.assertIn('.job', names())
+            if isinstance(dialog, CompactFileDialog):
+                self.assertIn('.config', names())
+                if not dialog.saving:
+                    dialog.tree.get_selection().select_path(str(names().index('.config')))
+                    self.assertEqual(dialog.filename.get_text(), '.config')
+            dialog.show_hidden.clicked()
+            self.assertNotIn('.job', names())
+            self.assertNotIn('.config', names())
+            if isinstance(dialog, CompactFileDialog):
+                self.assertEqual(dialog.filename.get_text(), 'custom.xyz' if dialog.saving else '')
 
     def test_compact(self):
         dialog = CompactFileDialog(None, self.root, 'Open POSCAR')

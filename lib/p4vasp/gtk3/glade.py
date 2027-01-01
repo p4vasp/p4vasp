@@ -291,7 +291,7 @@ class XML:
     def _new_widget(self, class_name, elem, parent=None, internal_child=None):
         props = _properties(elem)
         widget_id = elem.attrib.get("id", "")
-        if isinstance(parent, gtk.FileSelection):
+        if isinstance(parent, (gtk.FileSelection, gtk.CompactSelection)):
             if internal_child == "ok_button":
                 return parent.ok_button
             if internal_child == "cancel_button":
@@ -307,6 +307,8 @@ class XML:
         if class_name == "GtkFileSelection":
             title = props.get("title", "")
             action = Gtk.FileChooserAction.SAVE if widget_id.startswith("save_") else Gtk.FileChooserAction.OPEN
+            if os.name == 'nt' and action == Gtk.FileChooserAction.OPEN and widget_id != 'exportdata_fileselection':
+                return gtk.CompactSelection(title)
             return gtk.FileSelection(title=title, action=action)
         if class_name in ("GtkVBox",):
             return Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -472,7 +474,7 @@ class XML:
         internal = child_elem.attrib.get("internal-child")
         packing_element = child_elem.find("packing")
         packing = _properties(packing_element if packing_element is not None else ET.Element("packing"))
-        if isinstance(parent, gtk.FileSelection):
+        if isinstance(parent, (gtk.FileSelection, gtk.CompactSelection)):
             return
         if isinstance(parent, gtk.Combo) and child is parent.entry:
             return

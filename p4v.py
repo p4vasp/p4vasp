@@ -752,7 +752,7 @@ class Frame(SystemListListener):
             row.pack_start(gtk.Gtk.Label(label="vasprun.xml"),False,False,0)
             row.pack_start(mark,False,False,0)
             row.show_all()
-            self.load_system_fileselection.set_extra_widget(row)
+            self.load_system_fileselection.extra_row.pack_end(row,False,False,0)
         self.load_system_fileselection.set_filename(self.last_system_path)
         self.load_system_fileselection.show()
     def show_save_system_fileselection(self,*arg, target=None):

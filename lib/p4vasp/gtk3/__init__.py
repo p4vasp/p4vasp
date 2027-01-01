@@ -246,6 +246,8 @@ class FileSelection(_Gtk.FileChooserDialog):
         if action == _Gtk.FileChooserAction.OPEN:
             from .file_rows import style_chooser
             style_chooser(self)
+        from .file_dialogs import add_hidden_toggle
+        self.extra_row = add_hidden_toggle(self)
         self._ok_clicked = False
         self.ok_button = self.add_button("_OK", RESPONSE_OK)
         self.cancel_button = self.add_button("_Cancel", RESPONSE_CANCEL)
@@ -263,6 +265,42 @@ class FileSelection(_Gtk.FileChooserDialog):
         if response_id in (RESPONSE_CANCEL, RESPONSE_OK):
             self._ok_clicked = False
             self.hide()
+
+
+class CompactSelection(_Gtk.Dialog):
+    """Glade open dialog on Windows, where GIO treats dot names as visible."""
+    def __init__(self, title):
+        from .file_dialogs import CompactFileDialog
+        super().__init__(title=title, use_header_bar=False)
+        self.browser = CompactFileDialog(None, os.getcwd(), title, dialog=self)
+        self.extra_row = self.browser.show_hidden.get_parent()
+        self.ok_button = self.get_widget_for_response(_Gtk.ResponseType.OK)
+        self.cancel_button = self.get_widget_for_response(_Gtk.ResponseType.CANCEL)
+        self.ok_button.connect('clicked', self._validate)
+        self.connect('show', lambda *_: self.browser.show_hidden.set_active(False))
+        self.get_content_area().show_all()
+
+    def _validate(self, button):
+        try:
+            path = self.browser.destination()
+        except (OSError, ValueError) as error:
+            self.browser.error.set_text(str(error))
+            path = None
+        if path is None:
+            button.stop_emission_by_name('clicked')
+
+    def get_filename(self):
+        if not self.browser.filename.get_text():
+            return None
+        try:
+            path = self.browser.destination()
+            return str(path) if path is not None else None
+        except (OSError, ValueError):
+            return None
+
+    def set_filename(self, path):
+        if path:
+            self.browser.select_file(path)
 
 
 class GenericTreeModel:

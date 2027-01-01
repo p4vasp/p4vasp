@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.37.0] - 2026-12-31
+
+- Load System and file and folder pickers hide dot-prefixed entries by default. Select **Show hidden files and folders** to reveal them in the current dialog.
+- 加载体系、打开文件及选择文件夹时默认隐藏以点开头的项目。勾选 **显示隐藏文件和文件夹** 即可在当前窗口中查看。
+
 ## [1.36.4] - 2026-12-31
 
 - Fixed UMA startup when FAIR Chemistry requires an explicit inference mode. ASE still performs the full relaxation.

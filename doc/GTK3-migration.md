@@ -722,7 +722,7 @@ leave any existing one unchanged. Source validation and file-write/overwrite
 failures still follow the normal transaction. Run testModelInputsOptionalPotcarGtk
 and testModelPoscarGtk on a private display (synthetic potentials only). File → Save, model POSCAR saves and PNG export use
 Gtk.FileChooserNative. Surface and Bulk bundles and fresh Gas and Single atom
-inputs use SELECT_FOLDER with creation enabled. save_model_folder and generate_model_inputs write
+inputs use SELECT_FOLDER with creation enabled or the compact folder picker on Windows. save_model_folder and generate_model_inputs write
 directly in that folder through write_model_files. Shift-clicking a single
 model Save keeps CompactFileDialog file management available. Confirmations list the actual files to replace or delete.
 Deletion acts only on a selected regular file. Other compact saves retain
@@ -1428,8 +1428,15 @@ FLTK/OpenGL windows and plot axis labels stay English. Check: `test/testI18n.py`
 
 ## File and folder rows (1.23.2)
 
-File → Open and the Open toolbar shortcut use frame.glade and the GTK3
-FileSelection adapter. Sorting by Name keeps folders above files in both
+File → Open and the Open toolbar shortcut use frame.glade. FileSelection
+shares its extra row with the vasprun.xml badge and binds its checkbox to GTK
+show-hidden. Windows GIO does not flag dot names, so glade.py uses
+CompactSelection for system and density opens on Windows. It reuses
+CompactFileDialog and preserves Glade OK/Cancel callbacks. FolderDialog
+filters names before listing, including in compact file dialogs. Windows
+output folders use FolderDialog. Native Save As panels keep OS controls.
+
+In GTK FileSelection, sorting by Name keeps folders above files in both
 directions. Other sort columns retain GTK ordering. Folder names are bold
 beside gold folder icons. Blue pages mark files, including extensionless
 VASP files. The compact tool dialogs share these cues.

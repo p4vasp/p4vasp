@@ -26,7 +26,8 @@ class NewFolderTest(unittest.TestCase):
             finally:
                 dialog.destroy()
 
-    def test_desktop_responses(self):
+    @patch('p4vasp.gtk3.file_dialogs.use_native_save', return_value=True)
+    def test_desktop_responses(self, use_native):
         from p4vasp.gtk3 import file_dialogs
         with tempfile.TemporaryDirectory() as tmp, patch.object(file_dialogs, 'native_save_dialog') as factory:
             chooser = factory.return_value
@@ -47,6 +48,15 @@ class NewFolderTest(unittest.TestCase):
             with patch.object(file_dialogs, 'confirm_files', return_value=False) as confirm:
                 self.assertIsNone(file_dialogs.choose_save_file(None, tmp, 'Save', 'image.png', kind='png'))
                 confirm.assert_called_once()
+
+    def test_compact_folder_response(self):
+        from p4vasp.gtk3 import file_dialogs
+        with patch.object(file_dialogs, 'use_native_save', return_value=False), \
+             patch.object(FolderDialog, 'run', autospec=True, return_value='chosen') as run:
+            self.assertEqual(file_dialogs.choose_output_folder(None, Path.cwd(), 'Choose'), 'chosen')
+            folder = run.call_args.args[0]
+            self.addCleanup(folder.dialog.destroy)
+            self.assertFalse(folder.show_hidden.get_active())
 
     def test_manage_selected_file(self):
         with tempfile.TemporaryDirectory() as tmp:
