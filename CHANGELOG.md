@@ -32,6 +32,8 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.39.2] - 2027-01-01
 
+- The welcome scene fills the width of its panel while keeping the central figures in proportion.
+- 宽屏插画延伸至画面两侧，中央人物保持原比例。
 - The panoramic 2027 welcome illustration keeps all six characters visible. The logo, quote and opening instructions move alongside the scene on ultrawide screens.
 - 新年欢迎页采用 2027 宽幅插画，保留六个人物的完整画面。超宽窗口可将标志、名言和打开提示移至左侧。
 

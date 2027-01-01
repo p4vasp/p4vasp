@@ -6,6 +6,8 @@ Always address how other users will receive and use the fix on their computers. 
 
 ## Maintenance checkpoints
 
+2027-01-01 • [Full-width welcome](update_history/update_2027_01_01.md#full-width-welcome) · Local 1.39.2 welcome.py fills wide artwork panels. WSL GTK3 checks passed. Native Windows and macOS pending. No push approved.
+
 2027-01-01 • [Panoramic welcome](update_history/update_2027_01_01.md#panoramic-welcome) · Local 1.39.2 uses data/images/welcome-2027-wide.png with text above and below except on ultrawide screens. WSL GTK3 offscreen checks passed. Windows and macOS unverified. Await approval before pushing.
 
 2027-01-01 • [Published Windows 1.39.1](update_history/update_2027_01_01.md#published-windows-1391) · Approved push 328eaf9. Release run 53174127360 passed. Verified ZIP checksum and packaged artwork. Manual maximize on Windows and macOS unverified.

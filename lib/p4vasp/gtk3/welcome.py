@@ -110,6 +110,31 @@ def _background(cr, width, height, header, footer):
     scale = min(width/safe_width, available/ih)
     w, h = iw*scale, ih*scale
     x, y = (width-w)/2, header + (available-h)/2
+    if iw > 2*ih and x > 0 and width >= 10:
+        # Use up to 5% of the foreground rug before widening the scenery.
+        # Anchor the top so the balloons stay intact.
+        scale = min(width/iw, available/(.95*ih))
+        w = iw*scale
+        cr.rectangle(0, header, width, available)
+        cr.clip()
+        cr.translate(0, header)
+        Gdk.cairo_set_source_pixbuf(cr, image, 0, 0)
+        pattern = cr.get_source()
+        pattern.set_filter(cairo.FILTER_BEST)
+        pattern.set_extend(cairo.EXTEND_REFLECT)
+        # Keep the central 76% at uniform scale. Join on whole pixels to
+        # avoid hairline seams. Cap distortion on exceptionally wide panels.
+        join = round((width-.76*w)/2)
+        edge_scale = min(1.5*scale, join/((w-width)/2+join))
+        for start, end, sx, anchor in ((0, join, edge_scale, join),
+                                       (join, width-join, scale, width/2),
+                                       (width-join, width, edge_scale, width-join)):
+            source_x = iw/2 + (anchor-width/2)/scale
+            pattern.set_matrix(cairo.Matrix(xx=1/sx, yy=1/scale, x0=source_x-anchor/sx))
+            cr.rectangle(start, 0, end-start, available)
+            cr.fill()
+        cr.restore()
+        return
     if x > 0.5 or h < available-1:
         # Extend soft colours into the margins, fading to paper at both labels.
         ambient = _ambient(image)

@@ -134,12 +134,18 @@ panorama = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 1200, 500)
 panorama.fill(0xff0000ff)
 panorama.new_subpixbuf(120, 0, 960, 500).fill(0x00ff00ff)
 panorama.new_subpixbuf(140, 0, 920, 500).fill(0x000000ff)
-for width, edge in ((800, (0, 255, 0)), (1200, (255, 0, 0))):
+panorama.new_subpixbuf(500, 150, 200, 200).fill(0x0000ffff)
+for width, edge in ((800, (0, 255, 0)), (1200, (255, 0, 0)), (1340, (255, 0, 0))):
     canvas = cairo.ImageSurface(cairo.FORMAT_RGB24, width, 500)
     with patch.object(welcome, '_artwork', return_value=panorama):
         welcome._background(cairo.Context(canvas), width, 500, 0, 0)
     for x in (3, width-4):
         assert tuple(Gdk.pixbuf_get_from_surface(canvas, x, 250, 1, 1).get_pixels()[:3]) == edge
+    if width == 1340:
+        row = Gdk.pixbuf_get_from_surface(canvas, 0, 250, width, 1).get_pixels()
+        col = Gdk.pixbuf_get_from_surface(canvas, width//2, 0, 1, 500)
+        assert abs(sum(v > 128 for v in row[2::3])-sum(v > 128 for v in col.get_pixels()[2::col.get_rowstride()])) <= 1
+        assert not any(min(row[i:i+3]) > 128 for i in range(0, len(row), 3))
 
 # A wide panel uses the entire height for the artwork. Long quotes and
 # portrait windows should still get a full-width heading above the picture.
