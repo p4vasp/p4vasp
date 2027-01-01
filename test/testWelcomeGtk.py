@@ -78,7 +78,7 @@ from p4vasp.version import DISPLAY_VERSION
 if DISPLAY_VERSION.endswith('_CHRISTMAS'):
     assert (welcome._artwork().get_width(), welcome._artwork().get_height()) == (1792, 1344)
 else:
-    assert (welcome._artwork().get_width(), welcome._artwork().get_height()) == (1707, 1280)
+    assert (welcome._artwork().get_width(), welcome._artwork().get_height()) == (1942, 809)
 if os.environ.get('WELCOME_SCREENSHOT'):
     window.get_pixbuf().savev(os.environ['WELCOME_SCREENSHOT'], 'png', [], [])
 def pixels():
@@ -105,7 +105,7 @@ for text, menu in (('Open a structure: File › Open, drag files here, or run p4
 
 # Check the actual painted bounds in tall and wide panels. The title and
 # opening hint must remain outside the image even when one dimension limits it.
-from p4vasp.gtk3 import GdkPixbuf
+from p4vasp.gtk3 import Gdk, GdkPixbuf
 sample = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 400, 300)
 sample.fill(0x000000ff)
 for width, height in ((360, 540), (960, 390), (1920, 1080)):
@@ -127,6 +127,19 @@ for width, height in ((360, 540), (960, 390), (1920, 1080)):
         for edge in (0, width-1):
             blue = data[(height//2)*canvas.get_stride() + edge*4]
             assert 128 <= blue < 190, 'expected soft side fill on black canvas'
+
+# The panorama may trim scenery, but both edges of the central 80% must
+# remain visible. A 2.4:1 canvas should display both outer edges as well.
+panorama = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 1200, 500)
+panorama.fill(0xff0000ff)
+panorama.new_subpixbuf(120, 0, 960, 500).fill(0x00ff00ff)
+panorama.new_subpixbuf(140, 0, 920, 500).fill(0x000000ff)
+for width, edge in ((800, (0, 255, 0)), (1200, (255, 0, 0))):
+    canvas = cairo.ImageSurface(cairo.FORMAT_RGB24, width, 500)
+    with patch.object(welcome, '_artwork', return_value=panorama):
+        welcome._background(cairo.Context(canvas), width, 500, 0, 0)
+    for x in (3, width-4):
+        assert tuple(Gdk.pixbuf_get_from_surface(canvas, x, 250, 1, 1).get_pixels()[:3]) == edge
 
 # A wide panel uses the entire height for the artwork. Long quotes and
 # portrait windows should still get a full-width heading above the picture.

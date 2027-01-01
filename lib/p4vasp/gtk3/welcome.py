@@ -75,7 +75,7 @@ def _artwork():
     from gi.repository import GLib
     from p4vasp import p4vasp_home
     from p4vasp.gtk3 import GdkPixbuf
-    image = 'welcome-christmas.png' if _CHRISTMAS else 'welcome.jpg'
+    image = 'welcome-christmas.png' if _CHRISTMAS else 'welcome-2027-wide.png'
     try:
         return GdkPixbuf.Pixbuf.new_from_file(str(Path(p4vasp_home)/'data/images'/image))
     except GLib.Error:
@@ -104,7 +104,10 @@ def _background(cr, width, height, header, footer):
         cr.restore()
         return
     iw, ih = image.get_width(), image.get_height()
-    scale = min(width/iw, available/ih)
+    # The panorama has scenery at both ends. Keep its central 80% (all
+    # characters and balloons) visible even in a narrow window.
+    safe_width = .8*iw if iw > 2*ih else iw
+    scale = min(width/safe_width, available/ih)
     w, h = iw*scale, ih*scale
     x, y = (width-w)/2, header + (available-h)/2
     if x > 0.5 or h < available-1:
@@ -167,7 +170,8 @@ def draw_welcome(widget, cr, quote_body='', quote_source='',
     width, height = widget.get_allocated_width(), widget.get_allocated_height()
     scale = max(.55, min(1.35, max(width/700.,.84), width/490., height/490.))
     image = _artwork()
-    wide = image is not None and width >= 1.44*height and width >= 600
+    wide = (image is not None and width >= 600 and
+            width >= 1.08*height*image.get_width()/image.get_height())
     if wide:
         scale = min(scale, max(.88, width/960.))
     from p4vasp.i18n import tr

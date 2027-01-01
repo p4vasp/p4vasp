@@ -32,8 +32,8 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.39.2] - 2027-01-01
 
-- Wide welcome screens place the logo, quote and opening instructions beside a larger, uncropped illustration. Narrow windows keep the stacked layout.
-- 宽屏欢迎页改为左侧显示标志、名言和打开方式，右侧放大并完整显示插画。窄窗口保留上下布局。
+- The panoramic 2027 welcome illustration keeps all six characters visible. The logo, quote and opening instructions move alongside the scene on ultrawide screens.
+- 新年欢迎页采用 2027 宽幅插画，保留六个人物的完整画面。超宽窗口可将标志、名言和打开提示移至左侧。
 
 ## [1.39.1] - 2027-01-01
 
