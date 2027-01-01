@@ -6,6 +6,8 @@ Always address how other users will receive and use the fix on their computers. 
 
 ## Maintenance checkpoints
 
+2027-01-01 • [Adaptive welcome layout](update_history/update_2027_01_01.md#adaptive-welcome-layout) · Local 1.39.2 welcome.py uses a left text column beside the artwork on wide screens. WSL GTK3 offscreen checks passed. Windows and macOS unverified. Await approval before pushing.
+
 2027-01-01 • [Published Windows 1.39.1](update_history/update_2027_01_01.md#published-windows-1391) · Approved push 328eaf9. Release run 53174127360 passed. Verified ZIP checksum and packaged artwork. Manual maximize on Windows and macOS unverified.
 
 2027-01-01 • [Welcome margins and hint](update_history/update_2027_01_01.md#welcome-margins-and-hint) · GTK3 welcome.py fits data/images/welcome.jpg with artwork-derived margins and a colored bold hint. WSL offscreen tests passed up to 1920 × 1080.

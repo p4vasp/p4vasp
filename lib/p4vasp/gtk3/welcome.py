@@ -107,12 +107,12 @@ def _background(cr, width, height, header, footer):
     scale = min(width/iw, available/ih)
     w, h = iw*scale, ih*scale
     x, y = (width-w)/2, header + (available-h)/2
-    if x > 0.5:
+    if x > 0.5 or h < available-1:
         # Extend soft colours into the margins, fading to paper at both labels.
         ambient = _ambient(image)
         cr.save()
-        cr.translate(0, y)
-        cr.scale(width/ambient.get_width(), h/ambient.get_height())
+        cr.translate(0, header)
+        cr.scale(width/ambient.get_width(), available/ambient.get_height())
         Gdk.cairo_set_source_pixbuf(cr, ambient, 0, 0)
         cr.get_source().set_extend(cairo.EXTEND_PAD)
         cr.get_source().set_filter(cairo.FILTER_BILINEAR)
@@ -132,7 +132,9 @@ def _background(cr, width, height, header, footer):
     cr.restore()
 
 
-def _hint_layout(widget, text, scale, width):
+def _hint_layout(widget, text, scale, width, *, stacked=False):
+    if stacked:
+        text = re.sub(r'([:：,，、،])\s*', r'\1\n', text)
     layout = _layout(widget, text, 13*scale, bold=True, width=max(1, width-20*scale))
     # Keep the translated sentence intact. Pango indexes UTF-8 bytes.
     attrs = Pango.AttrList()
@@ -164,6 +166,10 @@ def draw_welcome(widget, cr, quote_body='', quote_source='',
     """
     width, height = widget.get_allocated_width(), widget.get_allocated_height()
     scale = max(.55, min(1.35, max(width/700.,.84), width/490., height/490.))
+    image = _artwork()
+    wide = image is not None and width >= 1.44*height and width >= 600
+    if wide:
+        scale = min(scale, max(.88, width/960.))
     from p4vasp.i18n import tr
     title = _layout(widget, 'p4vasp', 26*scale, bold=True, center=False)
     badge = _layout(widget, 'py3', 13*scale, bold=True, center=False)
@@ -174,19 +180,50 @@ def draw_welcome(widget, cr, quote_body='', quote_source='',
     mark_height = max(crystal, th)
     subtitle = _layout(widget, tr('VASP visualization and analysis · Python 3'),
                        10*scale, width=mark_width+20*scale)
-    left = 20*scale
-    text_left = left+mark_width+22*scale
-    text_width = max(60, width-text_left-24*scale)
-    quote = _layout(widget, quote_body, 14*scale, italic=True, width=text_width) if quote_body else None
-    source = _layout(widget, quote_source, 12*scale, width=text_width) if quote_source else None
-    quote_height = sum(_size(t)[1]+4*scale for t in (quote,source) if t)
     logo_height = mark_height+_size(subtitle)[1]
-    header = max(logo_height,quote_height)+16*scale
-    top = (header-logo_height)/2
+    # Use the horizontal space beside a full-height illustration for the text.
+    # Fall back to stacked rows if the translated copy needs more room.
+    rail = 0
+    if wide:
+        spare = width-height*image.get_width()/image.get_height()
+        rail = max(mark_width+44*scale, min(.40*width, spare))
+    while True:
+        left = (rail-mark_width)/2 if rail else 20*scale
+        text_left = 24*scale if rail else left+mark_width+22*scale
+        text_width = max(60, (rail or width)-text_left-24*scale)
+        quote = _layout(widget, quote_body, 14*scale, italic=True, width=text_width) if quote_body else None
+        source = _layout(widget, quote_source, 12*scale, width=text_width) if quote_source else None
+        quote_height = sum(_size(t)[1]+4*scale for t in (quote,source) if t)
+        tip = _hint_layout(widget, tr(hint), scale, rail or width, stacked=bool(rail))
+        if rail:
+            tip.set_spacing(int(5*scale*Pango.SCALE))
+        footer = _size(tip)[1]+12*scale
+        if not rail or logo_height+quote_height+footer+64*scale <= height:
+            break
+        rail = 0
 
-    tip = _hint_layout(widget, tr(hint), scale, width)
-    footer = _size(tip)[1]+16*scale
-    _background(cr,width,height,header,footer)
+    if rail:
+        gap = (height-logo_height-quote_height-footer)/4
+        top = gap
+        y = top+logo_height+gap
+        tip_y = y+quote_height+gap+6*scale
+        cr.save()
+        paper = cairo.LinearGradient(0, 0, rail, height)
+        paper.add_color_stop_rgb(0, 1, .975, .94)
+        paper.add_color_stop_rgb(1, 1, .89, .84)
+        cr.set_source(paper)
+        cr.paint()
+        cr.rectangle(rail, 0, width-rail, height)
+        cr.clip()
+        cr.translate(rail, 0)
+        _background(cr, width-rail, height, 0, 0)
+        cr.restore()
+    else:
+        header = max(logo_height,quote_height)+10*scale
+        top = (header-logo_height)/2
+        y = (header-quote_height)/2
+        tip_y = height-footer+6*scale
+        _background(cr,width,height,header,footer)
 
     # Logo: crystal + wordmark + badge on one line.
     draw_crystal(cr, left+crystal/2, top+mark_height/2, crystal)
@@ -209,7 +246,6 @@ def draw_welcome(widget, cr, quote_body='', quote_source='',
     cr.set_source_rgb(*INK)
     cr.move_to(left-10*scale,top+mark_height)
     PangoCairo.show_layout(cr,subtitle)
-    y = (header-quote_height)/2
     widget.welcome_mark_box = None
     last = source or quote
     for layout, color, gap in ((quote, INK, 0), (source, MUTED, 4*scale)):
@@ -237,6 +273,6 @@ def draw_welcome(widget, cr, quote_body='', quote_source='',
             widget.welcome_mark_box = (cx-r-3, cy-r-3, 2*r+6, 2*r+6)
         y += _size(layout)[1]
     cr.set_source_rgb(*INK)
-    cr.move_to(10*scale,height-_size(tip)[1]-8*scale)
+    cr.move_to(10*scale,tip_y)
     PangoCairo.show_layout(cr, tip)
     return logo

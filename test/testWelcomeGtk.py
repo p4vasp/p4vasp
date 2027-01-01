@@ -128,6 +128,23 @@ for width, height in ((360, 540), (960, 390), (1920, 1080)):
             blue = data[(height//2)*canvas.get_stride() + edge*4]
             assert 128 <= blue < 190, 'expected soft side fill on black canvas'
 
+# A wide panel uses the entire height for the artwork. Long quotes and
+# portrait windows should still get a full-width heading above the picture.
+for width, height, body, side in ((1280, 720, 'Short quote', True),
+                                  (1440, 668, 'Short quote', True),
+                                  (1280, 720, 'Long quotation. '*32, False),
+                                  (480, 680, 'Short quote', False)):
+    view = SimpleNamespace(get_allocated_width=lambda: width, get_allocated_height=lambda: height,
+                           create_pango_layout=applet.view.create_pango_layout)
+    canvas = cairo.ImageSurface(cairo.FORMAT_RGB24, width, height)
+    with patch.object(welcome, '_artwork', return_value=sample):
+        welcome.draw_welcome(view, cairo.Context(canvas), body, 'Author', quote_mark=True)
+    data = canvas.get_data()
+    edge = (width-4)*4
+    assert all((data[y*canvas.get_stride()+edge] < 128) == side for y in (2, height-3))
+    x, y, w, h = view.welcome_mark_box
+    assert 0 <= x < x+w <= (width*.4 if side else width) and 0 <= y < y+h <= height
+
 # No startup QR images or invisible click targets. Menu entries stay available.
 assert not getattr(applet.view, 'welcome_qr_boxes', ())
 assert not getattr(applet, '_qr_codes', ())

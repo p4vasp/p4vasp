@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.39.2] - 2027-01-01
+
+- Wide welcome screens place the logo, quote and opening instructions beside a larger, uncropped illustration. Narrow windows keep the stacked layout.
+- 宽屏欢迎页改为左侧显示标志、名言和打开方式，右侧放大并完整显示插画。窄窗口保留上下布局。
+
 ## [1.39.1] - 2027-01-01
 
 - Wide windows use soft colors from the artwork in the side margins. Bold, color-coded instructions highlight the three ways to open a structure.
