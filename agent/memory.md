@@ -6,6 +6,8 @@ Always address how other users will receive and use the fix on their computers. 
 
 ## Maintenance checkpoints
 
+2027-01-01 • [Welcome margins and hint](update_history/update_2027_01_01.md#welcome-margins-and-hint) · Local 1.39.1 welcome.py adds artwork-derived margins and a colored bold hint. WSL offscreen tests passed up to 1920 × 1080. Native Windows maximize and macOS unverified. Await explicit push approval.
+
 2027-01-01 • [New Year welcome artwork](update_history/update_2027_01_01.md#new-year-welcome-artwork) · Local 1.39.1 uses the supplied JPEG as data/images/welcome.jpg. GTK3 welcome.py fits the entire picture. WSL offscreen startup and About checks passed. Unpublished, Windows and macOS untested.
 
 2027-01-01 • [Published Windows 1.39.0](update_history/update_2027_01_01.md#published-windows-1390) · Approved push 1c40e26. Release run 53092216409 and MACE/MatRIS installation checks passed. Published ZIP downloaded and verified. No local installation change.

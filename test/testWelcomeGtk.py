@@ -92,15 +92,29 @@ with patch.object(welcome, '_artwork', return_value=None):
     assert pixels() != illustrated
 assert pixels() == illustrated
 
+from gi.repository import Pango
+for text, menu in (('Open a structure: File › Open, drag files here, or run p4v POSCAR', 'File › Open'),
+                   ('打开结构：文件 › 打开，把文件拖到这里，或运行 p4v POSCAR', '文件 › 打开')):
+    tip = welcome._hint_layout(applet.view, text, 1, 240)
+    assert tip.get_font_description().get_weight() == Pango.Weight.BOLD
+    assert tip.get_line_count() > 1 and tip.get_pixel_size()[0] <= 220
+    spans = tip.get_attributes().get_attributes()
+    assert len(spans) == 3
+    labels = [text.encode()[a.start_index:a.end_index].decode() for a in spans]
+    assert labels[0] == menu and labels[-1] == 'p4v POSCAR'
+
 # Check the actual painted bounds in tall and wide panels. The title and
 # opening hint must remain outside the image even when one dimension limits it.
 from p4vasp.gtk3 import GdkPixbuf
 sample = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 400, 300)
 sample.fill(0x000000ff)
-for width, height in ((360, 540), (960, 390)):
+for width, height in ((360, 540), (960, 390), (1920, 1080)):
     canvas = cairo.ImageSurface(cairo.FORMAT_RGB24, width, height)
+    cr = cairo.Context(canvas)
+    cr.set_operator(cairo.OPERATOR_SOURCE)
     with patch.object(welcome, '_artwork', return_value=sample):
-        welcome._background(cairo.Context(canvas), width, height, 60, 30)
+        welcome._background(cr, width, height, 60, 30)
+    assert cr.get_operator() == cairo.OPERATOR_SOURCE
     data = canvas.get_data()
     def dark(x, y):
         return data[y * canvas.get_stride() + x * 4] < 128
@@ -109,6 +123,10 @@ for width, height in ((360, 540), (960, 390)):
     assert len(xs) * 3 == len(ys) * 4
     assert xs[0] + xs[-1] == width - 1 and ys[0] + ys[-1] == height + 29
     assert ys[0] >= 60 and ys[-1] < height - 30
+    if xs[0]:
+        for edge in (0, width-1):
+            blue = data[(height//2)*canvas.get_stride() + edge*4]
+            assert 128 <= blue < 190, 'expected soft side fill on black canvas'
 
 # No startup QR images or invisible click targets. Menu entries stay available.
 assert not getattr(applet.view, 'welcome_qr_boxes', ())

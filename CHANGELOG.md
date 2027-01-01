@@ -32,6 +32,8 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.39.1] - 2027-01-01
 
+- Wide windows use soft colors from the artwork in the side margins. Bold, color-coded instructions highlight the three ways to open a structure.
+- 宽窗口两侧采用插画取色的柔和渐变。底部用不同颜色的粗体突出三种打开结构的方式。
 - The empty startup view displays the full 2027 New Year illustration between the daily quote and the file-opening hint.
 - 启动画面换上 2027 新年插画，按原比例完整显示在每日名言和打开文件提示之间。
 

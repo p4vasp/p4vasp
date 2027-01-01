@@ -1,5 +1,6 @@
 """Startup artwork with the p4vasp logo, daily quote and file-opening hint."""
 import math
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -78,35 +79,79 @@ def _artwork():
     try:
         return GdkPixbuf.Pixbuf.new_from_file(str(Path(p4vasp_home)/'data/images'/image))
     except GLib.Error:
-        return None  # Leave the viewer gradient intact on incomplete installations.
+        return None
+
+
+@lru_cache(maxsize=1)
+def _ambient(image):
+    from p4vasp.gtk3 import GdkPixbuf
+    return image.scale_simple(12, 9, GdkPixbuf.InterpType.BILINEAR)
 
 
 def _background(cr, width, height, header, footer):
     from p4vasp.gtk3 import Gdk
-    image = _artwork()
-    if image is None:
-        return
-    iw, ih = image.get_width(), image.get_height()
-    # Keep the year, fireworks and lower row inside the space between the labels.
-    available = height - header - footer
-    scale = min(width/iw, available/ih)
-    if scale <= 0:
-        return
-    w, h = iw*scale, ih*scale
-    x, y = (width-w)/2, header + (available-h)/2
     cr.save()
+    cr.set_operator(cairo.OPERATOR_OVER)
     paper = cairo.LinearGradient(0, 0, 0, height)
     for offset in (0, 1):
         paper.add_color_stop_rgb(offset, 1., .976, .95)
     paper.add_color_stop_rgb(.5, 1., .91, .84)
     cr.set_source(paper)
     cr.paint()
+    image = _artwork()
+    available = height - header - footer
+    if image is None or available <= 0 or width <= 0:
+        cr.restore()
+        return
+    iw, ih = image.get_width(), image.get_height()
+    scale = min(width/iw, available/ih)
+    w, h = iw*scale, ih*scale
+    x, y = (width-w)/2, header + (available-h)/2
+    if x > 0.5:
+        # Extend soft colours into the margins, fading to paper at both labels.
+        ambient = _ambient(image)
+        cr.save()
+        cr.translate(0, y)
+        cr.scale(width/ambient.get_width(), h/ambient.get_height())
+        Gdk.cairo_set_source_pixbuf(cr, ambient, 0, 0)
+        cr.get_source().set_extend(cairo.EXTEND_PAD)
+        cr.get_source().set_filter(cairo.FILTER_BILINEAR)
+        fade = cairo.LinearGradient(0, 0, 0, ambient.get_height())
+        for stop, alpha in ((0, 0), (.18, .36), (.82, .36), (1, 0)):
+            fade.add_color_stop_rgba(stop, 1, 1, 1, alpha)
+        cr.mask(fade)
+        cr.restore()
+    cr.rectangle(x, y, w, h)
+    cr.clip()
     cr.translate(x,y)
     cr.scale(scale,scale)
     Gdk.cairo_set_source_pixbuf(cr,image,0,0)
+    cr.get_source().set_extend(cairo.EXTEND_PAD)
     cr.get_source().set_filter(cairo.FILTER_BEST)
     cr.paint()
     cr.restore()
+
+
+def _hint_layout(widget, text, scale, width):
+    layout = _layout(widget, text, 13*scale, bold=True, width=max(1, width-20*scale))
+    # Keep the translated sentence intact. Pango indexes UTF-8 bytes.
+    attrs = Pango.AttrList()
+    def highlight(start, end, rgb):
+        attr = Pango.attr_foreground_new(*(channel*257 for channel in rgb))
+        attr.start_index = len(text[:start].encode())
+        attr.end_index = len(text[:end].encode())
+        attrs.insert(attr)
+
+    menu = re.search(r'[:：]\s*([^,，、،]+›[^,，、،]+)[,，、،]', text)
+    command = text.find('p4v POSCAR')
+    if menu:
+        highlight(*menu.span(1), (25, 82, 170))
+        if command > menu.end():
+            highlight(menu.end(), command, (0, 106, 94))
+    if command >= 0:
+        highlight(command, command+len('p4v POSCAR'), (165, 40, 84))
+    layout.set_attributes(attrs)
+    return layout
 
 
 def draw_welcome(widget, cr, quote_body='', quote_source='',
@@ -139,8 +184,8 @@ def draw_welcome(widget, cr, quote_body='', quote_source='',
     header = max(logo_height,quote_height)+16*scale
     top = (header-logo_height)/2
 
-    tip = _layout(widget, tr(hint), 12*scale, width=width-20*scale)
-    footer = _size(tip)[1]+12*scale
+    tip = _hint_layout(widget, tr(hint), scale, width)
+    footer = _size(tip)[1]+16*scale
     _background(cr,width,height,header,footer)
 
     # Logo: crystal + wordmark + badge on one line.
@@ -192,6 +237,6 @@ def draw_welcome(widget, cr, quote_body='', quote_source='',
             widget.welcome_mark_box = (cx-r-3, cy-r-3, 2*r+6, 2*r+6)
         y += _size(layout)[1]
     cr.set_source_rgb(*INK)
-    cr.move_to(10*scale,height-_size(tip)[1]-6*scale)
+    cr.move_to(10*scale,height-_size(tip)[1]-8*scale)
     PangoCairo.show_layout(cr, tip)
     return logo
