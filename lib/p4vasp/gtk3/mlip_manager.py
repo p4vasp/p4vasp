@@ -66,8 +66,7 @@ class ModelManager(Gtk.Expander):
         self.files = line(button('Remember files', lambda: self.remember(True)),
                           button('Forget files', lambda: self.remember(False)))
         self.controls.add(self.files)
-        self.prepare = button(tr('Prepare OC20M (CPU)'), lambda: self.start('prepare'))
-        self.prepare.set_tooltip_text(tr('Surfaces and adsorbates. Verify local OC20M or download and compile (62 MB, C++ required, 40+ min).'))
+        self.prepare = button('', lambda: self.start('prepare'))
         self.controls.add(self.prepare)
 
         self.uma = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -142,8 +141,15 @@ class ModelManager(Gtk.Expander):
         self.set_status(self.override if overridden else result.get('message',
             tr('Click Check to detect the environment and check for updates.')))
         self.files.set_visible(self.model in CHECKPOINTS)
-        self.prepare.set_visible(self.model == 'dpa-4' and installed)
-        if self.model == 'dpa-4' and not self.page.file_entries['checkpoint'].get_text():
+        supported = self.model in ('dpa-4', 'alphanet')
+        if self.model == 'alphanet':
+            self.prepare.set_label(tr('Prepare AlphaNet OMA'))
+            self.prepare.set_tooltip_text(tr('Bulk materials. Download and test the OMA checkpoint and JSON (19 MB).'))
+        elif self.model == 'dpa-4':
+            self.prepare.set_label(tr('Prepare OC20M (CPU)'))
+            self.prepare.set_tooltip_text(tr('Surfaces and adsorbates. Verify local OC20M or download and compile (62 MB, C++ required, 40+ min).'))
+        self.prepare.set_visible(supported and installed)
+        if supported and not self.page.file_entries['checkpoint'].get_text():
             self.set_expanded(True)
         self.uma.set_visible(self.backend == 'fairchem')
         for widget in (self.token, self.login, self.access):
@@ -190,6 +196,7 @@ class ModelManager(Gtk.Expander):
             return
         backend = self.backend
         job = manager.Operation(lambda text: GLib.idle_add(self.progress, job, text))
+        setup = job.prepare_oma if self.model == 'alphanet' else job.prepare_oc20m
         self.job = job
         self.controls.set_sensitive(False)
         for _, row in self.page.file_rows.values():
@@ -203,11 +210,11 @@ class ModelManager(Gtk.Expander):
         def worker():
             try:
                 if action == 'prepare':
-                    result = job.prepare_oc20m(python)
+                    result = setup(python)
                 elif action == 'install':
                     result = job.install(backend, selected, cpu, root=root, version=version)
                     if prepare:
-                        result = job.prepare_oc20m(find_python(backend), root)
+                        result = setup(find_python(backend), root)
                 elif action == 'check':
                     result = job.check(backend, python)
                 else:

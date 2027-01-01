@@ -48,15 +48,21 @@ class InstallForm(Gtk.Box):
         self.cpu = Gtk.CheckButton(label='CPU only')
         self.cpu.set_active(cpu)
         self.add(self.cpu)
-        self.oc20m = None
-        if model == 'dpa-4':
-            self.oc20m = Gtk.CheckButton(label=tr('Prepare OC20M for CPU (surfaces and adsorbates)'))
-            files = manager.discover_files(model, manager.selected_python('deepmd'))
-            self.oc20m.set_active(cpu and not bool(files))
-            self.cpu.connect('toggled', lambda w: self.oc20m.set_active(w.get_active() and not files))
-            self.add(self.oc20m)
+        self.prepare = None
+        if model in ('dpa-4', 'alphanet'):
+            from p4vasp.mlip_launcher import backend_of, find_python
+            files = manager.discover_files(model, find_python(backend_of(model)))
             hint = error_label()
-            hint.set_text(tr('Uses trusted DPA4/OC20M.pt2 if present. Otherwise downloads 62 MB and compiles locally (C++ required, 40+ min).'))
+            if model == 'alphanet':
+                self.prepare = Gtk.CheckButton(label=tr('Prepare AlphaNet OMA (bulk materials)'))
+                self.prepare.set_active(not files)
+                hint.set_text(tr('Download and verify oma.ckpt and oma.json (19 MB). Existing files are checked before use.'))
+            else:
+                self.prepare = Gtk.CheckButton(label=tr('Prepare OC20M for CPU (surfaces and adsorbates)'))
+                self.prepare.set_active(cpu and not files)
+                self.cpu.connect('toggled', lambda w: self.prepare.set_active(w.get_active() and not files))
+                hint.set_text(tr('Uses trusted DPA4/OC20M.pt2 if present. Otherwise downloads 62 MB and compiles locally (C++ required, 40+ min).'))
+            self.add(self.prepare)
             self.add(hint)
         self.error = error_label()
         self.add(self.error)
@@ -85,8 +91,8 @@ class InstallForm(Gtk.Box):
         root = manager.validate_root(self.folder.get_text().strip())
         python = manager.external_python(self.python.get_text().strip())
         choice = root, python, self.cpu.get_active()
-        if self.oc20m is not None:
-            return (*choice, self.oc20m.get_active())
+        if self.prepare is not None:
+            return (*choice, self.prepare.get_active())
         return choice
 
 
@@ -94,7 +100,7 @@ def install_dialog(parent, model, python, cpu, action='Install'):
     dialog = Gtk.Dialog(title=tr(action) + ' · ' + model, transient_for=parent,
                         modal=True, destroy_with_parent=True, use_header_bar=False)
     dialog.add_buttons('Cancel', Gtk.ResponseType.CANCEL, action, Gtk.ResponseType.OK)
-    fit_dialog(dialog, parent, 560, 470 if model == 'dpa-4' else 360)
+    fit_dialog(dialog, parent, 560, 470 if model in ('dpa-4', 'alphanet') else 360)
     form = InstallForm(dialog, model, python, cpu)
     dialog.get_content_area().add(form)
     dialog.show_all()

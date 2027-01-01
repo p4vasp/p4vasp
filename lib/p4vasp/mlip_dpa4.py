@@ -1,9 +1,9 @@
 """Prepare DPA4-Beta for local CPU inference in the selected DeePMD environment."""
-import hashlib
 import os
 from pathlib import Path
 import tempfile
-from urllib.request import urlopen
+
+from p4vasp.mlip_download import verified_file
 
 SOURCE = ('https://huggingface.co/deepmodelingcommunity/DPA4-Beta/resolve/'
           'e3434102da523053344fb2d604ce0122a983b6ce/DPA4-Beta.pt')
@@ -14,25 +14,7 @@ NAME = 'OC20M.pt2'
 
 def weights(job, directory, scratch):
     target = directory/'DPA4-Beta.pt'
-    cached = target.is_file()
-    job.progress('Checking DPA4-Beta.pt…' if cached else 'Downloading DPA4-Beta.pt (62 MB)…')
-    digest = hashlib.sha256()
-    size = 0
-    source = target.open('rb') if cached else urlopen(SOURCE, timeout=45)
-    with source as stream, scratch.open('wb') as out:
-        while chunk := stream.read(1024 * 1024):
-            job.check_cancelled()
-            size += len(chunk)
-            if size > SIZE:
-                break
-            digest.update(chunk)
-            if not cached:
-                out.write(chunk)
-    if size != SIZE or digest.hexdigest() != SHA256:
-        raise ValueError('DPA4-Beta.pt checksum mismatch. Check the download or move the existing file aside.')
-    if not cached:
-        scratch.replace(target)
-    return target
+    return verified_file(job, target, scratch, SOURCE, SIZE, SHA256)
 
 
 # Run in the external interpreter. Keep compiler settings out of the GTK process.

@@ -405,6 +405,12 @@ class Operation:
             shutil.rmtree(folder, ignore_errors=True)
             raise
 
+    def prepare_oma(self, python, root=None):
+        from p4vasp.mlip_alphanet import prepare
+        files = prepare(self, python, validate_root(root or model_root(python)))
+        save_files('alphanet', files)
+        return 'AlphaNet OMA ready · ' + files['checkpoint']
+
     def prepare_oc20m(self, python, root=None):
         from p4vasp.mlip_dpa4 import prepare
         path = prepare(self, python, validate_root(root or model_root(python)))

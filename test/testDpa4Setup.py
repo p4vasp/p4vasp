@@ -49,7 +49,7 @@ class Setup(unittest.TestCase):
             if args[1] == dpa.PROBE:
                 self.assertEqual(Path(args[2]).read_bytes(), b'compiled')
                 return 'OC20M ready'
-        with patch.object(dpa, 'urlopen', return_value=io.BytesIO(b'abc')), \
+        with patch('p4vasp.mlip_download.urlopen', return_value=io.BytesIO(b'abc')), \
                 patch.object(dpa, 'SIZE', 3), patch.object(dpa, 'SHA256', hashlib.sha256(b'abc').hexdigest()), \
                 patch.object(self.job, 'run', side_effect=simulate):
             self.job.prepare_oc20m(self.python, self.root)
@@ -57,7 +57,7 @@ class Setup(unittest.TestCase):
         self.assertEqual(manager.saved_files('dpa-4')['checkpoint'], str(self.target))
 
     def test_bad_download_and_cancel(self):
-        with patch.object(dpa, 'urlopen', return_value=io.BytesIO(b'bad')), patch.object(self.job, 'run'):
+        with patch('p4vasp.mlip_download.urlopen', return_value=io.BytesIO(b'bad')), patch.object(self.job, 'run'):
             with self.assertRaisesRegex(ValueError, 'checksum'):
                 self.job.prepare_oc20m(self.python)
         self.job.cancel()

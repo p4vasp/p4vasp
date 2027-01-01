@@ -32,6 +32,9 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.38.0] - 2026-12-31
 
+- MLIP can download, verify and remember the AlphaNet OMA checkpoint and matching JSON for bulk materials.
+- MLIP 可自动下载、验证并记住 AlphaNet OMA 体相模型的权重和配套 JSON 文件。
+
 - MLIP can prepare and test DPA-4 OC20M for CPU during installation or from Model Manager. DPA and AlphaNet now detect local files in their model folders.
 - MLIP 安装时或在模型管理器中可自动准备并验证 DPA-4 的 OC20M CPU 模型。DPA 与 AlphaNet 支持自动识别模型目录中的文件。
 

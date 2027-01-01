@@ -97,7 +97,11 @@ bash install/install-mlip.sh fairchem --cpu   # → .venv-fairchem（Meta UMA）
 | `matris` | `matris` | [MatRIS](https://github.com/HPC-AI-Team/MatRIS) matris_10m_oam，efsm，torch 模式，自动下载并校验固定版本的源码压缩包，无需安装 Git |
 | `dpa-3` | `deepmd` | [DPA-3.3-1M](https://huggingface.co/deepmodelingcommunity/DPA-3.3-1M) 选定分支后冻结的 .pth |
 | `dpa-4` | `deepmd` | [DPA4-Beta](https://huggingface.co/deepmodelingcommunity/DPA4-Beta) 在目标设备上冻结的 .pt2 |
-| `alphanet` | `alphanet` | [AlphaNet](https://github.com/zmyybc/AlphaNet/tree/jax_and_zbl/pretrained/MATPES) 的 .ckpt 或 .pt 及配套 JSON，需有匹配 PyTorch 的 torch-scatter 安装包 |
+| `alphanet` | `alphanet` | [AlphaNet](https://github.com/zmyybc/AlphaNet/tree/v0.1.2/pretrained/OMA) 的 .ckpt 或 .pt 及配套 JSON，需有匹配 PyTorch 的 torch-scatter 安装包 |
+
+### AlphaNet 体相材料
+
+选择 **MLIP → AlphaNet → Install**，保留 **Prepare AlphaNet OMA**。已经安装环境时，点击 **Model Manager → Prepare AlphaNet OMA**。程序下载或校验 MLIP 目录下的 `AlphaNet/oma.ckpt` 和 `AlphaNet/oma.json`（约 19 MB），测试能量与力后自动保存两个路径，无需编译。使用其他模型时只需一份可信的 .ckpt 或 .pt 和配套 JSON。用户已记住的文件优先，主动准备 OMA 成功后会切换到 OMA。
 
 ### DPA-4 表面与吸附体系的 CPU 安装
 
@@ -114,7 +118,7 @@ DEVICE=cpu .venv-deepmd/bin/dp --pt freeze -c DPA-3.3-1M.pt -o solid3.pth --mode
 DEVICE=cpu .venv-deepmd/bin/dp --pt freeze -c DPA4-Beta.pt -o solid4 --model-branch MPTrj
 p4v relax POSCAR --model dpa-3 --checkpoint solid3.pth --device cpu -o POSCAR_dpa3
 p4v relax POSCAR --model dpa-4 --checkpoint solid4.pt2 --device cpu -o POSCAR_dpa4
-p4v relax POSCAR --model alphanet --checkpoint r2scan_1021.ckpt --config matpes.json -o POSCAR_alpha
+p4v relax POSCAR --model alphanet --checkpoint oma.ckpt --config oma.json -o POSCAR_alpha
 ```
 
 保存原始权重、配置、分支名、冻结命令和设备信息以便重现。JSON 记录文件路径或预设名称以及实际后端版本，未复制权重。

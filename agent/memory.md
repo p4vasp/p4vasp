@@ -6,6 +6,8 @@ Always address how other users will receive and use the fix on their computers. 
 
 ## Maintenance checkpoints
 
+2026-12-31 • [AlphaNet OMA setup](update_history/update_2026_12_31.md#alphanet-oma-setup) · Pending 1.38.0. mlip_alphanet.py prepares bulk OMA with shared mlip_download.py. Windows fresh and cached probes passed, paths registered, Cu4 CLI converged. WSL 35 tests and three GUI checks passed. Packaged UI, macOS and GPU untested. No push approved.
+
 2026-12-31 • [DPA4 CPU setup](update_history/update_2026_12_31.md#dpa4-cpu-setup) · Local 1.38.0, pending push approval. MLIP installer and existing environments use mlip_dpa4.py for OC20M. Windows local checkpoint registered and tested, download and compiler detection verified. WSL 33 tests and three offscreen GTK checks passed. Full automated compilation in packaged GUI, macOS and GPU unverified. No weights in Git.
 
 2026-12-31 • [MatRIS without Git](update_history/update_2026_12_31.md#matris-without-git) · Published 1.37.1 at 7a21e21 uses verified source ZIP. Registered MatRIS on Windows without Git on PATH. Existing 1.37.0 CLI ran Cu4 for two steps. Clean native Windows installation without Git or pip cache passed. Added an offline packaging check and Windows CI test. Windows CI passed clean MatRIS and MACE installs, packaged installer checks and release. Downloaded ZIP verified.

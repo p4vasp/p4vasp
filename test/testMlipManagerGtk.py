@@ -182,7 +182,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     form = InstallForm(setup_host, 'dpa-4', sys.executable, True)
     setup_host.add(form)
     setup_host.show_all()
-    pump(lambda: form.oc20m.get_mapped())
+    pump(lambda: form.prepare.get_mapped())
     assert form.selection()[-1] is True
     form.cpu.set_active(False)
     assert form.selection()[-1] is False
@@ -207,6 +207,29 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         assert not m.prepare.get_visible() and page.device.get_active_id() == 'auto'
         page.model.set_active_id('dpa-4')
         assert page.file_entries['checkpoint'].get_text() == str(target)
+    page.model.set_active_id('alphanet')
+    alpha = custom/'AlphaNet'
+    alpha.mkdir()
+    (alpha/'oma.ckpt').touch()
+    (alpha/'oma.json').write_text('{}')
+    def prepare_oma(python, root=None):
+        setup.save_files('alphanet', {'checkpoint': str(alpha/'oma.ckpt'), 'config': str(alpha/'oma.json')})
+        return 'OMA ready'
+    with patch.dict(os.environ, P4VASP_ALPHANET_PYTHON=sys.executable), \
+            patch.object(setup.Operation, 'prepare_oma', side_effect=prepare_oma):
+        m.refresh()
+        pump(lambda: m.prepare.get_mapped())
+        assert m.prepare.get_label() == 'Prepare AlphaNet OMA'
+        m.prepare.clicked()
+        pump(lambda: not m.job)
+        assert page.file_entries['checkpoint'].get_text() == str(alpha/'oma.ckpt')
+        assert page.file_entries['config'].get_text() == str(alpha/'oma.json')
+    form = InstallForm(host, 'alphanet', sys.executable, True)
+    assert form.prepare.get_label().startswith('Prepare AlphaNet OMA')
+    assert form.selection()[-1] is False  # remembered model
+    setup.save_files('alphanet', None)
+    form = InstallForm(host, 'alphanet', sys.executable, True)
+    assert form.selection()[-1] is True
     page.model.set_active_id('emt')
     assert not m.get_visible() and page.build_button.get_sensitive()
     host.destroy()

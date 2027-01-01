@@ -128,7 +128,7 @@ TOPICS = {
         'In MLIP choose the model and check the detected paths. Only load trusted files. Install deepmd for both DPA models or alphanet for AlphaNet. Replace example paths with your files.\nbash install/install-mlip.sh deepmd',
         'DPA-3 needs a frozen .pth for your chosen branch.\np4v relax POSCAR --model dpa-3 --checkpoint solid3.pth',
         'DPA-4 surfaces and adsorbates on CPU: choose Install with Prepare OC20M or click Prepare OC20M (CPU) in Model Manager. Allow 40+ minutes and install C++ build tools. Other branches need a .pt2 frozen for the target device and runtime. See doc/mlip-relax-zh.md for freezing commands.\np4v relax POSCAR --model dpa-4 --checkpoint solid4.pt2',
-        'AlphaNet needs a .ckpt or .pt and its matching JSON configuration.\np4v relax POSCAR --model alphanet --checkpoint model.ckpt --config model.json'),
+        'AlphaNet bulk materials: click Prepare AlphaNet OMA to verify and save oma.ckpt and oma.json. Manual models need one trusted .ckpt or .pt and matching JSON. No compilation is needed.\np4v relax POSCAR --model alphanet --checkpoint model.ckpt --config model.json'),
     'uma': (
         'UMA license, login and first run',
         'Sign in to Hugging Face in a browser. Review the FAIR Chemistry license and sharing terms. If you agree, complete the form accurately, check it before submission and wait for access.\nhttps://huggingface.co/facebook/UMA',
