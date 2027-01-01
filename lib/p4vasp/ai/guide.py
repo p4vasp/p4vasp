@@ -121,7 +121,7 @@ TOPICS = {
         'Orb-v3 conservative OMAT uses the orb installer argument.\np4v relax POSCAR --model orb-v3',
         'SevenNet 7net-0 uses sevennet.\np4v relax POSCAR --model sevennet',
         'MatterSim 1M uses mattersim.\np4v relax POSCAR --model mattersim',
-        'MatRIS 10M OAM uses matris and requires Git for installation.\np4v relax POSCAR --model matris',
+        'Install MatRIS 10M OAM with matris. Git is optional.\np4v relax POSCAR --model matris',
         'For playback and convergence checks see /help mlip-control. Confirm the final structure with VASP.'),
     'mlip-files': (
         'DPA and AlphaNet checkpoints',

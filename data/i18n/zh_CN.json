@@ -147,7 +147,7 @@
   "Orb-v3 conservative OMAT uses the orb installer argument.": "Orb-v3 conservative OMAT 的安装参数为 orb。",
   "SevenNet 7net-0 uses sevennet.": "SevenNet 7net-0 的安装参数为 sevennet。",
   "MatterSim 1M uses mattersim.": "MatterSim 1M 的安装参数为 mattersim。",
-  "MatRIS 10M OAM uses matris and requires Git for installation.": "MatRIS 10M OAM 的安装参数为 matris，安装时需要 Git。",
+  "Install MatRIS 10M OAM with matris. Git is optional.": "MatRIS 10M OAM 的安装参数为 matris，无需安装 Git。",
   "For playback and convergence checks see /help mlip-control. Confirm the final structure with VASP.": "回放与收敛检查见 /help mlip-control。请用 VASP 验证最终结构。",
   "DPA and AlphaNet checkpoints": "DPA 和 AlphaNet 权重文件",
   "In MLIP choose the model and browse for trusted files. Install deepmd for both DPA models or alphanet for AlphaNet. Replace example paths with your files.": "在 MLIP中选择模型并浏览可信文件。两种 DPA 均安装 deepmd，AlphaNet 安装 alphanet。请替换示例路径。",

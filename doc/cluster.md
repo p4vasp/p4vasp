@@ -52,7 +52,7 @@ external services you use. The installer does not install Slurm, GPU drivers or 
 
 ## Headless alternatives
 
-For relaxation alone, load Python 3.12 with venv and pip, plus Git for MatRIS.
+For relaxation alone, load Python 3.12 with venv and pip, with network access to GitHub for the MatRIS archive.
 Choose one installation command from the checkout, then set the same two exports above.
 
 ```bash

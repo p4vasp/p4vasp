@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.37.1] - 2026-12-31
+
+- MatRIS now installs from a verified source ZIP, including on Windows computers without Git on PATH.
+- MatRIS 安装改为下载并校验源码压缩包，解决 Windows 找不到 Git 时安装失败的问题。
+
 ## [1.37.0] - 2026-12-31
 
 - Load System and file and folder pickers hide dot-prefixed entries by default. Select **Show hidden files and folders** to reveal them in the current dialog.

@@ -46,7 +46,7 @@ winget install -e --id Python.Python.3.12 --architecture x64
 
 1. 在 **MLIP** 选择模型，展开 **Model Manager（模型管理器）**。管理器保留 **Check** 和 **Install/Update** 两个环境操作按钮。EMT 使用 ASE 测试势，无需管理器。
 2. **Check** 检测当前模型环境并验证导入；未找到已保存或源码环境时，也检查科学环境与检测到的基础 Python，导入成功才记住路径。随后在线读取 PyPI 包版本，显示已安装版本及受支持的更新。网络不可用时明确显示未完成在线检查，不代表已经是最新版。该检查不下载权重，不运行优化。对于固定版本的后端，仅允许更新到安装器支持的版本；若上游版本更高，单独提示。固定源码的 MatRIS 随 p4vasp 发布更新。环境变量指定的解释器可检查，但不会从界面替换。
-3. **Install / Update**：缺少环境时显示 Install；已检测到环境时显示 Update，在 Check 找到受支持的新版本后启用。点击后选择安装目录、可信的 Python 3.12（需要 venv/ensurepip、pip）和 CPU only。默认在与 p4vasp 同级的 `p4vasp_mlips/environments` 中新建独立环境；更新也不直接修改旧环境，通过 pip check 与模型导入检查后才切换，失败保留原环境。**设置 → 常规 → MLIP** 可修改默认目录。请使用程序文件夹之外的可写位置，并保留基础 Python。安装器检测常见及已登记的 Conda Python 3.12，科学环境版本不符时跳过。Windows 需要独立的 64 位 Python 及上游兼容软件包。需要网络和数 GB 空间，MatRIS 还需要 Git；首次预优化可能另需下载权重。新版本不保证上游依赖可在本机安装，失败时查看状态信息。
+3. **Install / Update**：缺少环境时显示 Install；已检测到环境时显示 Update，在 Check 找到受支持的新版本后启用。点击后选择安装目录、可信的 Python 3.12（需要 venv/ensurepip、pip）和 CPU only。默认在与 p4vasp 同级的 `p4vasp_mlips/environments` 中新建独立环境；更新也不直接修改旧环境，通过 pip check 与模型导入检查后才切换，失败保留原环境。**设置 → 常规 → MLIP** 可修改默认目录。请使用程序文件夹之外的可写位置，并保留基础 Python。安装器检测常见及已登记的 Conda Python 3.12，科学环境版本不符时跳过。Windows 需要独立的 64 位 Python 及上游兼容软件包。需要网络和数 GB 空间；首次预优化可能另需下载权重。新版本不保证上游依赖可在本机安装，失败时查看状态信息。
 4. 对 DPA 和 AlphaNet，在上方选择可信文件后点击 **Remember files** 保存路径。DPA-3 与 DPA-4 共用 deepmd 环境，分别保存权重路径。**Forget files** 只清除路径。命令行仍须显式指定权重。
 5. 对 UMA，在管理器中点击 **Step 1. Request UMA access**，核对许可与表单后提交。获批后点击 **Step 2. Create a token**，使用同一账号，在顶部 **Token type** 中点击中间的 **Read**，跳过 **Presets**，无需选择 **Read-Only**。令牌可命名为 `p4v`，创建后复制。回到 **Step 3. Paste your token below** 下方的输入框粘贴令牌，点击 **Verify & Save**。成功后，输入框会显示 **Token saved on this computer.**，无需再次粘贴。已有登录可直接检查。Hugging Face 会缓存登录凭证，p4vasp 配置只保存文件路径。请勿在共享账号中保存个人令牌。
 6. 本机 GUI 和 `p4v relax` 优先使用显式设置的 `P4VASP_<后端>_PYTHON`，其次使用 `~/.p4vasp/mlip.json` 保存的环境，最后查找源码目录的 `.venv-<后端>`。设置环境变量时管理器会显示变量名称，请取消该变量后重启以更换环境。更改默认目录不会移动或删除已安装的环境。
@@ -94,7 +94,7 @@ bash install/install-mlip.sh fairchem --cpu   # → .venv-fairchem（Meta UMA）
 | `sevennet` | `sevennet` | [SevenNet](https://sevennet.readthedocs.io/en/stable/user_guide/ase_calculator.html) 7net-0 |
 | `mattersim` | `mattersim` | [MatterSim](https://github.com/microsoft/mattersim) v1.0.0 1M |
 | `chgnet` | `chgnet` | [CHGNet](https://github.com/CederGroupHub/chgnet) 自带预训练模型 |
-| `matris` | `matris` | [MatRIS](https://github.com/HPC-AI-Team/MatRIS) matris_10m_oam，efsm，torch 模式，安装需要 Git |
+| `matris` | `matris` | [MatRIS](https://github.com/HPC-AI-Team/MatRIS) matris_10m_oam，efsm，torch 模式，自动下载并校验固定版本的源码压缩包，无需安装 Git |
 | `dpa-3` | `deepmd` | [DPA-3.3-1M](https://huggingface.co/deepmodelingcommunity/DPA-3.3-1M) 选定分支后冻结的 .pth |
 | `dpa-4` | `deepmd` | [DPA4-Beta](https://huggingface.co/deepmodelingcommunity/DPA4-Beta) 在目标设备上冻结的 .pt2 |
 | `alphanet` | `alphanet` | [AlphaNet](https://github.com/zmyybc/AlphaNet/tree/jax_and_zbl/pretrained/MATPES) 的 .ckpt 或 .pt 及配套 JSON，需有匹配 PyTorch 的 torch-scatter 安装包 |

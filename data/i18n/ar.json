@@ -131,7 +131,7 @@
   "Orb-v3 conservative OMAT uses the orb installer argument.": "لتثبيت Orb-v3 conservative OMAT استخدم orb.",
   "SevenNet 7net-0 uses sevennet.": "لتثبيت SevenNet 7net-0 استخدم sevennet.",
   "MatterSim 1M uses mattersim.": "لتثبيت MatterSim 1M استخدم mattersim.",
-  "MatRIS 10M OAM uses matris and requires Git for installation.": "لتثبيت MatRIS 10M OAM استخدم matris مع Git.",
+  "Install MatRIS 10M OAM with matris. Git is optional.": "لتثبيت MatRIS 10M OAM استخدم matris. لا تحتاج إلى Git.",
   "For playback and convergence checks see /help mlip-control. Confirm the final structure with VASP.": "للعرض والتحقق من التقارب راجع /help mlip-control. تحقق من البنية باستخدام VASP.",
   "DPA and AlphaNet checkpoints": "ملفات أوزان DPA وAlphaNet",
   "In MLIP choose the model and browse for trusted files. Install deepmd for both DPA models or alphanet for AlphaNet. Replace example paths with your files.": "اختر ملفات موثوقة من MLIP. ثبّت deepmd لنماذج DPA أو alphanet لنموذج AlphaNet وغيّر المسارات.",

@@ -17,7 +17,11 @@ PACKAGES = {
     'chgnet': ('torch', 'chgnet==0.4.2'),
     'deepmd': ('torch', 'deepmd-kit[torch]==3.2.1'),
     'alphanet': ('torch==2.9.1', 'msc-alphanet==0.1.3'),
-    'matris': ('torch==2.11.0', 'matris @ git+https://github.com/HPC-AI-Team/MatRIS.git@bd6307bd1d37dbf741ed586f44ae41a3a52ced19'),
+    # Use the same pinned source without requiring git on the desktop PATH.
+    'matris': ('torch==2.11.0',
+               'matris @ https://github.com/HPC-AI-Team/MatRIS/archive/'
+               'bd6307bd1d37dbf741ed586f44ae41a3a52ced19.zip'
+               '#sha256=dc21942e28129f9ba1499e2c227d99502b711c3523663a4238ada4b2b0d90931'),
 }
 
 # Keep the Windows manager and its update check on the tested MACE stack.

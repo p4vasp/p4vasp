@@ -34,6 +34,15 @@ class ManagerTest(unittest.TestCase):
                 self.assertIn('torch-scatter', commands[3])
             compile(IMPORTS[backend], backend, 'exec')
 
+    def test_matris_installs_pinned_archive_without_git(self):
+        for platform, cpu in (('win32', True), ('linux', False)):
+            commands = []
+            with patch.object(sys, 'platform', platform):
+                install_packages('matris', cpu, commands.append)
+            spec, = [arg for cmd in commands for arg in cmd if arg.startswith('matris @ ')]
+            self.assertRegex(spec, r'^matris @ https://github\.com/HPC-AI-Team/MatRIS/archive/'
+                                   r'[0-9a-f]{40}\.zip#sha256=[0-9a-f]{64}$')
+
     def test_mace_install_and_update_require_torchscript(self):
         for cpu in (True, False):
             for version in (None, '0.3.17'):

@@ -131,7 +131,7 @@
   "Orb-v3 conservative OMAT uses the orb installer argument.": "Orb-v3 conservative OMAT の引数は orb です。",
   "SevenNet 7net-0 uses sevennet.": "SevenNet 7net-0 の引数は sevennet です。",
   "MatterSim 1M uses mattersim.": "MatterSim 1M の引数は mattersim です。",
-  "MatRIS 10M OAM uses matris and requires Git for installation.": "MatRIS 10M OAM の引数は matris です。Git が必要です。",
+  "Install MatRIS 10M OAM with matris. Git is optional.": "MatRIS 10M OAM の引数は matris です。Git は不要です。",
   "For playback and convergence checks see /help mlip-control. Confirm the final structure with VASP.": "再生と収束確認は /help mlip-control を参照し、最終構造を VASP で検証してください。",
   "DPA and AlphaNet checkpoints": "DPA と AlphaNet の重みファイル",
   "In MLIP choose the model and browse for trusted files. Install deepmd for both DPA models or alphanet for AlphaNet. Replace example paths with your files.": "MLIP で信頼できるファイルを選びます。DPA は deepmd、AlphaNet は alphanet をインストールし、パスを置き換えます。",

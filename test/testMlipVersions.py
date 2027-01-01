@@ -6,6 +6,7 @@ import sys
 import unittest
 from unittest.mock import patch
 from p4vasp.mlip_versions import CHECK_CODE
+from p4vasp.mlip_packages import package_specs
 
 
 class VersionsTest(unittest.TestCase):
@@ -43,6 +44,6 @@ class VersionsTest(unittest.TestCase):
         result = self.query('mace-torch', '1.0', OSError('offline'))
         self.assertIsNone(result['update'])
         self.assertIn('unavailable', result['message'])
-        result = self.query('matris @ git+https://example.invalid/repo@revision', '1.0', AssertionError('no network'))
+        result = self.query(package_specs('matris')[1], '1.0', AssertionError('no network'))
         self.assertIsNone(result['update'])
         self.assertIn('Pinned source', result['message'])
