@@ -133,6 +133,7 @@ class RelaxPage(Gtk.Paned):
         self.task_choice.set_active_id('oc20')
         self.task_choice.set_tooltip_text('Required for UMA: oc20 for surfaces + adsorbates, omat for bulk')
         self.task_choice.connect('changed', self.changed)
+        self.before_oc20m = None
         self.device = Gtk.ComboBoxText()
         for key, label in zip(DEVICES, ('Auto', 'CPU', 'CUDA (NVIDIA GPU)')):
             self.device.append(key, label)
@@ -370,20 +371,31 @@ class RelaxPage(Gtk.Paned):
         if path:
             entry.set_text(path)
 
+    def apply_files(self, model, files):
+        for key, field in self.file_entries.items():
+            field.set_text(files.get(key, ''))
+        if model == 'dpa-4' and Path(files.get('checkpoint', '')).name == 'OC20M.pt2':
+            if self.before_oc20m is None:
+                self.before_oc20m = self.device.get_active_id()
+            self.device.set_active_id('cpu')
+        elif self.before_oc20m is not None:
+            self.device.set_active_id(self.before_oc20m)
+            self.before_oc20m = None
+
     def model_changed(self, *_):
-        from p4vasp.mlip_launcher import backend_of
+        from p4vasp.mlip_launcher import backend_of, find_python
         model = self.model.get_active_id()
         backend = backend_of(model)
         fairchem = backend == 'fairchem'
         self.install_box.hide()
-        from p4vasp.mlip_manager import saved_files
-        files = saved_files(model) if model in CHECKPOINTS else {}
+        from p4vasp.mlip_manager import discover_files
+        files = discover_files(model, find_python(backend)) if model in CHECKPOINTS else {}
+        self.apply_files(model, files)
         self.manager.refresh()
         for key, row in self.file_rows.items():
             visible = model in CHECKPOINTS if key == 'checkpoint' else model == 'alphanet'
             for widget in row:
                 widget.set_visible(visible)
-            self.file_entries[key].set_text(files.get(key, '') if visible else '')
         if model in CHECKPOINTS:
             self.file_entries['checkpoint'].set_placeholder_text(' / '.join(CHECKPOINTS[model]))
         self.task_label.set_visible(fairchem)

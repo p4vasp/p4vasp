@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.38.0] - 2026-12-31
+
+- MLIP can prepare and test DPA-4 OC20M for CPU during installation or from Model Manager. DPA and AlphaNet now detect local files in their model folders.
+- MLIP 安装时或在模型管理器中可自动准备并验证 DPA-4 的 OC20M CPU 模型。DPA 与 AlphaNet 支持自动识别模型目录中的文件。
+
 ## [1.37.1] - 2026-12-31
 
 - MatRIS now installs from a verified source ZIP, including on Windows computers without Git on PATH.

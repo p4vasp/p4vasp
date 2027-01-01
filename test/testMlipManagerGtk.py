@@ -176,6 +176,37 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         pump(lambda: not m.job)
         install.assert_called_once_with('deepmd', sys.executable, True, root=custom, version=None)
         assert setup.install_root() == global_dir
+    page.model.set_active_id('dpa-4')
+    assert not m.prepare.get_visible()
+    setup_host = Gtk.OffscreenWindow()
+    form = InstallForm(setup_host, 'dpa-4', sys.executable, True)
+    setup_host.add(form)
+    setup_host.show_all()
+    pump(lambda: form.oc20m.get_mapped())
+    assert form.selection()[-1] is True
+    form.cpu.set_active(False)
+    assert form.selection()[-1] is False
+    setup_host.destroy()
+    target = custom/'DPA4/OC20M.pt2'
+
+    def mock_install(*args, **kwargs):
+        setup._save('python.deepmd', sys.executable)
+        target.parent.mkdir(parents=True)
+        target.touch()
+        return 'installed'
+
+    with patch('p4vasp.gtk3.mlip_folder.install_dialog', return_value=(*choice, True)), \
+            patch.object(setup.Operation, 'install', side_effect=mock_install), \
+            patch.object(setup.Operation, 'run', return_value='OC20M ready'):
+        m.install.clicked()
+        pump(lambda: not m.job)
+        assert page.file_entries['checkpoint'].get_text() == str(target)
+        assert page.device.get_active_id() == 'cpu'
+        pump(lambda: m.prepare.get_mapped())
+        page.model.set_active_id('dpa-3')
+        assert not m.prepare.get_visible() and page.device.get_active_id() == 'auto'
+        page.model.set_active_id('dpa-4')
+        assert page.file_entries['checkpoint'].get_text() == str(target)
     page.model.set_active_id('emt')
     assert not m.get_visible() and page.build_button.get_sensitive()
     host.destroy()

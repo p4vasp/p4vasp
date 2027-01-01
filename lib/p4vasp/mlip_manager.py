@@ -9,7 +9,7 @@ import sys
 import tempfile
 import threading
 
-from p4vasp.mlip_models import model_files
+from p4vasp.mlip_models import model_files, CHECKPOINTS
 from p4vasp.mlip_packages import IMPORTS, PACKAGES, install_packages, package_specs
 from p4vasp.model_worker import launch_options, scientific_python
 
@@ -127,6 +127,43 @@ def saved_files(model):
     except (ValueError, OSError):
         pass
     return {}
+
+
+def model_root(python):
+    # A per-install destination may differ from the global preference.
+    if python:
+        envs = Path(python).parent.parent.parent
+        if envs.name == 'environments':
+            return envs.parent
+    return install_root()
+
+
+def discover_files(model, python=None, root=None):
+    """Prefer a remembered selection. Never guess between multiple models."""
+    if model not in CHECKPOINTS:
+        return {}
+    saved = saved_files(model)
+    if saved:
+        try:
+            return model_files(model, **saved)
+        except (ValueError, OSError, TypeError):
+            pass
+    folder = {'dpa-4': 'DPA4', 'dpa-3': 'DPA3', 'alphanet': 'AlphaNet'}[model]
+    directory = (root or model_root(python))/folder
+    try:
+        files = [p for p in directory.iterdir() if p.is_file() and not p.name.startswith('.')]
+        candidates = [p for p in files if p.suffix in CHECKPOINTS[model]]
+        if len(candidates) != 1:
+            return {}
+        config = None
+        if model == 'alphanet':
+            configs = [p for p in files if p.suffix == '.json']
+            if len(configs) != 1:
+                return {}
+            config = configs[0]
+        return model_files(model, candidates[0], config)
+    except (ValueError, OSError):
+        return {}
 
 
 # Use the same check for automatic discovery and manual Browse selections.
@@ -367,6 +404,13 @@ class Operation:
         except Exception:
             shutil.rmtree(folder, ignore_errors=True)
             raise
+
+    def prepare_oc20m(self, python, root=None):
+        from p4vasp.mlip_dpa4 import prepare
+        path = prepare(self, python, validate_root(root or model_root(python)))
+        self.check_cancelled()
+        save_files('dpa-4', dict(checkpoint=str(path)))
+        return 'OC20M ready on CPU · ' + str(path)
 
     def auth(self, python, token=''):
         return self.run(python, ['-c', AUTH], secret=token.strip(), timeout=60)

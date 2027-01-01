@@ -66,6 +66,9 @@ class ModelManager(Gtk.Expander):
         self.files = line(button('Remember files', lambda: self.remember(True)),
                           button('Forget files', lambda: self.remember(False)))
         self.controls.add(self.files)
+        self.prepare = button(tr('Prepare OC20M (CPU)'), lambda: self.start('prepare'))
+        self.prepare.set_tooltip_text(tr('Surfaces and adsorbates. Verify local OC20M or download and compile (62 MB, C++ required, 40+ min).'))
+        self.controls.add(self.prepare)
 
         self.uma = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         for url, title in (
@@ -85,7 +88,7 @@ class ModelManager(Gtk.Expander):
         self.uma.add(line(self.token, self.login))
         self.uma.add(self.access)
         self.controls.add(self.uma)
-        for section in (self.current, self.files, self.uma):
+        for section in (self.current, self.files, self.prepare, self.uma):
             section.show_all()
             section.set_no_show_all(True)
 
@@ -139,6 +142,9 @@ class ModelManager(Gtk.Expander):
         self.set_status(self.override if overridden else result.get('message',
             tr('Click Check to detect the environment and check for updates.')))
         self.files.set_visible(self.model in CHECKPOINTS)
+        self.prepare.set_visible(self.model == 'dpa-4' and installed)
+        if self.model == 'dpa-4' and not self.page.file_entries['checkpoint'].get_text():
+            self.set_expanded(True)
         self.uma.set_visible(self.backend == 'fairchem')
         for widget in (self.token, self.login, self.access):
             widget.set_sensitive(bool(python))
@@ -163,13 +169,15 @@ class ModelManager(Gtk.Expander):
         cpu = self.cpu_only
         version = self.update_version
         root = None
+        prepare = action == 'prepare'
         if action == 'install':
             from p4vasp.gtk3.mlip_folder import install_dialog
             choice = install_dialog(self.page.parent_window(), self.model, selected, cpu,
                                     action='Update' if version else 'Install')
             if choice is None:
                 return
-            root, selected, cpu = choice
+            root, selected, cpu = choice[:3]
+            prepare = len(choice) == 4 and choice[3]
             self.set_expanded(True)
             self.base_python = selected
             self.cpu_only = cpu
@@ -184,6 +192,8 @@ class ModelManager(Gtk.Expander):
         job = manager.Operation(lambda text: GLib.idle_add(self.progress, job, text))
         self.job = job
         self.controls.set_sensitive(False)
+        for _, row in self.page.file_rows.values():
+            row.set_sensitive(False)
         self.stop.show()
         self.spinner.show()
         self.spinner.start()
@@ -192,8 +202,12 @@ class ModelManager(Gtk.Expander):
 
         def worker():
             try:
-                if action == 'install':
+                if action == 'prepare':
+                    result = job.prepare_oc20m(python)
+                elif action == 'install':
                     result = job.install(backend, selected, cpu, root=root, version=version)
+                    if prepare:
+                        result = job.prepare_oc20m(find_python(backend), root)
                 elif action == 'check':
                     result = job.check(backend, python)
                 else:
@@ -201,7 +215,7 @@ class ModelManager(Gtk.Expander):
             except Exception as error:
                 GLib.idle_add(self.finish, job, str(error), False)
             else:
-                GLib.idle_add(self.finish, job, result, True, action)
+                GLib.idle_add(self.finish, job, result, True, 'prepare' if prepare else action)
         threading.Thread(target=worker, daemon=True).start()
 
     def progress(self, job, text):
@@ -214,6 +228,13 @@ class ModelManager(Gtk.Expander):
             return False
         self.job = None
         self.controls.set_sensitive(True)
+        for _, row in self.page.file_rows.values():
+            row.set_sensitive(True)
+        if success and self.model in CHECKPOINTS and (action == 'prepare' or
+                not self.page.file_entries['checkpoint'].get_text()):
+            files = manager.discover_files(self.model, find_python(self.backend))
+            if files:
+                self.page.apply_files(self.model, files)
         self.stop.hide()
         self.spinner.stop()
         self.spinner.hide()
