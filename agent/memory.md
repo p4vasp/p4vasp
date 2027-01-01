@@ -6,6 +6,8 @@ Always address how other users will receive and use the fix on their computers. 
 
 ## Maintenance checkpoints
 
+2026-12-31 • [Simplified MLIP first run](update_history/update_2026_12_31.md#simplified-mlip-first-run) · Pending 1.38.0. Start pre-relax prepares missing AlphaNet OMA and CPU DPA-4 defaults. Custom files under Advanced. WSL offscreen checks passed with simulated setup. Updated Windows GUI unbuilt. No push approved.
+
 2026-12-31 • [AlphaNet OMA setup](update_history/update_2026_12_31.md#alphanet-oma-setup) · Pending 1.38.0. mlip_alphanet.py prepares bulk OMA with shared mlip_download.py. Windows fresh and cached probes passed, paths registered, Cu4 CLI converged. WSL 35 tests and three GUI checks passed. Packaged UI, macOS and GPU untested. No push approved.
 
 2026-12-31 • [DPA4 CPU setup](update_history/update_2026_12_31.md#dpa4-cpu-setup) · Local 1.38.0, pending push approval. MLIP installer and existing environments use mlip_dpa4.py for OC20M. Windows local checkpoint registered and tested, download and compiler detection verified. WSL 33 tests and three offscreen GTK checks passed. Full automated compilation in packaged GUI, macOS and GPU unverified. No weights in Git.

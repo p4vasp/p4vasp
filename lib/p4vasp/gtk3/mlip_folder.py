@@ -49,20 +49,21 @@ class InstallForm(Gtk.Box):
         self.cpu.set_active(cpu)
         self.add(self.cpu)
         self.prepare = None
+        self.auto_oma = None
         if model in ('dpa-4', 'alphanet'):
             from p4vasp.mlip_launcher import backend_of, find_python
             files = manager.discover_files(model, find_python(backend_of(model)))
             hint = error_label()
             if model == 'alphanet':
-                self.prepare = Gtk.CheckButton(label=tr('Prepare AlphaNet OMA (bulk materials)'))
-                self.prepare.set_active(not files)
-                hint.set_text(tr('Download and verify oma.ckpt and oma.json (19 MB). Existing files are checked before use.'))
+                self.auto_oma = not files
+                hint.set_text(tr('Includes AlphaNet OMA for bulk materials (19 MB).') if self.auto_oma
+                              else tr('Your existing AlphaNet model will be kept.'))
             else:
                 self.prepare = Gtk.CheckButton(label=tr('Prepare OC20M for CPU (surfaces and adsorbates)'))
                 self.prepare.set_active(cpu and not files)
                 self.cpu.connect('toggled', lambda w: self.prepare.set_active(w.get_active() and not files))
-                hint.set_text(tr('Uses trusted DPA4/OC20M.pt2 if present. Otherwise downloads 62 MB and compiles locally (C++ required, 40+ min).'))
-            self.add(self.prepare)
+                hint.set_text(tr('First setup may download 62 MB and compile locally (C++ required, 40+ min).'))
+                self.add(self.prepare)
             self.add(hint)
         self.error = error_label()
         self.add(self.error)
@@ -91,6 +92,8 @@ class InstallForm(Gtk.Box):
         root = manager.validate_root(self.folder.get_text().strip())
         python = manager.external_python(self.python.get_text().strip())
         choice = root, python, self.cpu.get_active()
+        if self.auto_oma is not None:
+            return (*choice, self.auto_oma)
         if self.prepare is not None:
             return (*choice, self.prepare.get_active())
         return choice

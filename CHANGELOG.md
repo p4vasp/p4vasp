@@ -32,6 +32,8 @@ Several changes made together in one update share one version; use the highest b
 
 ## [1.38.0] - 2026-12-31
 
+- **Start pre-relax** handles first-time AlphaNet OMA and DPA-4 CPU setup. Custom file controls are under **Model Manager → Advanced · Model files**.
+- 点击 **Start pre-relax** 即可自动准备 AlphaNet OMA 和 DPA-4 CPU 默认模型。自定义文件选项移至模型管理器的高级设置。
 - MLIP can download, verify and remember the AlphaNet OMA checkpoint and matching JSON for bulk materials.
 - MLIP 可自动下载、验证并记住 AlphaNet OMA 体相模型的权重和配套 JSON 文件。
 

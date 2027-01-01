@@ -847,7 +847,7 @@ Linux/WSL的该窗口通过GLUT使用X11/GLX，需要有效DISPLAY及GLUT/GLU；
 
 选择未安装的模型后，点击旁边的 **Install** 可选择安装路径。**设置 → 常规 → MLIP** 可保存默认路径。请将模型安装在 p4vasp 文件夹之外，以免升级时被删除。展开 **Model Manager**。可安装新环境、连接现有 Python、检查导入、记住权重文件，或申请 UMA 访问并登录。详见[管理器操作指南](mlip-relax-zh.md#在应用内管理模型)。
 
-选择 MACE、UMA、Orb-v3、SevenNet、MatterSim、CHGNet、DPA-4、DPA-3、AlphaNet 或 MatRIS，在本机预优化 VASP 初始结构。EMT 仅用于测试。DPA-4 支持自动准备 OC20M CPU 模型，AlphaNet 支持自动准备 OMA 体相模型。DPA 与 AlphaNet 可自动识别唯一的本地文件，也可通过 Browse… 手动指定。详见[安装和模型输入](mlip-relax-zh.md)。
+选择 MACE、UMA、Orb-v3、SevenNet、MatterSim、CHGNet、DPA-4、DPA-3、AlphaNet 或 MatRIS，在本机预优化 VASP 初始结构。EMT 仅用于测试。DPA-4 支持自动准备 OC20M CPU 模型，AlphaNet 支持自动准备 OMA 体相模型。打开结构，点击 **Start pre-relax**，如有提示请确认安装。自定义文件入口位于 **Model Manager → Advanced · Model files**。详见[安装和模型输入](mlip-relax-zh.md)。
 
 1. **Structure** 选一个已打开的体系（**Refresh** 重新读取列表），**Frame** 选 Show 中显示的帧、初始结构或末态结构。
 2. 选模型、设备（CPU / CUDA）、fmax、最大步数、优化器；UMA 需选 Task（oc20 表面+吸附物，omat 体相）。可勾选同时优化晶胞（仅体相）或只做单点。

@@ -125,7 +125,7 @@ class RelaxPage(Gtk.Paned):
         for key, label in MODELS:
             self.model.append(key, label)
         self.model.set_active_id(MODELS[0][0])
-        self.model.set_tooltip_text('Models with local files require trusted checkpoints.')
+        self.model.set_tooltip_text(tr('AlphaNet OMA for bulk materials. DPA-4 OC20M for surfaces and adsorbates.'))
         self.model.connect('changed', self.model_changed)
         self.task_choice = Gtk.ComboBoxText()
         for key, label in TASKS:
@@ -201,7 +201,7 @@ class RelaxPage(Gtk.Paned):
         # One shared action row in Model Manager: Check and Install/Update.
         self.install_model = self.manager.install
         rows = (('Structure', source_box), ('Frame', self.frame), ('Model', model_row), (self.task_label, self.task_choice),
-                *self.file_rows.values(), (None, self.manager), ('Device', self.device), ('fmax (eV/Å)', self.fmax), ('Maximum steps', self.steps), ('Optimizer', self.optimizer))
+                (None, self.manager), ('Device', self.device), ('fmax (eV/Å)', self.fmax), ('Maximum steps', self.steps), ('Optimizer', self.optimizer))
         for row, (label, widget) in enumerate(rows):
             if label is None:
                 grid.attach(widget, 0, row, 2, 1)
@@ -415,20 +415,62 @@ class RelaxPage(Gtk.Paned):
             self.log_scroll.update_output(tr('Please pre-relax again.'), None)
         self.set_busy(self.task is not None)
 
-    def request(self):
-        from p4vasp.mlip_task import options
+    def structure_input(self):
+        from p4vasp.Structure import Structure
         system = self.chosen_system()
         if system is None:
             raise ValueError('Open a structure first, then choose it.')
+        structure, description = structure_of(system, self.frame.get_active_id())
+        stream = StringIO()
+        Structure(structure).write(stream, newformat=1)
+        return stream.getvalue(), system, description
+
+    def request(self):
+        from p4vasp.mlip_task import options
+        inputs = self.structure_input()
         request = options(self.model.get_active_id(), self.task_choice.get_active_id(), self.fmax.get_text(),
                           self.steps.get_text(), self.optimizer.get_active_id(), self.cell.get_active(),
                           self.single.get_active(), self.device.get_active_id(),
                           **{key: entry.get_text().strip() for key, entry in self.file_entries.items()})
-        from p4vasp.Structure import Structure
-        structure, description = structure_of(system, self.frame.get_active_id())
-        stream = StringIO()
-        Structure(structure).write(stream, newformat=1)
-        return request, stream.getvalue(), system, description
+        return request, *inputs
+
+    def prepare_first_run(self):
+        """Only resume the requested calculation if its input is still current."""
+        manager = self.manager
+        if not manager.installed and not manager.install.get_sensitive():
+            manager.set_expanded(True)
+            return
+        if manager.installed and (manager.model == 'dpa-3' or
+                                  any(e.get_text().strip() for e in self.file_entries.values())):
+            manager.set_expanded(True)
+            manager.files.set_expanded(True)
+            self.status.set_text(tr('Check the custom model files under Advanced.'))
+            return
+        if manager.model == 'dpa-4' and self.device.get_active_id() == 'cuda':
+            manager.set_expanded(True)
+            manager.files.set_expanded(True)
+            self.status.set_text(tr('Select CPU for automatic OC20M setup or choose a CUDA model under Advanced.'))
+            return
+        poscar, system, _ = self.structure_input()
+        def settings():
+            return (self.restart.get_active(), self.cell.get_active(), self.single.get_active(),
+                    self.fmax.get_text(), self.steps.get_text(), self.optimizer.get_active_id(),
+                    self.frame.get_active_id())
+
+        initial = settings()
+
+        def resume():
+            try:
+                current, selected, _ = self.structure_input()
+            except ValueError as error:
+                self.status.set_text(str(error))
+                return
+            if selected is not system or current != poscar or initial != settings():
+                self.status.set_text(tr('Input changed during setup. Review it and start pre-relax again.'))
+            elif self.file_entries['checkpoint'].get_text():
+                self.build()
+
+        manager.start('prepare' if manager.installed else 'install', on_ready=resume)
 
     # Worker -------------------------------------------------------------------
     def set_busy(self, busy):
@@ -465,13 +507,18 @@ class RelaxPage(Gtk.Paned):
         from p4vasp.mlip_task import RelaxTask
         if self.task is not None or self.manager.job is not None:
             return None
+        if self.result is not None and self.saved is None and not self.restart.get_active():
+            self.changed()
+            return None
+        model = self.model.get_active_id()
         try:
+            if model in CHECKPOINTS:
+                required = ('checkpoint', 'config') if model == 'alphanet' else ('checkpoint',)
+                if not self.manager.installed or not all(self.file_entries[k].get_text().strip() for k in required):
+                    return self.prepare_first_run()
             request, poscar, system, description = self.request()
         except ValueError as error:
             self.status.set_text(str(error))
-            return None
-        if self.result is not None and self.saved is None and not self.restart.get_active():
-            self.changed()
             return None
         self.install_box.hide()
         source_name = str(system.NAME)

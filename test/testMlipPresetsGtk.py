@@ -19,6 +19,15 @@ for model, (_, backend, _) in PRESETS.items():
         time.sleep(.005)
     assert page.model.get_mapped() and page.build_button.get_sensitive()
     assert not page.task_choice.get_visible()
+    assert not any(e.get_mapped() for e in page.file_entries.values())
+    if model in CHECKPOINTS:
+        page.manager.set_expanded(True)
+        page.manager.files.set_expanded(True)
+        until = time.monotonic() + .15
+        while time.monotonic() < until:
+            while Gtk.events_pending():
+                Gtk.main_iteration_do(False)
+            time.sleep(.005)
     for key, row in page.file_rows.items():
         visible = model in CHECKPOINTS if key == 'checkpoint' else model == 'alphanet'
         assert all(w.get_mapped() == visible for w in row), (model, key)

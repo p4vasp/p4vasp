@@ -24,7 +24,7 @@ def pump(done=lambda: True):
 
 
 with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_value=Path(tmp)), \
-        patch.dict(os.environ, P4VASP_FAIRCHEM_PYTHON='', P4VASP_DEEPMD_PYTHON=''), \
+        patch.dict(os.environ, P4VASP_FAIRCHEM_PYTHON='', P4VASP_DEEPMD_PYTHON='', P4VASP_ALPHANET_PYTHON=''), \
         patch('p4vasp.mlip_launcher.venv_python', return_value=None), \
         patch.object(setup, 'bootstrap_python', return_value='/trusted/python312'):
     theme.apply()
@@ -202,7 +202,8 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         pump(lambda: not m.job)
         assert page.file_entries['checkpoint'].get_text() == str(target)
         assert page.device.get_active_id() == 'cpu'
-        pump(lambda: m.prepare.get_mapped())
+        assert not m.get_expanded()
+        assert not page.file_entries['checkpoint'].get_mapped()
         page.model.set_active_id('dpa-3')
         assert not m.prepare.get_visible() and page.device.get_active_id() == 'auto'
         page.model.set_active_id('dpa-4')
@@ -218,18 +219,50 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     with patch.dict(os.environ, P4VASP_ALPHANET_PYTHON=sys.executable), \
             patch.object(setup.Operation, 'prepare_oma', side_effect=prepare_oma):
         m.refresh()
-        pump(lambda: m.prepare.get_mapped())
-        assert m.prepare.get_label() == 'Prepare AlphaNet OMA'
-        m.prepare.clicked()
-        pump(lambda: not m.job)
+        assert not m.files.get_expanded() and not m.prepare.get_mapped()
+        assert not any(e.get_mapped() for e in page.file_entries.values())
+        source = ('input', object(), 'initial')
+        with patch.object(page, 'structure_input', return_value=source), patch.object(page, 'build') as resume:
+            page.build_button.clicked()
+            pump(lambda: not m.job)
+            resume.assert_called_once_with()
+        assert not m.get_expanded()
+        with patch.object(page, 'structure_input', return_value=source):
+            args = page.request()[0]['args']
+            assert args[args.index('--checkpoint') + 1] == str(alpha/'oma.ckpt')
+            assert args[args.index('--config') + 1] == str(alpha/'oma.json')
         assert page.file_entries['checkpoint'].get_text() == str(alpha/'oma.ckpt')
         assert page.file_entries['config'].get_text() == str(alpha/'oma.json')
     form = InstallForm(host, 'alphanet', sys.executable, True)
-    assert form.prepare.get_label().startswith('Prepare AlphaNet OMA')
-    assert form.selection()[-1] is False  # remembered model
+    assert form.prepare is None and not form.auto_oma  # remembered model
     setup.save_files('alphanet', None)
     form = InstallForm(host, 'alphanet', sys.executable, True)
-    assert form.selection()[-1] is True
+    assert form.selection()[-1] is True and form.prepare is None
+    with patch.dict(os.environ, P4VASP_ALPHANET_PYTHON=sys.executable), \
+            patch.object(setup.Operation, 'prepare_oma', side_effect=prepare_oma), \
+            patch.object(page, 'structure_input', side_effect=[source, ('new', source[1], 'initial')]), \
+            patch.object(page, 'build') as resume:
+        page.apply_files('alphanet', {})
+        m.refresh()
+        page.build_button.clicked()
+        pump(lambda: not m.job)
+        resume.assert_not_called()
+        assert 'Input changed' in page.status.get_text()
+    setup.save_files('alphanet', None)
+    page.apply_files('alphanet', {})
+    m.refresh()
+    def install_alpha(*args, **kwargs):
+        setup._save('python.alphanet', sys.executable)
+        return 'installed'
+    with patch('p4vasp.gtk3.mlip_folder.install_dialog', return_value=(*choice, True)), \
+            patch.object(setup.Operation, 'install', side_effect=install_alpha), \
+            patch.object(setup.Operation, 'prepare_oma', side_effect=prepare_oma), \
+            patch.object(page, 'structure_input', return_value=source), \
+            patch.object(page, 'build') as resume:
+        page.build_button.clicked()
+        pump(lambda: not m.job)
+        resume.assert_called_once_with()
+        assert not m.get_expanded() and not m.files.get_expanded()
     page.model.set_active_id('emt')
     assert not m.get_visible() and page.build_button.get_sensitive()
     host.destroy()

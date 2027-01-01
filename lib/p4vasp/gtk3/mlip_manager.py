@@ -63,11 +63,24 @@ class ModelManager(Gtk.Expander):
         self.current = line(self.path, self.check, self.install)
         self.controls.add(self.current)
 
-        self.files = line(button('Remember files', lambda: self.remember(True)),
-                          button('Forget files', lambda: self.remember(False)))
-        self.controls.add(self.files)
+        self.files = Gtk.Expander(label=tr('Advanced · Model files'))
+        advanced = Gtk.Grid(column_spacing=6, row_spacing=6)
+        for index, (label, field) in enumerate(page.file_rows.values()):
+            field.set_hexpand(True)
+            advanced.attach(label, 0, index, 1, 1)
+            advanced.attach(field, 1, index, 1, 1)
+        buttons = line(button('Remember files', lambda: self.remember(True)),
+                       button('Forget files', lambda: self.remember(False)))
+        advanced.attach(buttons, 0, 2, 2, 1)
         self.prepare = button('', lambda: self.start('prepare'))
-        self.controls.add(self.prepare)
+        advanced.attach(self.prepare, 0, 3, 2, 1)
+        self.files.add(advanced)
+        # Nested expanders can remap their child when the parent is shown again.
+        advanced.show_all()
+        advanced.set_no_show_all(True)
+        advanced.hide()
+        self.files.connect('notify::expanded', lambda w, *_: advanced.set_visible(w.get_expanded()))
+        self.controls.add(self.files)
 
         self.uma = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         for url, title in (
@@ -105,7 +118,10 @@ class ModelManager(Gtk.Expander):
 
     def refresh(self):
         self.token.set_text('')
+        changed_model = getattr(self, 'model', None) != self.page.model.get_active_id()
         self.model = self.page.model.get_active_id()
+        if changed_model:
+            self.files.set_expanded(False)
         previous_backend = self.backend
         self.backend = backend_of(self.model)
         if self.backend == 'emt':
@@ -119,6 +135,7 @@ class ModelManager(Gtk.Expander):
         python = find_python(self.backend)
         result = self.results.get((self.backend, python), {})
         installed = bool(python) and result.get('installed', True)
+        self.installed = installed
         self.update_version = result.get('update') if installed else None
         self.install.set_label(tr('Update') if installed else tr('Install'))
         self.install.set_sensitive(not overridden and (not installed or bool(self.update_version)))
@@ -149,8 +166,24 @@ class ModelManager(Gtk.Expander):
             self.prepare.set_label(tr('Prepare OC20M (CPU)'))
             self.prepare.set_tooltip_text(tr('Surfaces and adsorbates. Verify local OC20M or download and compile (62 MB, C++ required, 40+ min).'))
         self.prepare.set_visible(supported and installed)
-        if supported and not self.page.file_entries['checkpoint'].get_text():
-            self.set_expanded(True)
+        if self.model in CHECKPOINTS:
+            paths = self.page.file_entries
+            ready = paths['checkpoint'].get_text() and (self.model != 'alphanet' or paths['config'].get_text())
+            if installed and ready:
+                if changed_model:
+                    self.set_expanded(False)
+            elif installed:
+                self.set_expanded(True)
+                if supported:
+                    self.state_label.set_text(tr('First use'))
+                    self.set_status(tr('Start pre-relax will set up OMA for bulk materials (19 MB).')
+                                    if self.model == 'alphanet' else
+                                    tr('Start pre-relax will prepare OC20M for CPU (62 MB, C++ required, 40+ min).'))
+                else:
+                    self.set_status(tr('DPA-3 needs a trusted model file. Choose it once under Advanced.'))
+            else:
+                self.set_expanded(True)
+                self.set_status(tr('Click Install to set up this model.'))
         self.uma.set_visible(self.backend == 'fairchem')
         for widget in (self.token, self.login, self.access):
             widget.set_sensitive(bool(python))
@@ -165,9 +198,10 @@ class ModelManager(Gtk.Expander):
             return
         for key, entry in entries.items():
             entry.set_text(paths.get(key, ''))
+        self.refresh()
         self.set_status(tr('Saved') if save else tr('File paths cleared.'))
 
-    def start(self, action):
+    def start(self, action, on_ready=None):
         if self.job or self.page.task is not None:
             return
         python = find_python(self.backend)
@@ -198,6 +232,8 @@ class ModelManager(Gtk.Expander):
         job = manager.Operation(lambda text: GLib.idle_add(self.progress, job, text))
         setup = job.prepare_oma if self.model == 'alphanet' else job.prepare_oc20m
         self.job = job
+        self.on_ready = on_ready
+        self.set_expanded(True)
         self.controls.set_sensitive(False)
         for _, row in self.page.file_rows.values():
             row.set_sensitive(False)
@@ -234,6 +270,7 @@ class ModelManager(Gtk.Expander):
         if not self.page.alive or self.job is not job:
             return False
         self.job = None
+        on_ready, self.on_ready = self.on_ready, None
         self.controls.set_sensitive(True)
         for _, row in self.page.file_rows.values():
             row.set_sensitive(True)
@@ -262,6 +299,11 @@ class ModelManager(Gtk.Expander):
         if success:
             self.page.install_box.hide()
         self.page.set_busy(False)
+        if (success and action in ('prepare', 'install') and self.model in CHECKPOINTS
+                and self.page.file_entries['checkpoint'].get_text() and not job.cancelled.is_set()):
+            self.set_expanded(False)
+            if on_ready:
+                on_ready()
         return False
 
     def cancel(self):
