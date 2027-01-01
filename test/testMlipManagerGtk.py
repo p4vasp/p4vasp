@@ -156,7 +156,10 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     form = InstallForm(form_host, 'dpa-3', sys.executable, True)
     form_host.add(form)
     form_host.show_all()
-    pump(lambda: form.warning.get_mapped())
+    pump(lambda: form.advanced.get_mapped())
+    assert not form.folder.get_mapped() and not form.python.get_mapped()
+    form.advanced.set_expanded(True)
+    pump(lambda: form.warning.get_mapped() and form.folder.get_allocated_width() > 150)
     assert form.folder.get_text() == str(global_dir)
     assert form.folder.get_allocated_width() > 150
     with patch('p4vasp.gtk3.mlip_folder.FolderDialog') as picker:
@@ -182,6 +185,10 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     form = InstallForm(setup_host, 'dpa-4', sys.executable, True)
     setup_host.add(form)
     setup_host.show_all()
+    pump(lambda: form.advanced.get_mapped())
+    assert not form.prepare.get_mapped() and not form.cpu.get_mapped()
+    assert form.selection()[-1] is True
+    form.advanced.set_expanded(True)
     pump(lambda: form.prepare.get_mapped())
     assert form.selection()[-1] is True
     form.cpu.set_active(False)
@@ -219,7 +226,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     with patch.dict(os.environ, P4VASP_ALPHANET_PYTHON=sys.executable), \
             patch.object(setup.Operation, 'prepare_oma', side_effect=prepare_oma):
         m.refresh()
-        assert not m.files.get_expanded() and not m.prepare.get_mapped()
+        assert not page.advanced.get_expanded() and not m.prepare.get_mapped()
         assert not any(e.get_mapped() for e in page.file_entries.values())
         source = ('input', object(), 'initial')
         with patch.object(page, 'structure_input', return_value=source), patch.object(page, 'build') as resume:
@@ -262,7 +269,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         page.build_button.clicked()
         pump(lambda: not m.job)
         resume.assert_called_once_with()
-        assert not m.get_expanded() and not m.files.get_expanded()
+        assert not m.get_expanded() and not page.advanced.get_expanded()
     page.model.set_active_id('emt')
     assert not m.get_visible() and page.build_button.get_sensitive()
     host.destroy()

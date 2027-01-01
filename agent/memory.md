@@ -6,6 +6,8 @@ Always address how other users will receive and use the fix on their computers. 
 
 ## Maintenance checkpoints
 
+2026-12-31 • [MLIP advanced controls](update_history/update_2026_12_31.md#mlip-advanced-controls) · Pending 1.38.0. MLIP → Advanced now holds all file and calculation options. Model changes reset optimization settings. WSL 35 tests and four offscreen GTK checks passed. Windows GUI unbuilt, macOS unverified. No push approved.
+
 2026-12-31 • [Simplified MLIP first run](update_history/update_2026_12_31.md#simplified-mlip-first-run) · Pending 1.38.0. Start pre-relax prepares missing AlphaNet OMA and CPU DPA-4 defaults. Custom files under Advanced. WSL offscreen checks passed with simulated setup. Updated Windows GUI unbuilt. No push approved.
 
 2026-12-31 • [AlphaNet OMA setup](update_history/update_2026_12_31.md#alphanet-oma-setup) · Pending 1.38.0. mlip_alphanet.py prepares bulk OMA with shared mlip_download.py. Windows fresh and cached probes passed, paths registered, Cu4 CLI converged. WSL 35 tests and three GUI checks passed. Packaged UI, macOS and GPU untested. No push approved.

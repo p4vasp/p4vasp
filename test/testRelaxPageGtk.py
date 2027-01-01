@@ -268,7 +268,9 @@ assert 'Converged' in displayed() and 'not VASP energies' in displayed()
 assert page.save_button.get_sensitive()
 print('PASS real EMT pre-relax: steps in the viewer, summary, save enabled')
 
-assert page.restart.get_mapped() and not page.restart.get_active()
+assert not page.restart.get_mapped() and not page.restart.get_active()
+page.advanced.set_expanded(True)
+assert pump(2, until=lambda: page.restart.get_mapped())
 page.steps.set_text('200')
 assert page.build() is None and page.result is result
 previous = Path(result['folder'])

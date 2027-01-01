@@ -20,14 +20,19 @@ for model, (_, backend, _) in PRESETS.items():
     assert page.model.get_mapped() and page.build_button.get_sensitive()
     assert not page.task_choice.get_visible()
     assert not any(e.get_mapped() for e in page.file_entries.values())
-    if model in CHECKPOINTS:
-        page.manager.set_expanded(True)
-        page.manager.files.set_expanded(True)
-        until = time.monotonic() + .15
-        while time.monotonic() < until:
-            while Gtk.events_pending():
-                Gtk.main_iteration_do(False)
-            time.sleep(.005)
+    controls = (page.frame, page.device, page.fmax, page.steps, page.optimizer, page.cell, page.single, page.restart)
+    assert page.advanced.get_mapped() and not page.advanced.get_expanded()
+    assert not any(w.get_mapped() for w in controls)
+    assert page.fmax.get_text() == '0.05' and page.steps.get_text() == '500'
+    assert page.optimizer.get_active_id() == 'BFGS'
+    assert not any(w.get_active() for w in (page.cell, page.single, page.restart))
+    page.advanced.set_expanded(True)
+    until = time.monotonic() + .15
+    while time.monotonic() < until:
+        while Gtk.events_pending():
+            Gtk.main_iteration_do(False)
+        time.sleep(.005)
+    assert all(w.get_mapped() for w in controls), model
     for key, row in page.file_rows.items():
         visible = model in CHECKPOINTS if key == 'checkpoint' else model == 'alphanet'
         assert all(w.get_mapped() == visible for w in row), (model, key)
@@ -37,10 +42,18 @@ for model, (_, backend, _) in PRESETS.items():
             entry.set_text('pending')
         else:
             assert not entry.get_text()
+    page.single.set_active(True)
+    page.steps.set_text('7')
+    page.advanced.set_expanded(False)
+    assert page.single.get_active() and page.steps.get_text() == '7'
     page.show_install(backend)
     assert backend in page.install_command.get_text()
 page.model.set_active_id('uma-s-1p1')
 assert page.task_choice.get_visible() and not page.install_box.get_visible()
+assert not page.task_choice.get_mapped() and not page.advanced.get_expanded()
+page.advanced.set_expanded(True)
+assert page.task_choice.get_mapped() and page.task_choice.get_active_id() == 'oc20'
+assert not any(e.get_mapped() for e in page.file_entries.values())
 # Optionally exercise the actual async worker and trajectory viewer.
 import os
 if os.environ.get('P4VASP_TEST_CHGNET_POSCAR'):

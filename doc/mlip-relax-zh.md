@@ -24,6 +24,8 @@ winget install -e --id Python.Python.3.12 --architecture x64
 
 **Structure** 下拉框列出已打开的体系。启动时的 **New structure** 是空体系名称。直接点击 **Open POSCAR** 选择 POSCAR 或 CONTCAR，也可以点击 **Choose folder** 选择计算目录。程序优先读取 POSCAR，仅在它不存在时读取 CONTCAR。请核对按钮下方的路径和右侧预览，再点击 **Start pre-relax**。
 
+默认使用 BFGS、最大力 0.05 eV/Å、最多 500 步，固定晶胞，UMA 默认任务为 oc20。**Advanced** 中可调整帧、任务、设备、优化器、收敛条件和模型文件等。折叠面板会保留修改。切换模型时恢复默认计算参数，保留输入帧和各模型已记住的文件。安装窗口也可在 **Advanced** 中修改目录、Python 和 CPU 选项。
+
 直接读取的是单帧快照，**Frame** 暂时禁用。文件更新后请重新选择。选择已打开的体系可恢复原来的帧选项。若上次结果尚未保存，右侧保留该结果供保存或备份。优化结果仍需另存到新目录。
 
 ## 查看计算输出
@@ -32,7 +34,7 @@ winget install -e --id Python.Python.3.12 --architecture x64
 
 ## 在 MLIP 页面重新计算
 
-上次预优化结果尚未保存时，可以先另存到新目录，或勾选 **允许重启（先备份）** 再点击开始预优化。单点结果也可以这样备份。勾选仅本次有效。改变模型或参数会保留未保存的结果，关闭页面前仍需保存需要的结果。
+上次预优化结果尚未保存时，可以先另存到新目录，或在 **Advanced** 下勾选 **允许重启（先备份）** 再点击开始预优化。单点结果也可以这样备份。勾选仅本次有效。改变模型或参数会保留未保存的结果，关闭页面前仍需保存需要的结果。
 
 备份保存在当前选中结构的计算目录下，与 VASP 共用 `p4vasp_backups/`。每次重启新建 `mlip-<时间>-<编号>/`，界面会显示完整路径。结构没有可用的计算目录时，程序会请你选择目录。取消选择或写入失败时不会启动计算。顶层 POSCAR 是本次选中的输入，`previous/` 保存上一轮临时文件，单点结果另存为 `single-point.json`。`source/` 收集源目录现有的 POSCAR 和已识别的 MLIP 结构、轨迹及记录文件。备份失败时不启动新计算，仍可保存上次预优化结果。请自行清理旧备份。
 
@@ -47,7 +49,7 @@ winget install -e --id Python.Python.3.12 --architecture x64
 1. 在 **MLIP** 选择模型，展开 **Model Manager（模型管理器）**。管理器保留 **Check** 和 **Install/Update** 两个环境操作按钮。EMT 使用 ASE 测试势，无需管理器。
 2. **Check** 检测当前模型环境并验证导入；未找到已保存或源码环境时，也检查科学环境与检测到的基础 Python，导入成功才记住路径。随后在线读取 PyPI 包版本，显示已安装版本及受支持的更新。网络不可用时明确显示未完成在线检查，不代表已经是最新版。该检查不下载权重，不运行优化。对于固定版本的后端，仅允许更新到安装器支持的版本；若上游版本更高，单独提示。固定源码的 MatRIS 随 p4vasp 发布更新。环境变量指定的解释器可检查，但不会从界面替换。
 3. **Install / Update**：缺少环境时显示 Install；已检测到环境时显示 Update，在 Check 找到受支持的新版本后启用。点击后选择安装目录、可信的 Python 3.12（需要 venv/ensurepip、pip）和 CPU only。默认在与 p4vasp 同级的 `p4vasp_mlips/environments` 中新建独立环境；更新也不直接修改旧环境，通过 pip check 与模型导入检查后才切换，失败保留原环境。**设置 → 常规 → MLIP** 可修改默认目录。请使用程序文件夹之外的可写位置，并保留基础 Python。安装器检测常见及已登记的 Conda Python 3.12，科学环境版本不符时跳过。Windows 需要独立的 64 位 Python 及上游兼容软件包。需要网络和数 GB 空间；首次预优化可能另需下载权重。新版本不保证上游依赖可在本机安装，失败时查看状态信息。
-4. DPA 和 AlphaNet 优先读取已保存的有效路径，否则在 MLIP 安装目录的 DPA4、DPA3、AlphaNet 子目录中分别查找唯一的 .pt2、.pth 或一份 .ckpt/.pt 与一份 .json。如需自定义模型，展开 **Model Manager → Advanced · Model files**，用 **Browse…** 指定可信文件，再点击 **Remember files**。DPA-3 与 DPA-4 共用 deepmd 环境，分别保存权重路径。**Forget files** 只清除路径。命令行仍须显式指定权重。
+4. DPA 和 AlphaNet 优先读取已保存的有效路径，否则在 MLIP 安装目录的 DPA4、DPA3、AlphaNet 子目录中分别查找唯一的 .pt2、.pth 或一份 .ckpt/.pt 与一份 .json。如需自定义模型，展开 **MLIP → Advanced**，用 **Browse…** 指定可信文件，再点击 **Remember files**。DPA-3 与 DPA-4 共用 deepmd 环境，分别保存权重路径。**Forget files** 只清除路径。命令行仍须显式指定权重。
 5. 对 UMA，在管理器中点击 **Step 1. Request UMA access**，核对许可与表单后提交。获批后点击 **Step 2. Create a token**，使用同一账号，在顶部 **Token type** 中点击中间的 **Read**，跳过 **Presets**，无需选择 **Read-Only**。令牌可命名为 `p4v`，创建后复制。回到 **Step 3. Paste your token below** 下方的输入框粘贴令牌，点击 **Verify & Save**。成功后，输入框会显示 **Token saved on this computer.**，无需再次粘贴。已有登录可直接检查。Hugging Face 会缓存登录凭证，p4vasp 配置只保存文件路径。请勿在共享账号中保存个人令牌。
 6. 本机 GUI 和 `p4v relax` 优先使用显式设置的 `P4VASP_<后端>_PYTHON`，其次使用 `~/.p4vasp/mlip.json` 保存的环境，最后查找源码目录的 `.venv-<后端>`。设置环境变量时管理器会显示变量名称，请取消该变量后重启以更换环境。更改默认目录不会移动或删除已安装的环境。
 
@@ -105,7 +107,7 @@ bash install/install-mlip.sh fairchem --cpu   # → .venv-fairchem（Meta UMA）
 
 ### DPA-4 表面与吸附体系的 CPU 安装
 
-选择 **MLIP → DPA-4 → Install**，首次安装保留 **CPU only** 和 **Prepare OC20M**。已有 DeePMD 环境时，打开结构，点击 **Start pre-relax** 即可自动准备缺少的 CPU 模型。只在可信目录操作。已有 DPA4/OC20M.pt2 时会测试能量和力。缺少时会校验或下载 DPA4-Beta.pt（约 62 MB），在本机编译，测试通过后保存路径。无需再次浏览。保持程序运行，编译可能超过 40 分钟。
+选择 **MLIP → DPA-4 → Install**，首次安装使用默认设置。已有 DeePMD 环境时，打开结构，点击 **Start pre-relax** 即可自动准备缺少的 CPU 模型。只在可信目录操作。已有 DPA4/OC20M.pt2 时会测试能量和力。缺少时会校验或下载 DPA4-Beta.pt（约 62 MB），在本机编译，测试通过后保存路径。无需再次浏览。保持程序运行，编译可能超过 40 分钟。
 
 Windows 需安装 Visual Studio Build Tools，选择使用 C++ 的桌面开发和 Windows SDK。Linux 需要 C++ 编译器和开发头文件。编译失败后保留已安装的 DeePMD 环境，补齐工具后再次点击 Start pre-relax。更换设备或 PyTorch 之后如测试失败，请先移走旧 OC20M.pt2，再重新准备。其他分支或 GPU 请按模型卡手动冻结。加载前请确认模型适合目标体系。
 

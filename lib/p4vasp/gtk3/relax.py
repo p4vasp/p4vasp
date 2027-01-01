@@ -130,22 +130,18 @@ class RelaxPage(Gtk.Paned):
         self.task_choice = Gtk.ComboBoxText()
         for key, label in TASKS:
             self.task_choice.append(key, label)
-        self.task_choice.set_active_id('oc20')
         self.task_choice.set_tooltip_text('Required for UMA: oc20 for surfaces + adsorbates, omat for bulk')
         self.task_choice.connect('changed', self.changed)
-        self.before_oc20m = None
         self.device = Gtk.ComboBoxText()
         for key, label in zip(DEVICES, ('Auto', 'CPU', 'CUDA (NVIDIA GPU)')):
             self.device.append(key, label)
-        self.device.set_active_id('auto')
         self.device.connect('changed', self.changed)
-        self.fmax = Gtk.Entry(text='0.05', width_chars=6)
+        self.fmax = Gtk.Entry(width_chars=6)
         self.fmax.set_tooltip_text('Only movable atoms are counted')
-        self.steps = Gtk.Entry(text='500', width_chars=6)
+        self.steps = Gtk.Entry(width_chars=6)
         self.optimizer = Gtk.ComboBoxText()
         for name in OPTIMIZERS:
             self.optimizer.append(name, name)
-        self.optimizer.set_active_id('BFGS')
         self.cell = Gtk.CheckButton(label='Also relax the cell')
         self.cell.set_tooltip_text('For bulk only (FrechetCellFilter)')
         self.single = Gtk.CheckButton(label='Single point only')
@@ -196,24 +192,34 @@ class RelaxPage(Gtk.Paned):
         self.manager = ModelManager(self)
         self.manager.show_all()
         self.manager.set_no_show_all(True)
-        model_row = Gtk.Box(spacing=6)
-        model_row.pack_start(self.model, True, True, 0)
-        # One shared action row in Model Manager: Check and Install/Update.
         self.install_model = self.manager.install
-        rows = (('Structure', source_box), ('Frame', self.frame), ('Model', model_row), (self.task_label, self.task_choice),
-                (None, self.manager), ('Device', self.device), ('fmax (eV/Å)', self.fmax), ('Maximum steps', self.steps), ('Optimizer', self.optimizer))
-        for row, (label, widget) in enumerate(rows):
-            if label is None:
-                grid.attach(widget, 0, row, 2, 1)
-                continue
-            grid.attach(label if isinstance(label, Gtk.Label) else Gtk.Label(label=label, xalign=0), 0, row, 1, 1)
+        for row, (label, widget) in enumerate((('Structure', source_box), ('Model', self.model))):
+            grid.attach(Gtk.Label(label=tr(label), xalign=0), 0, row, 1, 1)
             grid.attach(widget, 1, row, 1, 1)
-        grid.attach(self.cell, 0, len(rows), 2, 1)
-        grid.attach(self.single, 0, len(rows)+1, 2, 1)
+        grid.attach(self.manager, 0, 2, 2, 1)
+
+        self.advanced = Gtk.Expander(label=tr('Advanced'))
+        options = Gtk.Grid(column_spacing=10, row_spacing=8)
+        rows = (('Frame', self.frame), (self.task_label, self.task_choice),
+                ('Device', self.device), ('fmax (eV/Å)', self.fmax),
+                ('Maximum steps', self.steps), ('Optimizer', self.optimizer))
+        for row, (label, widget) in enumerate(rows):
+            if isinstance(label, str):
+                label = Gtk.Label(label=tr(label), xalign=0)
+            options.attach(label, 0, row, 1, 1)
+            widget.set_hexpand(True)
+            options.attach(widget, 1, row, 1, 1)
         self.restart = Gtk.CheckButton(label='Allow restart (back up first)')
         self.restart.get_child().set_line_wrap(True)
         self.restart.get_child().set_max_width_chars(36)
-        grid.attach(self.restart, 0, len(rows)+2, 2, 1)
+        for row, widget in enumerate((self.cell, self.single, self.restart, self.manager.files), len(rows)):
+            options.attach(widget, 0, row, 2, 1)
+        self.advanced.add(options)
+        options.show_all()
+        options.set_no_show_all(True)
+        options.hide()
+        self.advanced.connect('notify::expanded', lambda w, *_: options.set_visible(w.get_expanded()))
+        grid.attach(self.advanced, 0, 3, 2, 1)
         self.settings = grid
         controls.pack_start(grid, False, False, 0)
 
@@ -375,12 +381,7 @@ class RelaxPage(Gtk.Paned):
         for key, field in self.file_entries.items():
             field.set_text(files.get(key, ''))
         if model == 'dpa-4' and Path(files.get('checkpoint', '')).name == 'OC20M.pt2':
-            if self.before_oc20m is None:
-                self.before_oc20m = self.device.get_active_id()
             self.device.set_active_id('cpu')
-        elif self.before_oc20m is not None:
-            self.device.set_active_id(self.before_oc20m)
-            self.before_oc20m = None
 
     def model_changed(self, *_):
         from p4vasp.mlip_launcher import backend_of, find_python
@@ -388,6 +389,15 @@ class RelaxPage(Gtk.Paned):
         backend = backend_of(model)
         fairchem = backend == 'fairchem'
         self.install_box.hide()
+        # A hidden single-point, restart or cell choice must not carry over to another model.
+        self.advanced.set_expanded(False)
+        self.task_choice.set_active_id('oc20')
+        self.device.set_active_id('auto')
+        self.optimizer.set_active_id('BFGS')
+        self.fmax.set_text('0.05')
+        self.steps.set_text('500')
+        for toggle in (self.cell, self.single, self.restart):
+            toggle.set_active(False)
         from p4vasp.mlip_manager import discover_files
         files = discover_files(model, find_python(backend)) if model in CHECKPOINTS else {}
         self.apply_files(model, files)
@@ -404,8 +414,8 @@ class RelaxPage(Gtk.Paned):
 
     def changed(self, *_):
         if self.result is not None and self.saved is None:
-            self.status.set_text(tr('Save the previous result or allow restart to back it up first.')
-                                 if 'frames' in self.result else tr('Allow restart to back up the previous result.'))
+            self.status.set_text(tr('Save the previous result or enable restart under Advanced.')
+                                 if 'frames' in self.result else tr('Enable restart under Advanced to back up the previous result.'))
         elif self.result is not None:
             if isinstance(self.viewer.frames, StepPreview):
                 self.viewer.set_frame_data([self.viewer.frames[self.viewer.index]], keep_camera=True)
@@ -443,12 +453,12 @@ class RelaxPage(Gtk.Paned):
         if manager.installed and (manager.model == 'dpa-3' or
                                   any(e.get_text().strip() for e in self.file_entries.values())):
             manager.set_expanded(True)
-            manager.files.set_expanded(True)
+            self.advanced.set_expanded(True)
             self.status.set_text(tr('Check the custom model files under Advanced.'))
             return
         if manager.model == 'dpa-4' and self.device.get_active_id() == 'cuda':
             manager.set_expanded(True)
-            manager.files.set_expanded(True)
+            self.advanced.set_expanded(True)
             self.status.set_text(tr('Select CPU for automatic OC20M setup or choose a CUDA model under Advanced.'))
             return
         poscar, system, _ = self.structure_input()

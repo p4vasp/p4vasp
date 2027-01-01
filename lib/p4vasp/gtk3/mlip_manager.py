@@ -63,25 +63,16 @@ class ModelManager(Gtk.Expander):
         self.current = line(self.path, self.check, self.install)
         self.controls.add(self.current)
 
-        self.files = Gtk.Expander(label=tr('Advanced · Model files'))
-        advanced = Gtk.Grid(column_spacing=6, row_spacing=6)
+        self.files = Gtk.Grid(column_spacing=6, row_spacing=6)
         for index, (label, field) in enumerate(page.file_rows.values()):
             field.set_hexpand(True)
-            advanced.attach(label, 0, index, 1, 1)
-            advanced.attach(field, 1, index, 1, 1)
+            self.files.attach(label, 0, index, 1, 1)
+            self.files.attach(field, 1, index, 1, 1)
         buttons = line(button('Remember files', lambda: self.remember(True)),
                        button('Forget files', lambda: self.remember(False)))
-        advanced.attach(buttons, 0, 2, 2, 1)
+        self.files.attach(buttons, 0, 2, 2, 1)
         self.prepare = button('', lambda: self.start('prepare'))
-        advanced.attach(self.prepare, 0, 3, 2, 1)
-        self.files.add(advanced)
-        # Nested expanders can remap their child when the parent is shown again.
-        advanced.show_all()
-        advanced.set_no_show_all(True)
-        advanced.hide()
-        self.files.connect('notify::expanded', lambda w, *_: advanced.set_visible(w.get_expanded()))
-        self.controls.add(self.files)
-
+        self.files.attach(self.prepare, 0, 3, 2, 1)
         self.uma = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         for url, title in (
             ('https://huggingface.co/facebook/UMA', 'Step 1. Request UMA access'),
@@ -120,10 +111,9 @@ class ModelManager(Gtk.Expander):
         self.token.set_text('')
         changed_model = getattr(self, 'model', None) != self.page.model.get_active_id()
         self.model = self.page.model.get_active_id()
-        if changed_model:
-            self.files.set_expanded(False)
         previous_backend = self.backend
         self.backend = backend_of(self.model)
+        self.files.set_visible(self.model in CHECKPOINTS)
         if self.backend == 'emt':
             self.page.install_model.hide()
             self.hide()
@@ -146,6 +136,8 @@ class ModelManager(Gtk.Expander):
         state_style = self.state_label.get_style_context()
         install_style = self.install.get_style_context()
         if installed:
+            if changed_model:
+                self.set_expanded(False)
             self.state_label.set_text(tr('Environment found'))
             state_style.remove_class('mlip-missing')
             install_style.remove_class('mlip-install')
@@ -157,7 +149,6 @@ class ModelManager(Gtk.Expander):
                 self.set_expanded(True)
         self.set_status(self.override if overridden else result.get('message',
             tr('Click Check to detect the environment and check for updates.')))
-        self.files.set_visible(self.model in CHECKPOINTS)
         supported = self.model in ('dpa-4', 'alphanet')
         if self.model == 'alphanet':
             self.prepare.set_label(tr('Prepare AlphaNet OMA'))
@@ -169,10 +160,7 @@ class ModelManager(Gtk.Expander):
         if self.model in CHECKPOINTS:
             paths = self.page.file_entries
             ready = paths['checkpoint'].get_text() and (self.model != 'alphanet' or paths['config'].get_text())
-            if installed and ready:
-                if changed_model:
-                    self.set_expanded(False)
-            elif installed:
+            if installed and not ready:
                 self.set_expanded(True)
                 if supported:
                     self.state_label.set_text(tr('First use'))
@@ -181,7 +169,7 @@ class ModelManager(Gtk.Expander):
                                     tr('Start pre-relax will prepare OC20M for CPU (62 MB, C++ required, 40+ min).'))
                 else:
                     self.set_status(tr('DPA-3 needs a trusted model file. Choose it once under Advanced.'))
-            else:
+            elif not installed:
                 self.set_expanded(True)
                 self.set_status(tr('Click Install to set up this model.'))
         self.uma.set_visible(self.backend == 'fairchem')
@@ -189,6 +177,7 @@ class ModelManager(Gtk.Expander):
             widget.set_sensitive(bool(python))
 
     def remember(self, save):
+        self.set_expanded(True)
         entries = self.page.file_entries
         try:
             paths = manager.save_files(self.model, {key: entry.get_text().strip()
@@ -235,8 +224,7 @@ class ModelManager(Gtk.Expander):
         self.on_ready = on_ready
         self.set_expanded(True)
         self.controls.set_sensitive(False)
-        for _, row in self.page.file_rows.values():
-            row.set_sensitive(False)
+        self.page.advanced.set_sensitive(False)
         self.stop.show()
         self.spinner.show()
         self.spinner.start()
@@ -272,8 +260,7 @@ class ModelManager(Gtk.Expander):
         self.job = None
         on_ready, self.on_ready = self.on_ready, None
         self.controls.set_sensitive(True)
-        for _, row in self.page.file_rows.values():
-            row.set_sensitive(True)
+        self.page.advanced.set_sensitive(True)
         if success and self.model in CHECKPOINTS and (action == 'prepare' or
                 not self.page.file_entries['checkpoint'].get_text()):
             files = manager.discover_files(self.model, find_python(self.backend))
