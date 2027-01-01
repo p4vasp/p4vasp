@@ -1,6 +1,6 @@
 # p4vasp maintenance memory
 
-2026-12-31 • [MatRIS without Git](update_history/update_2026_12_31.md#matris-without-git) · Local 1.37.1 uses verified source ZIP. Registered MatRIS on Windows without Git on PATH. Existing 1.37.0 CLI ran Cu4 for two steps. Desktop installer change pending release. No push authorized.
+2026-12-31 • [MatRIS without Git](update_history/update_2026_12_31.md#matris-without-git) · Local 1.37.1 uses verified source ZIP. Registered MatRIS on Windows without Git on PATH. Existing 1.37.0 CLI ran Cu4 for two steps. Clean native Windows installation without Git or pip cache passed. Added an offline packaging check and Windows CI test. Hosted CI and frozen 1.37.1 unverified. Await push approval.
 
 2026-12-31 • [Hidden file visibility](update_history/update_2026_12_31.md#hidden-file-visibility) · Published 1.37.0 at 009a598. Windows system and density pickers use CompactSelection. Windows and WSL GTK source tests, Windows release CI and downloaded ZIP checks passed. macOS untested.
 

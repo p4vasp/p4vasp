@@ -43,6 +43,13 @@ class ManagerTest(unittest.TestCase):
             self.assertRegex(spec, r'^matris @ https://github\.com/HPC-AI-Team/MatRIS/archive/'
                                    r'[0-9a-f]{40}\.zip#sha256=[0-9a-f]{64}$')
 
+    def test_packaged_matris_guard_rejects_git(self):
+        from p4vasp.windows_check import check_matris_installer
+        check_matris_installer()
+        with patch.dict(PACKAGES, matris=('torch', 'matris @ git+https://example.invalid/model.git')):
+            with self.assertRaisesRegex(RuntimeError, 'without Git'):
+                check_matris_installer()
+
     def test_mace_install_and_update_require_torchscript(self):
         for cpu in (True, False):
             for version in (None, '0.3.17'):

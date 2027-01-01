@@ -10,6 +10,19 @@ import time
 import traceback
 
 
+def check_matris_installer():
+    """Inspect the packaged manager's pip arguments without installing anything."""
+    import re
+    from p4vasp.mlip_manager import install_packages
+    commands = []
+    install_packages('matris', True, commands.append)
+    sources = [arg for cmd in commands for arg in cmd if arg.startswith('matris @ ')]
+    if (len(sources) != 1 or not re.fullmatch(
+            r'matris @ https://github\.com/HPC-AI-Team/MatRIS/archive/'
+            r'[0-9a-f]{40}\.zip#sha256=[0-9a-f]{64}', sources[0])):
+        raise RuntimeError('Expected a pinned MatRIS source ZIP with SHA256, installable without Git.')
+
+
 def main(args):
     if len(args) != 1:
         raise SystemExit('Usage: --check-runtime OUTPUT_DIR (new or empty directory)')
@@ -39,6 +52,8 @@ def main(args):
         for name in appletlist():
             importlib.import_module(name.rsplit('.', 1)[0])
         report['checks'].append('all registered applet modules import')
+        check_matris_installer()
+        report['checks'].append('MatRIS installer uses a pinned source ZIP without Git')
         resources = sorted((Path(p4vasp_home) / 'data/glade2').glob('*.glade'))
         assert len(resources) >= 40, 'Missing packaged Glade resources'
         property_errors = []

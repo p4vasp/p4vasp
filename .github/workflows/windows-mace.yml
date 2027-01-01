@@ -1,4 +1,4 @@
-name: Windows MACE CPU installation
+name: Windows MLIP CPU installations
 on:
   workflow_dispatch:
   push:
@@ -6,7 +6,10 @@ on:
       - 'lib/p4vasp/mlip_manager.py'
       - 'lib/p4vasp/mlip_packages.py'
       - 'lib/p4vasp/mlip_launcher.py'
+      - 'lib/p4vasp/mlip_models.py'
+      - 'lib/p4vasp/model_worker.py'
       - 'test/windows_mace_install.py'
+      - 'test/windows_matris_install.py'
       - '.github/workflows/windows-mace.yml'
 
 permissions:
@@ -14,6 +17,11 @@ permissions:
 
 jobs:
   install:
+    name: Install ${{ matrix.backend }} on Windows
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [mace, matris]
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -28,10 +36,10 @@ jobs:
         shell: bash
         run: |
           set -eo pipefail
-          if ! python -I -B -X utf8 test/windows_mace_install.py 2>&1 | tee mace-check.log; then
+          if ! python -I -B -X utf8 test/windows_${{ matrix.backend }}_install.py 2>&1 | tee mlip-check.log; then
             python - <<'PY'
           from pathlib import Path
-          lines = Path("mace-check.log").read_text(encoding="utf-8", errors="replace").splitlines()
+          lines = Path("mlip-check.log").read_text(encoding="utf-8", errors="replace").splitlines()
           stages = [s for s in lines if s.startswith(("Checking ", "Installing ", "Creating "))]
           stage = stages[-1] if stages else "Python setup"
           detail = " ".join(lines[-6:])[-1000:].replace("%", "%25")
