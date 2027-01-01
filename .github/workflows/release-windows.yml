@@ -32,6 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
+      title: ${{ steps.version.outputs.title }}
       tag: ${{ steps.version.outputs.tag }}
       build: ${{ steps.release.outputs.build }}
     steps:
@@ -54,6 +55,8 @@ jobs:
             echo "created $tag at $GITHUB_SHA"
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          title=$(python3 -c "import runpy; v=runpy.run_path('lib/p4vasp/version.py'); print(v.get('RELEASE_NAME') or 'p4vasp '+v['VERSION'])")
+          echo "title=$title" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Does the release already have the package?
         id: release
@@ -145,6 +148,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.decide.outputs.version }}
+          RELEASE_TITLE: ${{ needs.decide.outputs.title }}
         run: |
           set -euo pipefail
           tag="v$VERSION"
@@ -155,7 +159,7 @@ jobs:
           uploaded=false
           publish() {
             if ! gh release view "$tag" --json isDraft >/dev/null 2>&1; then
-              gh release create "$tag" --draft --verify-tag --title "p4vasp $VERSION" --notes-file ../../../notes.md || return 1
+              gh release create "$tag" --draft --verify-tag --title "$RELEASE_TITLE" --notes-file ../../../notes.md || return 1
             fi
             if ! "$uploaded"; then
               gh release upload "$tag" "$zip" "$zip.sha256" --clobber || return 1

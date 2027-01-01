@@ -37,6 +37,9 @@ class Credits(unittest.TestCase):
         self.assertIn('p4vasp '+DISPLAY_VERSION+'<', about_markup(SimpleNamespace(p4vasp_home='test')))
         self.assertEqual(version_text(display=True).split()[1], DISPLAY_VERSION)
         self.assertEqual(version_text().split()[1], VERSION)
+        if VERSION == '1.39.2':
+            self.assertIn('p4vasp_2027.01.01', version_text(display=True))
+            self.assertIn('p4vasp_2027.01.01', about_markup(SimpleNamespace(p4vasp_home='test')))
 
     def test_version_and_path_markup_escape(self):
         markup=about_markup(SimpleNamespace(name='Fork <A&B>',version='3',release='1',build_date='2026-11-01',p4vasp_home='/tmp/A&B/<fork>'))

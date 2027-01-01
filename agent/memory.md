@@ -6,6 +6,8 @@ Always address how other users will receive and use the fix on their computers. 
 
 ## Maintenance checkpoints
 
+2027-01-01 • [New Year release name](update_history/update_2027_01_01.md#new-year-release-name) · User approved publication of p4vasp_2027.01.01 (1.39.2). Verify Windows release title, assets and checks after push.
+
 2027-01-01 • [Full-width welcome](update_history/update_2027_01_01.md#full-width-welcome) · Local 1.39.2 welcome.py fills wide artwork panels. WSL GTK3 checks passed. Native Windows and macOS pending. No push approved.
 
 2027-01-01 • [Panoramic welcome](update_history/update_2027_01_01.md#panoramic-welcome) · Local 1.39.2 uses data/images/welcome-2027-wide.png with text above and below except on ultrawide screens. WSL GTK3 offscreen checks passed. Windows and macOS unverified. Await approval before pushing.
