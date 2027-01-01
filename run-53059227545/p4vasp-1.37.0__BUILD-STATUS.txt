@@ -1,0 +1,1 @@
+Synthetic runtime, GUI and bundled ASE/RDKit/pymatgen model checks passed; clean-machine acceptance pending.
