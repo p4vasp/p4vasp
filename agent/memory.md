@@ -6,6 +6,8 @@ Always address how other users will receive and use the fix on their computers. 
 
 ## Maintenance checkpoints
 
+2027-01-01 • [New Year welcome artwork](update_history/update_2027_01_01.md#new-year-welcome-artwork) · Local 1.39.1 uses the supplied JPEG as data/images/welcome.jpg. GTK3 welcome.py fits the entire picture. WSL offscreen startup and About checks passed. Unpublished, Windows and macOS untested.
+
 2027-01-01 • [Published Windows 1.39.0](update_history/update_2027_01_01.md#published-windows-1390) · Approved push 1c40e26. Release run 53092216409 and MACE/MatRIS installation checks passed. Published ZIP downloaded and verified. No local installation change.
 
 2026-12-31 • [DPA-3 automatic setup](update_history/update_2026_12_31.md#dpa-3-automatic-setup) · Local 1.39.0. mlip_dpa3.py prepares Omat24. Windows user checkpoint registered, CLI and updated Windows GTK source verified on Cu4 with existing DeePMD. WSL 38 tests and four offscreen checks passed. No push approved or new Windows package.

@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.39.1] - 2027-01-01
+
+- The empty startup view displays the full 2027 New Year illustration between the daily quote and the file-opening hint.
+- 启动画面换上 2027 新年插画，按原比例完整显示在每日名言和打开文件提示之间。
+
 ## [1.39.0] - 2026-12-31
 
 - DPA-3 now prepares the Omat24 model during installation or on the first pre-relaxation. Existing custom checkpoints are kept.

@@ -77,6 +77,8 @@ assert welcome._artwork() is not None
 from p4vasp.version import DISPLAY_VERSION
 if DISPLAY_VERSION.endswith('_CHRISTMAS'):
     assert (welcome._artwork().get_width(), welcome._artwork().get_height()) == (1792, 1344)
+else:
+    assert (welcome._artwork().get_width(), welcome._artwork().get_height()) == (1707, 1280)
 if os.environ.get('WELCOME_SCREENSHOT'):
     window.get_pixbuf().savev(os.environ['WELCOME_SCREENSHOT'], 'png', [], [])
 def pixels():
@@ -89,6 +91,24 @@ illustrated = pixels()
 with patch.object(welcome, '_artwork', return_value=None):
     assert pixels() != illustrated
 assert pixels() == illustrated
+
+# Check the actual painted bounds in tall and wide panels. The title and
+# opening hint must remain outside the image even when one dimension limits it.
+from p4vasp.gtk3 import GdkPixbuf
+sample = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 400, 300)
+sample.fill(0x000000ff)
+for width, height in ((360, 540), (960, 390)):
+    canvas = cairo.ImageSurface(cairo.FORMAT_RGB24, width, height)
+    with patch.object(welcome, '_artwork', return_value=sample):
+        welcome._background(cairo.Context(canvas), width, height, 60, 30)
+    data = canvas.get_data()
+    def dark(x, y):
+        return data[y * canvas.get_stride() + x * 4] < 128
+    xs = [x for x in range(width) if dark(x, (height + 30)//2)]
+    ys = [y for y in range(height) if dark(width//2, y)]
+    assert len(xs) * 3 == len(ys) * 4
+    assert xs[0] + xs[-1] == width - 1 and ys[0] + ys[-1] == height + 29
+    assert ys[0] >= 60 and ys[-1] < height - 30
 
 # No startup QR images or invisible click targets. Menu entries stay available.
 assert not getattr(applet.view, 'welcome_qr_boxes', ())

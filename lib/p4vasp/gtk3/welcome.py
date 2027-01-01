@@ -87,35 +87,26 @@ def _background(cr, width, height, header, footer):
     if image is None:
         return
     iw, ih = image.get_width(), image.get_height()
-    # Preserve both rows of faces. Fade the edges into the page on wide displays.
-    # The Christmas hats and the lower row of characters extend to both edges.
-    visible, center = (.93, .50) if _CHRISTMAS else (.80, .475)
-    scale = min(width/iw, (height-header-footer)/(visible*ih))
+    # Keep the year, fireworks and lower row inside the space between the labels.
+    available = height - header - footer
+    scale = min(width/iw, available/ih)
     if scale <= 0:
         return
     w, h = iw*scale, ih*scale
-    x, y = (width-w)/2, header + (height-header-footer)/2 - center*h
+    x, y = (width-w)/2, header + (available-h)/2
     cr.save()
-    cr.set_source_rgb(1.,.91,.84)
+    paper = cairo.LinearGradient(0, 0, 0, height)
+    for offset in (0, 1):
+        paper.add_color_stop_rgb(offset, 1., .976, .95)
+    paper.add_color_stop_rgb(.5, 1., .91, .84)
+    cr.set_source(paper)
     cr.paint()
     cr.translate(x,y)
     cr.scale(scale,scale)
     Gdk.cairo_set_source_pixbuf(cr,image,0,0)
     cr.get_source().set_filter(cairo.FILTER_BEST)
-    edge = cairo.LinearGradient(0,0,iw,0)
-    fade = min(.115,x/w)
-    for offset,alpha in ((0,0),(fade,1),(1-fade,1),(1,0)):
-        edge.add_color_stop_rgba(offset,1,1,1,alpha)
-    cr.mask(edge)
-    cr.restore()
-    wash = cairo.LinearGradient(0,0,0,height)
-    start, end = max(header,y), min(height-footer,y+h)
-    feather = min(24., (end-start)*.12)
-    for offset,alpha in ((0,.98),(start,1 if y >= header else .91),(start+feather,0),
-                         (end-feather,0),(end,1 if y+h <= height-footer else .93),(height,1)):
-        wash.add_color_stop_rgba(max(0,min(1,offset/height)),1.,.976,.95,alpha)
-    cr.set_source(wash)
     cr.paint()
+    cr.restore()
 
 
 def draw_welcome(widget, cr, quote_body='', quote_source='',
