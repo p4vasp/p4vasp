@@ -125,8 +125,8 @@ TOPICS = {
         'For playback and convergence checks see /help mlip-control. Confirm the final structure with VASP.'),
     'mlip-files': (
         'DPA and AlphaNet checkpoints',
-        'For default AlphaNet or CPU DPA-4, click Start pre-relax. For custom files use MLIP → Advanced. Only load trusted files. Install deepmd for both DPA models or alphanet for AlphaNet. Replace example paths with your files.\nbash install/install-mlip.sh deepmd',
-        'DPA-3 needs a frozen .pth for your chosen branch.\np4v relax POSCAR --model dpa-3 --checkpoint solid3.pth',
+        'For default DPA-3, AlphaNet or CPU DPA-4, click Start pre-relax. For custom files use MLIP → Advanced. Only load trusted files. Install deepmd for both DPA models or alphanet for AlphaNet. Replace example paths with your files.\nbash install/install-mlip.sh deepmd',
+        'Choose DPA-3 and click Start pre-relax for automatic Omat24 setup (42 MB). Use Advanced for another branch. The CLI needs the frozen .pth path.\np4v relax POSCAR --model dpa-3 --checkpoint solid3.pth',
         'For surfaces and adsorbates choose DPA-4 on CPU and click Start pre-relax. Confirm Install if prompted. OC20M is prepared automatically. Allow 40+ minutes and install C++ build tools. Other branches need a .pt2 frozen for the target device and runtime. See doc/mlip-relax-zh.md for freezing commands.\np4v relax POSCAR --model dpa-4 --checkpoint solid4.pt2',
         'For bulk materials choose AlphaNet, open a structure and click Start pre-relax. Confirm Install if prompted. OMA setup is automatic. Manual models need one trusted .ckpt or .pt and matching JSON. No compilation is needed.\np4v relax POSCAR --model alphanet --checkpoint model.ckpt --config model.json'),
     'uma': (

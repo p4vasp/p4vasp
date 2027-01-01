@@ -125,7 +125,7 @@ class RelaxPage(Gtk.Paned):
         for key, label in MODELS:
             self.model.append(key, label)
         self.model.set_active_id(MODELS[0][0])
-        self.model.set_tooltip_text(tr('AlphaNet OMA for bulk materials. DPA-4 OC20M for surfaces and adsorbates.'))
+        self.model.set_tooltip_text(tr('AlphaNet OMA for bulk materials. DPA-3 Omat24 for general materials. DPA-4 OC20M for surfaces and adsorbates.'))
         self.model.connect('changed', self.model_changed)
         self.task_choice = Gtk.ComboBoxText()
         for key, label in TASKS:
@@ -450,8 +450,7 @@ class RelaxPage(Gtk.Paned):
         if not manager.installed and not manager.install.get_sensitive():
             manager.set_expanded(True)
             return
-        if manager.installed and (manager.model == 'dpa-3' or
-                                  any(e.get_text().strip() for e in self.file_entries.values())):
+        if manager.installed and any(e.get_text().strip() for e in self.file_entries.values()):
             manager.set_expanded(True)
             self.advanced.set_expanded(True)
             self.status.set_text(tr('Check the custom model files under Advanced.'))

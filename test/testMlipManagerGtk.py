@@ -167,6 +167,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         form.folder.get_parent().get_children()[1].clicked()
         assert form.folder.get_text() == str(custom)
     choice = form.selection()
+    assert choice[3] is True
     form_host.destroy()
     assert page.install_model.get_mapped()
     with patch('p4vasp.gtk3.mlip_folder.install_dialog', return_value=None), \
@@ -174,10 +175,12 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         page.install_model.clicked()
         assert m.job is None and not canceled.called
     with patch('p4vasp.gtk3.mlip_folder.install_dialog', return_value=choice), \
-            patch.object(setup.Operation, 'install', return_value='ok') as install:
+            patch.object(setup.Operation, 'install', return_value='ok') as install, \
+            patch.object(setup.Operation, 'prepare_dpa3', return_value='ok') as prepare:
         page.install_model.clicked()
         pump(lambda: not m.job)
         install.assert_called_once_with('deepmd', sys.executable, True, root=custom, version=None)
+        prepare.assert_called_once_with(None, custom)
         assert setup.install_root() == global_dir
     page.model.set_active_id('dpa-4')
     assert not m.prepare.get_visible()
@@ -202,7 +205,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         target.touch()
         return 'installed'
 
-    with patch('p4vasp.gtk3.mlip_folder.install_dialog', return_value=(*choice, True)), \
+    with patch('p4vasp.gtk3.mlip_folder.install_dialog', return_value=choice), \
             patch.object(setup.Operation, 'install', side_effect=mock_install), \
             patch.object(setup.Operation, 'run', return_value='OC20M ready'):
         m.install.clicked()
@@ -212,7 +215,21 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         assert not m.get_expanded()
         assert not page.file_entries['checkpoint'].get_mapped()
         page.model.set_active_id('dpa-3')
-        assert not m.prepare.get_visible() and page.device.get_active_id() == 'auto'
+        assert m.prepare.get_visible() and page.device.get_active_id() == 'auto'
+        assert 'Omat24' in m.status.get_text() and not page.advanced.get_expanded()
+        dpa3 = custom/'DPA3/Omat24.pth'
+        dpa3.parent.mkdir()
+        dpa3.touch()
+        source = ('input', object(), 'initial')
+        with patch('p4vasp.mlip_dpa3.prepare', return_value=dpa3) as freeze, \
+                patch.object(page, 'structure_input', return_value=source), patch.object(page, 'build') as resume:
+            page.build_button.clicked()
+            pump(lambda: not m.job)
+            freeze.assert_called_once()
+            resume.assert_called_once_with()
+            assert str(dpa3) in page.request()[0]['args']
+            assert not page.advanced.get_expanded()
+            assert not page.file_entries['checkpoint'].get_mapped()
         page.model.set_active_id('dpa-4')
         assert page.file_entries['checkpoint'].get_text() == str(target)
     page.model.set_active_id('alphanet')
@@ -241,7 +258,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
         assert page.file_entries['checkpoint'].get_text() == str(alpha/'oma.ckpt')
         assert page.file_entries['config'].get_text() == str(alpha/'oma.json')
     form = InstallForm(host, 'alphanet', sys.executable, True)
-    assert form.prepare is None and not form.auto_oma  # remembered model
+    assert form.prepare is None and not form.auto_prepare  # remembered model
     setup.save_files('alphanet', None)
     form = InstallForm(host, 'alphanet', sys.executable, True)
     assert form.selection()[-1] is True and form.prepare is None
@@ -261,7 +278,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_val
     def install_alpha(*args, **kwargs):
         setup._save('python.alphanet', sys.executable)
         return 'installed'
-    with patch('p4vasp.gtk3.mlip_folder.install_dialog', return_value=(*choice, True)), \
+    with patch('p4vasp.gtk3.mlip_folder.install_dialog', return_value=choice), \
             patch.object(setup.Operation, 'install', side_effect=install_alpha), \
             patch.object(setup.Operation, 'prepare_oma', side_effect=prepare_oma), \
             patch.object(page, 'structure_input', return_value=source), \

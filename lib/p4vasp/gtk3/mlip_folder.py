@@ -52,14 +52,18 @@ class InstallForm(Gtk.Box):
         self.cpu.set_active(cpu)
         self.options.add(self.cpu)
         self.prepare = None
-        self.auto_oma = None
-        if model in ('dpa-4', 'alphanet'):
+        self.auto_prepare = None
+        if model in ('dpa-3', 'dpa-4', 'alphanet'):
             from p4vasp.mlip_launcher import backend_of, find_python
             files = manager.discover_files(model, find_python(backend_of(model)))
             hint = error_label()
-            if model == 'alphanet':
-                self.auto_oma = not files
-                hint.set_text(tr('Includes AlphaNet OMA for bulk materials (19 MB).') if self.auto_oma
+            if model == 'dpa-3':
+                self.auto_prepare = not files
+                hint.set_text(tr('Includes DPA-3 Omat24 for general materials (42 MB).') if self.auto_prepare
+                              else tr('Your existing DPA-3 model will be kept.'))
+            elif model == 'alphanet':
+                self.auto_prepare = not files
+                hint.set_text(tr('Includes AlphaNet OMA for bulk materials (19 MB).') if self.auto_prepare
                               else tr('Your existing AlphaNet model will be kept.'))
             else:
                 self.prepare = Gtk.CheckButton(label=tr('Prepare OC20M for CPU (surfaces and adsorbates)'))
@@ -101,8 +105,8 @@ class InstallForm(Gtk.Box):
         root = manager.validate_root(self.folder.get_text().strip())
         python = manager.external_python(self.python.get_text().strip())
         choice = root, python, self.cpu.get_active()
-        if self.auto_oma is not None:
-            return (*choice, self.auto_oma)
+        if self.auto_prepare is not None:
+            return (*choice, self.auto_prepare)
         if self.prepare is not None:
             return (*choice, self.prepare.get_active())
         return choice

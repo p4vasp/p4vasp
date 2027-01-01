@@ -105,6 +105,10 @@ bash install/install-mlip.sh fairchem --cpu   # → .venv-fairchem（Meta UMA）
 
 选择 **MLIP → AlphaNet**，打开结构，点击 **Start pre-relax**。首次使用若提示安装，确认 **Install** 即可。默认使用 OMA，无需选文件。准备期间如更换结构或修改优化参数，请核对后重新启动。程序下载或校验 MLIP 目录下的 `AlphaNet/oma.ckpt` 和 `AlphaNet/oma.json`（约 19 MB），测试能量与力后自动保存两个路径，无需编译。使用其他模型时只需一份可信的 .ckpt 或 .pt 和配套 JSON。用户已记住的文件优先，主动准备 OMA 成功后会切换到 OMA。
 
+### DPA-3 通用材料
+
+选择 **MLIP → DPA-3**，打开结构并点击 **Start pre-relax**，若提示安装请确认。已有 DeePMD 环境时直接复用。首次运行自动下载并校验 DPA-3.3-1M（约 42 MB），冻结 Omat24 分支并验证 CPU 能量和力。成功后自动保存并复用 MLIP 目录下的 `DPA3/DPA-3.3-1M-Omat24.pth`，无需手动选择文件或安装 C++ 编译器。自定义模型优先；如需恢复默认分支，点击 **Advanced → Prepare DPA-3 Omat24**。命令行仍需指定 --checkpoint。
+
 ### DPA-4 表面与吸附体系的 CPU 安装
 
 选择 **MLIP → DPA-4 → Install**，首次安装使用默认设置。已有 DeePMD 环境时，打开结构，点击 **Start pre-relax** 即可自动准备缺少的 CPU 模型。只在可信目录操作。已有 DPA4/OC20M.pt2 时会测试能量和力。缺少时会校验或下载 DPA4-Beta.pt（约 62 MB），在本机编译，测试通过后保存路径。无需再次浏览。保持程序运行，编译可能超过 40 分钟。

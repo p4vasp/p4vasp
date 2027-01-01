@@ -30,6 +30,11 @@ Steps for each update / 每次更新的步骤:
 Several changes made together in one update share one version; use the highest bump among them.
 同一次更新包含多项改动时只升一次，按其中最高的级别。
 
+## [1.39.0] - 2026-12-31
+
+- DPA-3 now prepares the Omat24 model during installation or on the first pre-relaxation. Existing custom checkpoints are kept.
+- DPA-3 在安装或首次预优化时自动准备 Omat24 模型，保留已有的自定义权重，无需手动选择文件。
+
 ## [1.38.0] - 2026-12-31
 
 - MLIP shows the structure and model first. Frame, device, optimization and model file settings are under **Advanced**. Switching models resets calculation options.

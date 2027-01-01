@@ -149,26 +149,28 @@ class ModelManager(Gtk.Expander):
                 self.set_expanded(True)
         self.set_status(self.override if overridden else result.get('message',
             tr('Click Check to detect the environment and check for updates.')))
-        supported = self.model in ('dpa-4', 'alphanet')
-        if self.model == 'alphanet':
+        if self.model == 'dpa-3':
+            self.prepare.set_label(tr('Prepare DPA-3 Omat24'))
+            self.prepare.set_tooltip_text(tr('General materials. Download and test DPA-3.3-1M (42 MB).'))
+        elif self.model == 'alphanet':
             self.prepare.set_label(tr('Prepare AlphaNet OMA'))
             self.prepare.set_tooltip_text(tr('Bulk materials. Download and test the OMA checkpoint and JSON (19 MB).'))
         elif self.model == 'dpa-4':
             self.prepare.set_label(tr('Prepare OC20M (CPU)'))
             self.prepare.set_tooltip_text(tr('Surfaces and adsorbates. Verify local OC20M or download and compile (62 MB, C++ required, 40+ min).'))
-        self.prepare.set_visible(supported and installed)
+        self.prepare.set_visible(self.model in CHECKPOINTS and installed)
         if self.model in CHECKPOINTS:
             paths = self.page.file_entries
             ready = paths['checkpoint'].get_text() and (self.model != 'alphanet' or paths['config'].get_text())
             if installed and not ready:
                 self.set_expanded(True)
-                if supported:
-                    self.state_label.set_text(tr('First use'))
-                    self.set_status(tr('Start pre-relax will set up OMA for bulk materials (19 MB).')
-                                    if self.model == 'alphanet' else
-                                    tr('Start pre-relax will prepare OC20M for CPU (62 MB, C++ required, 40+ min).'))
-                else:
-                    self.set_status(tr('DPA-3 needs a trusted model file. Choose it once under Advanced.'))
+                self.state_label.set_text(tr('First use'))
+                hints = {
+                    'dpa-3': 'Start pre-relax will set up DPA-3 Omat24 for general materials (42 MB).',
+                    'dpa-4': 'Start pre-relax will prepare OC20M for CPU (62 MB, C++ required, 40+ min).',
+                    'alphanet': 'Start pre-relax will set up OMA for bulk materials (19 MB).',
+                }
+                self.set_status(tr(hints[self.model]))
             elif not installed:
                 self.set_expanded(True)
                 self.set_status(tr('Click Install to set up this model.'))
@@ -219,7 +221,8 @@ class ModelManager(Gtk.Expander):
             return
         backend = self.backend
         job = manager.Operation(lambda text: GLib.idle_add(self.progress, job, text))
-        setup = job.prepare_oma if self.model == 'alphanet' else job.prepare_oc20m
+        setup = {'dpa-3': job.prepare_dpa3, 'dpa-4': job.prepare_oc20m,
+                 'alphanet': job.prepare_oma}.get(self.model)
         self.job = job
         self.on_ready = on_ready
         self.set_expanded(True)

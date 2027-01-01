@@ -405,6 +405,13 @@ class Operation:
             shutil.rmtree(folder, ignore_errors=True)
             raise
 
+    def prepare_dpa3(self, python, root=None):
+        from p4vasp.mlip_dpa3 import prepare
+        path = prepare(self, python, validate_root(root or model_root(python)))
+        self.check_cancelled()
+        save_files('dpa-3', dict(checkpoint=str(path)))
+        return 'DPA-3 Omat24 ready'
+
     def prepare_oma(self, python, root=None):
         from p4vasp.mlip_alphanet import prepare
         files = prepare(self, python, validate_root(root or model_root(python)))
