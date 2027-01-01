@@ -1,6 +1,6 @@
 # p4vasp maintenance memory
 
-2026-12-31 • [Hidden file visibility](update_history/update_2026_12_31.md#hidden-file-visibility) · Local 1.37.0. File and folder open dialogs hide dot names by default. Windows system and density pickers use CompactSelection. Windows and WSL GTK source tests passed. macOS and packaged Windows pending. Await push approval.
+2026-12-31 • [Hidden file visibility](update_history/update_2026_12_31.md#hidden-file-visibility) · Published 1.37.0 at 009a598. Windows system and density pickers use CompactSelection. Windows and WSL GTK source tests, Windows release CI and downloaded ZIP checks passed. macOS untested.
 
 2026-12-31 • [1.36.4 published](update_history/update_2026_12_31.md#1364-published) · Approved push 4b321ce. Windows release and clean MACE CI passed. Verified downloaded ZIP, EXE header, checksum and exact UMA worker. Real UMA weights and relaxation untested.
 
