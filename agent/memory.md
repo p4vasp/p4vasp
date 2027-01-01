@@ -6,6 +6,8 @@ Always address how other users will receive and use the fix on their computers. 
 
 ## Maintenance checkpoints
 
+2026-12-31 • [Local Windows 1.38.0 build](update_history/update_2026_12_31.md#local-windows-1380-build) · Built 52276e7 locally in p4vasp-build-52276e7/dist/windows-releases. Packaged checks passed on retry, ZIP verified. Existing app unchanged. No clean-device or live MLIP check on new EXE. No push approved.
+
 2026-12-31 • [MLIP advanced controls](update_history/update_2026_12_31.md#mlip-advanced-controls) · Pending 1.38.0. MLIP → Advanced now holds all file and calculation options. Model changes reset optimization settings. WSL 35 tests and four offscreen GTK checks passed. Windows GUI unbuilt, macOS unverified. No push approved.
 
 2026-12-31 • [Simplified MLIP first run](update_history/update_2026_12_31.md#simplified-mlip-first-run) · Pending 1.38.0. Start pre-relax prepares missing AlphaNet OMA and CPU DPA-4 defaults. Custom files under Advanced. WSL offscreen checks passed with simulated setup. Updated Windows GUI unbuilt. No push approved.
